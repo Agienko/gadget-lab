@@ -1,0 +1,19 @@
+import {rect} from "../shared/physics.js";
+
+export default {
+    type: 'lamp',
+    tags: ['lamp', 'static', 'powered'],
+    dynamic: false,
+    rotatable: false,
+    defaults: {on: false, goal: true},
+    size: () => ({w: 60, h: 110}),
+    create: spec => {
+        const body = rect(spec.x, spec.y + 20, 50, 70, {isStatic: true, chamfer: {radius: 8}});
+        return {body, bodies: [body], state: {on: spec.params.on}};
+    },
+    toggle: (inst, sim) => {
+        inst.state.on = !inst.state.on;
+        sim.emit('lamp', {inst});
+    },
+    goal: inst => inst.spec.params.goal ? inst.state.on : undefined
+};
