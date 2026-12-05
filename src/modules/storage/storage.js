@@ -3,7 +3,7 @@ export class Storage  {
         this.namespace = namespace;
         this.data = {};
         this.#load();
-        window.addEventListener('pagehide', () => this.#save());
+        window.addEventListener('pagehide', () => this.save());
     }
 
     set(key, value) {
@@ -12,7 +12,7 @@ export class Storage  {
     get(key) {
         return this.data[key];
     }
-    #save() {
+    save() {
         try {
             localStorage.setItem(this.namespace, JSON.stringify(this.data));
         } catch {
