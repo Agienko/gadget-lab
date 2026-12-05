@@ -1,0 +1,122 @@
+{
+  "id": "01d-there-and-back",
+  "name": "Туди й назад",
+  "goal": "Прокоти м'яч праворуч, а потім назад ліворуч до кошика.",
+  "intro": "Частина доріжки вже є. Закрий прогалини своїми дошками.",
+  "hint": "Перша дошка — між двома верхніми рейками. Друга — біля правої стіни, нахилом уліво.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 110,
+      "y": 70
+    },
+    {
+      "id": "rail1",
+      "type": "plank",
+      "x": 240,
+      "y": 140,
+      "angle": 16,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "rail2",
+      "type": "plank",
+      "x": 920,
+      "y": 310,
+      "angle": 13,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "wallR",
+      "type": "wall",
+      "x": 1320,
+      "y": 380,
+      "params": {
+        "w": 40,
+        "h": 300
+      }
+    },
+    {
+      "id": "rail3",
+      "type": "plank",
+      "x": 760,
+      "y": 580,
+      "angle": -13,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "deflector",
+      "type": "plank",
+      "x": 450,
+      "y": 420,
+      "angle": 25,
+      "params": {
+        "len": 200
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 200,
+      "y": 840
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 1230,
+      "y": 330
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1000,
+      "y": 420
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 300
+      },
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 550,
+      "y": 240,
+      "angle": 10,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "type": "plank",
+      "x": 1150,
+      "y": 450,
+      "angle": -12,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "type": "plank",
+      "x": 420,
+      "y": 700,
+      "angle": -12,
+      "params": {
+        "len": 300
+      }
+    }
+  ]
+}

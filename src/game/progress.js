@@ -29,7 +29,8 @@ class Progress {
     }
 
     isUnlocked(levels, index) {
-        return index === 0 || this.stars(levels[index - 1].id) > 0;
+        // A level already passed stays open even if new levels were inserted before it.
+        return index === 0 || this.stars(levels[index].id) > 0 || this.stars(levels[index - 1].id) > 0;
     }
 
     get settings() {
