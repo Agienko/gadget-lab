@@ -4,7 +4,9 @@ import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart} from "../sim/parts.js";
-import {ACCEPT_NAMES, PART_NAMES} from "../i18n/uk.js";
+import {ACCEPT_NAMES, PART_NAMES, PIPE_COLOR_NAMES} from "../i18n/uk.js";
+import {PIPE_COLORS} from "../parts/pipe/pipe.js";
+import {PIPE_LOOKS} from "../parts/pipe/pipe.view.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
 import {Dialog, panel, toast, UIButton, destroyDeep} from "../ui/widgets.js";
@@ -19,7 +21,7 @@ const PALETTE = [
     {type: 'trampoline'}, {type: 'seesaw'}, {type: 'fan'},
     {type: 'conveyor'}, {type: 'spikes'}, {type: 'basket'},
     {type: 'button'}, {type: 'lamp'}, {type: 'star'},
-    {type: 'rope'}, {type: 'scissors'}
+    {type: 'rope'}, {type: 'scissors'}, {type: 'pipe'}
 ];
 // Parts that make sense in the player's inventory.
 const INVENTORY_TYPES = PALETTE.filter(p => !['basket', 'star', 'spikes', 'lamp', 'button', 'wall'].includes(p.type));
@@ -268,6 +270,10 @@ export class EditorScene extends Container {
             const next = ACCEPT_CYCLE[(ACCEPT_CYCLE.indexOf(spec.params.accept) + 1) % ACCEPT_CYCLE.length];
             actions.push({label: `Для: ${ACCEPT_NAMES[spec.params.accept]}`, wide: true, onTap: () => set({accept: next})});
         }
+        if (spec.type === 'pipe') {
+            const look = PIPE_LOOKS[spec.params.color];
+            actions.push({label: PIPE_COLOR_NAMES[spec.params.color], wide: true, color: look.fill, dark: look.dark, onTap: () => set({color: (spec.params.color + 1) % PIPE_COLORS})});
+        }
         if (spec.type === 'seesaw') {
             const labels = {'-1': 'Нахил ←', '0': 'Рівно', '1': 'Нахил →'};
             actions.push({label: labels[spec.params.tilt], onTap: () => set({tilt: spec.params.tilt >= 1 ? -1 : spec.params.tilt + 1})});
@@ -278,7 +284,7 @@ export class EditorScene extends Container {
         for (const a of actions) {
             const w = a.wide ? PANEL_WIDTH - 30 : (PANEL_WIDTH - 40) / 2;
             if (a.wide && col) { col = 0; row++; }
-            const dark = {[COLORS.green]: COLORS.greenDark, [COLORS.grey]: COLORS.greyDark, [COLORS.red]: COLORS.redDark, [COLORS.orange]: COLORS.orangeDark}[a.color] ?? COLORS.primaryDark;
+            const dark = a.dark ?? {[COLORS.green]: COLORS.greenDark, [COLORS.grey]: COLORS.greyDark, [COLORS.red]: COLORS.redDark, [COLORS.orange]: COLORS.orangeDark}[a.color] ?? COLORS.primaryDark;
             const b = new UIButton({width: w, height: 50, size: 20, iconSize: 22, color: a.color ?? COLORS.primary, dark, label: a.label ?? '', icon: a.icon, onTap: a.onTap});
             b.position.set(15 + w / 2 + col * (w + 10), 78 + row * 60);
             box.addChild(b);

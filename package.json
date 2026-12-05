@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "pack-assets": "node tasks/pack-assets/pack-assets.js",
-    "dev": "vite --open",
+    "dev": "vite --open --host",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",

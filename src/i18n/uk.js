@@ -17,8 +17,11 @@ export const PART_NAMES = {
     lamp: 'Лампа',
     star: 'Зірочка',
     rope: 'Мотузка',
-    scissors: 'Ножиці'
+    scissors: 'Ножиці',
+    pipe: 'Труба'
 };
+
+export const PIPE_COLOR_NAMES = ['Синя труба', 'Зелена труба', 'Помаранчева труба', 'Фіолетова труба'];
 
 export const ACCEPT_NAMES = {
     ball: "м'ячі",

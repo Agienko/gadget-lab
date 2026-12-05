@@ -528,6 +528,13 @@ export class Board extends Container {
                 audio.play('pop');
                 burst(this.fxLayer, p.inst.body.position.x, p.inst.body.position.y, 0xec4899, 16, 60);
                 break;
+            case 'teleport': {
+                audio.play('teleport');
+                const out = this.views.get(p.to.id);
+                burst(this.fxLayer, view.x, view.y, 0x93c5fd, 10, 50);
+                burst(this.fxLayer, out.x, out.y, 0x93c5fd, 12, 70);
+                break;
+            }
             case 'snip':
                 audio.play('snip');
                 burst(this.fxLayer, p.x, p.y, 0xc08a4a, 10, 50);

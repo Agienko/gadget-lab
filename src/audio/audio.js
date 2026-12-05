@@ -95,6 +95,10 @@ const SFX = {
         {t: 0, d: 0.06, f: 0, wave: 'noise', vol: 0.9, decay: 4},
         {t: 0, d: 0.04, f: 900, f2: 300, vol: 0.4}
     ], 0.08),
+    teleport: () => render([
+        {t: 0, d: 0.22, f: 900, f2: 200, wave: 'triangle', vol: 0.3, vib: 30, decay: 1},
+        {t: 0.12, d: 0.25, f: 250, f2: 1300, wave: 'triangle', vol: 0.3, vib: 30, decay: 1.2}
+    ], 0.4),
     snip: () => render([
         {t: 0, d: 0.035, f: 0, wave: 'noise', vol: 0.6, lowpass: 0.7, decay: 4},
         {t: 0, d: 0.05, f: 2600, f2: 1700, vol: 0.25, decay: 3},
