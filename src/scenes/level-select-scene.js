@@ -4,7 +4,7 @@ import {DESIGN_WIDTH} from "../constants/constants.js";
 import {BUILTIN_LEVELS} from "../levels/index.js";
 import {progress} from "../game/progress.js";
 import {COLORS, text} from "../ui/theme.js";
-import {Dialog, drawIcon, panel, starShape, UIButton} from "../ui/widgets.js";
+import {destroyDeep, Dialog, drawIcon, panel, starShape, UIButton} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {newLevel} from "./editor-scene.js";
 
@@ -41,7 +41,7 @@ export class LevelSelectScene extends Container {
     }
 
     render() {
-        this.tabs.removeChildren().forEach(c => c.destroy({children: true}));
+        this.tabs.removeChildren().forEach(destroyDeep);
         [['builtin', 'Лабораторія'], ['custom', 'Мої рівні']].forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
@@ -54,8 +54,8 @@ export class LevelSelectScene extends Container {
             this.tabs.addChild(b);
         });
 
-        this.grid.removeChildren().forEach(c => c.destroy({children: true}));
-        this.pager.removeChildren().forEach(c => c.destroy({children: true}));
+        this.grid.removeChildren().forEach(destroyDeep);
+        this.pager.removeChildren().forEach(destroyDeep);
         const items = this.tab === 'builtin'
             ? BUILTIN_LEVELS.map((level, i) => ({level, index: i, locked: !progress.isUnlocked(BUILTIN_LEVELS, i)}))
             : [{create: true}, ...progress.customLevels.map((level, i) => ({level, index: i, custom: true}))];

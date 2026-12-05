@@ -2,6 +2,7 @@ import {Container, FillGradient, Graphics} from "pixi.js";
 import {gsap} from "gsap";
 import {DESIGN_HEIGHT, DESIGN_WIDTH} from "../constants/constants.js";
 import {COLORS} from "../ui/theme.js";
+import {destroyDeep, killTweensDeep} from "../ui/widgets.js";
 
 /** Shows one scene at a time with a short fade. Scenes get the shared context. */
 export class SceneManager {
@@ -30,7 +31,8 @@ export class SceneManager {
         this.current = scene;
         if (old) {
             old.eventMode = 'none';
-            gsap.to(old, {alpha: 0, duration: 0.18, onComplete: () => old.destroy({children: true})});
+            killTweensDeep(old);
+            gsap.to(old, {alpha: 0, duration: 0.18, onComplete: () => destroyDeep(old)});
         }
         scene.alpha = 0;
         this.root.addChild(scene);

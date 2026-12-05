@@ -2,6 +2,7 @@ import {Container, Graphics, Rectangle} from "pixi.js";
 import {gsap} from "gsap";
 import {getPart, normalizeSpec, rad} from "../sim/parts.js";
 import {COLORS} from "../ui/theme.js";
+import {killTweensDeep} from "../ui/widgets.js";
 
 /**
  * How every part looks. Everything is drawn with Graphics (no image assets yet).
@@ -262,7 +263,7 @@ export class PartView extends Container {
 
     /** Back to the spec pose and the initial look (after Stop). */
     resetVisual() {
-        gsap.killTweensOf(this);
+        killTweensDeep(this);
         this.visible = true;
         this.alpha = 1;
         this.scale.set(1);

@@ -6,7 +6,7 @@ import {progress} from "../game/progress.js";
 import {PART_NAMES} from "../i18n/uk.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, text} from "../ui/theme.js";
-import {confetti, Dialog, panel, starShape, UIButton} from "../ui/widgets.js";
+import {confetti, Dialog, panel, starShape, UIButton, destroyDeep} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {LevelSelectScene} from "./level-select-scene.js";
 
@@ -100,7 +100,7 @@ export class PlayScene extends Container {
     }
 
     #renderInventory() {
-        this.invList.removeChildren().forEach(c => c.destroy({children: true}));
+        this.invList.removeChildren().forEach(destroyDeep);
         const items = this.board.inventory;
         if (!items.length) {
             const t = text('Тут нічого немає — просто натисни «Старт»!', {size: 26, color: COLORS.inkSoft, wrap: PANEL_WIDTH - 40, weight: '700'});

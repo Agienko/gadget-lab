@@ -26,6 +26,13 @@ export const rad = deg => deg * Math.PI / 180;
 const DOMINO_ASSIST = 0.04;
 const SEESAW_LIMIT = rad(22);
 
+/** A standing domino hit from the side starts tipping away from the hit instead of sliding. */
+const dominoKick = (b, hitter, start) => {
+    if (Math.abs(b.angle - start) > 0.1) return;
+    const side = Vector.dot(Vector.sub(b.position, hitter.position), {x: Math.cos(b.angle), y: Math.sin(b.angle)});
+    Body.setAngularVelocity(b, b.angularVelocity + Math.sign(side) * 0.012);
+};
+
 const rect = (x, y, w, h, opts = {}) => Bodies.rectangle(x, y, w, h, opts);
 
 /** Rotate static helper bodies built at local offsets around the part origin. */
@@ -41,6 +48,14 @@ const dirOf = spec => {
 };
 
 const isDynamicBody = body => !body.isStatic && !body.isSensor;
+
+/** A running belt drives what it carries itself, so it has no friction; a stopped one holds things. */
+const beltFriction = inst => {
+    inst.body.friction = inst.state.on ? 0 : 0.6;
+    inst.body.frictionStatic = inst.state.on ? 0 : 0.8;
+};
+// Something that can trigger goals: dynamic and not a domino still waiting for a push.
+const isActiveBody = body => isDynamicBody(body) && !body.parent.plugin.inst?.state.frozen;
 
 const ball = (radius, options) => ({
     tags: ['ball', 'dynamic'],
@@ -85,25 +100,47 @@ export const PARTS = {
             const body = rect(spec.x, spec.y, 24, 110, {
                 angle: rad(spec.angle ?? 0), density: 0.002, friction: 0.8, frictionStatic: 1.2, restitution: 0.02
             });
-            return {body, bodies: [body], state: {start: rad(spec.angle ?? 0)}};
+            // A domino waits in place until something moving touches it, so a
+            // tilted or hanging domino cannot fall onto a button by itself.
+            // It stays a normal dynamic body (a hit transfers momentum); while
+            // waiting it is just put back to its pose before every step.
+            const pose = {position: {x: spec.x, y: spec.y}, angle: rad(spec.angle ?? 0)};
+            return {body, bodies: [body], state: {start: pose.angle, pose, frozen: true, wakeBy: null}};
         },
-        // Gameplay assist: once knocked over a little, a domino keeps falling
-        // (pure Matter dominoes tend to lean on each other and stall).
         step: inst => {
             const b = inst.body;
+            const {state} = inst;
+            if (state.frozen) {
+                Body.setPosition(b, state.pose.position);
+                Body.setAngle(b, state.pose.angle);
+                Body.setVelocity(b, {x: 0, y: 0});
+                Body.setAngularVelocity(b, 0);
+                return;
+            }
+            // Gameplay assist: once knocked over a little, a domino keeps falling
+            // (pure Matter dominoes tend to lean on each other and stall).
             const tilt = Math.atan2(Math.sin(b.angle - inst.state.start), Math.cos(b.angle - inst.state.start));
             const abs = Math.abs(tilt);
             if (abs > 0.1 && abs < 1.4) b.torque += Math.sign(tilt) * b.mass * DOMINO_ASSIST;
         },
-        // A standing domino hit from the side starts tipping away from the hit
-        // instead of sliding along the floor.
         collide: (inst, own, other, pair, sim, phase) => {
             if (phase !== 'start' || other.isStatic || other.isSensor) return;
-            const b = inst.body;
-            const tilt = b.angle - inst.state.start;
-            if (Math.abs(tilt) > 0.1) return;
-            const side = Vector.dot(Vector.sub(b.position, other.parent.position), {x: Math.cos(b.angle), y: Math.sin(b.angle)});
-            Body.setAngularVelocity(b, b.angularVelocity + Math.sign(side) * 0.012);
+            const hitter = other.parent;
+            if (inst.state.frozen) {
+                // Another waiting domino does not count as a push.
+                if (hitter.plugin.inst?.state.frozen) return;
+                inst.state.wakeBy ??= hitter;
+                return;
+            }
+            dominoKick(inst.body, hitter, inst.state.start);
+        },
+        // Wake up after the physics step that had the hit.
+        after: inst => {
+            const {state} = inst;
+            if (!state.frozen || !state.wakeBy) return;
+            state.frozen = false;
+            dominoKick(inst.body, state.wakeBy, state.start);
+            state.wakeBy = null;
         }
     },
 
@@ -259,23 +296,42 @@ export const PARTS = {
         size: () => ({w: 320, h: 34}),
         create: spec => {
             const body = rect(spec.x, spec.y, 320, 34, {
-                isStatic: true, angle: rad(spec.angle ?? 0), friction: 0.05, chamfer: {radius: 16}
+                isStatic: true, angle: rad(spec.angle ?? 0), chamfer: {radius: 16}
             });
-            return {body, bodies: [body], state: {on: spec.params.on, touching: new Set()}};
+            const inst = {body, bodies: [body], state: {on: spec.params.on, touching: new Map()}};
+            beltFriction(inst);
+            return inst;
         },
-        toggle: inst => { inst.state.on = !inst.state.on; },
-        collide: (inst, own, other, pair, sim) => {
-            if (isDynamicBody(other)) inst.state.touching.add(other.parent);
+        toggle: inst => {
+            inst.state.on = !inst.state.on;
+            beltFriction(inst);
+        },
+        collide: (inst, own, other, pair) => {
+            if (isDynamicBody(other)) inst.state.touching.set(other.parent, pair.collision.normal);
         },
         after: inst => {
             const {touching} = inst.state;
             if (inst.state.on) {
                 const d = Vector.mult(dirOf(inst.spec), inst.spec.params.dir);
                 const target = inst.spec.params.speed;
-                for (const body of touching) {
+                const beltAngle = inst.body.angle;
+                for (const [body, normal] of touching) {
+                    // Carry the body along the surface it touches: on the flat top that is the belt
+                    // direction, on the rounded ends it lifts the body over the edge.
+                    let t = {x: -normal.y, y: normal.x};
+                    if (Vector.dot(t, d) < 0) t = Vector.neg(t);
                     const v = Body.getVelocity(body);
-                    const vt = Vector.dot(v, d);
-                    Body.setVelocity(body, Vector.add(v, Vector.mult(d, (target - vt) * 0.25)));
+                    const vt = Vector.dot(v, t);
+                    Body.setVelocity(body, Vector.add(v, Vector.mult(t, (target - vt) * 0.25)));
+                    // A belt moves what lies on it without spinning it: damp the spin and keep
+                    // boxes that lie almost flat level with the belt.
+                    let w = body.angularVelocity * 0.2;
+                    if (!body.circleRadius) {
+                        const q = Math.PI / 2, rel = body.angle - beltAngle;
+                        const err = rel - Math.round(rel / q) * q;
+                        if (Math.abs(err) < 0.35) w -= err * 0.05;
+                    }
+                    Body.setAngularVelocity(body, w);
                 }
             }
             touching.clear();
@@ -322,7 +378,7 @@ export const PARTS = {
             return {body: bottom, bodies: placeStatic([bottom, left, right, sensor], spec), state: {hold: 0, seen: false, met: false}};
         },
         collide: (inst, own, other) => {
-            if (own.plugin.role !== 'sensor' || !isDynamicBody(other)) return;
+            if (own.plugin.role !== 'sensor' || !isActiveBody(other)) return;
             const target = other.plugin?.inst;
             const accept = inst.spec.params.accept;
             if (accept === 'any' || target?.def.tags.includes(accept)) inst.state.seen = true;
@@ -356,7 +412,7 @@ export const PARTS = {
             return {body: base, bodies: placeStatic([base, cap, sensor], spec), state: {pressed: false}};
         },
         collide: (inst, own, other, pair, sim, phase) => {
-            if (inst.state.pressed || own.plugin.role !== 'sensor' || !isDynamicBody(other)) return;
+            if (inst.state.pressed || own.plugin.role !== 'sensor' || !isActiveBody(other)) return;
             inst.state.pressed = true;
             sim.emit('press', {inst});
             for (const id of inst.spec.params.links ?? []) sim.toggle(id);
@@ -392,7 +448,7 @@ export const PARTS = {
             return {body, bodies: [body], state: {collected: false}};
         },
         collide: (inst, own, other, pair, sim) => {
-            if (inst.state.collected || !isDynamicBody(other)) return;
+            if (inst.state.collected || !isActiveBody(other)) return;
             inst.state.collected = true;
             sim.stars++;
             sim.emit('star', {inst});

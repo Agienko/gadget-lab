@@ -260,7 +260,8 @@ export class Dialog extends Container {
 
     close() {
         this.eventMode = 'none';
-        gsap.to(this, {alpha: 0, duration: 0.15, onComplete: () => this.destroy({children: true})});
+        killTweensDeep(this);
+        gsap.to(this, {alpha: 0, duration: 0.15, onComplete: () => destroyDeep(this)});
     }
 }
 
@@ -306,4 +307,19 @@ export const burst = (parent, x, y, color, count = 12, radius = 70) => {
             onComplete: () => p.destroy()
         });
     }
+};
+
+/** Stop every GSAP tween on a display object and its descendants (call before destroy). */
+export const killTweensDeep = obj => {
+    if (!obj || obj.destroyed) return;
+    gsap.killTweensOf(obj);
+    if (obj.scale) gsap.killTweensOf(obj.scale);
+    if (obj.position) gsap.killTweensOf(obj.position);
+    for (const child of obj.children ?? []) killTweensDeep(child);
+};
+
+/** Destroy a display object safely, stopping its tweens first. */
+export const destroyDeep = obj => {
+    killTweensDeep(obj);
+    if (!obj.destroyed) obj.destroy({children: true});
 };

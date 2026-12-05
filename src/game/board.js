@@ -7,7 +7,7 @@ import {Simulation} from "../sim/simulation.js";
 import {PartView} from "../view/part-views.js";
 import {Sender} from "../modules/sender/event-sender.js";
 import {COLORS, THEMES} from "../ui/theme.js";
-import {burst, drawIcon} from "../ui/widgets.js";
+import {burst, destroyDeep, drawIcon} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 
 const snap = v => Math.round(v / GRID) * GRID;
@@ -74,7 +74,7 @@ export class Board extends Container {
 
     load(level) {
         this.level = level;
-        for (const view of this.views.values()) view.destroy({children: true});
+        for (const view of this.views.values()) destroyDeep(view);
         this.views.clear();
         this.specs = [];
         this.drawBackground(level.theme ?? 'lab');
@@ -161,7 +161,8 @@ export class Board extends Container {
 
     #removeSpec(id) {
         this.specs = this.specs.filter(s => s.id !== id);
-        this.views.get(id)?.destroy({children: true});
+        const view = this.views.get(id);
+        if (view) destroyDeep(view);
         this.views.delete(id);
         for (const s of this.specs) {
             if (s.params.links?.includes(id)) s.params.links = s.params.links.filter(l => l !== id);

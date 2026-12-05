@@ -7,7 +7,7 @@ import {getPart} from "../sim/parts.js";
 import {ACCEPT_NAMES, PART_NAMES} from "../i18n/uk.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
-import {Dialog, panel, toast, UIButton} from "../ui/widgets.js";
+import {Dialog, panel, toast, UIButton, destroyDeep} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {LevelSelectScene} from "./level-select-scene.js";
 import {PlayScene} from "./play-scene.js";
@@ -139,7 +139,7 @@ export class EditorScene extends Container {
     }
 
     #renderTabs() {
-        this.tabsBox.removeChildren().forEach(c => c.destroy({children: true}));
+        this.tabsBox.removeChildren().forEach(destroyDeep);
         [['parts', 'Деталі'], ['inventory', 'Гравцю']].forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
@@ -154,7 +154,7 @@ export class EditorScene extends Container {
     }
 
     #renderGrid() {
-        this.gridBox.removeChildren().forEach(c => c.destroy({children: true}));
+        this.gridBox.removeChildren().forEach(destroyDeep);
         const cell = 76, gap = 4;
         if (this.tab === 'parts') {
             PALETTE.forEach((item, i) => {
@@ -222,7 +222,7 @@ export class EditorScene extends Container {
 
     #renderProps() {
         const box = this.propsBox;
-        box.removeChildren().forEach(c => c.destroy({children: true}));
+        box.removeChildren().forEach(destroyDeep);
         box.addChild(new Graphics().moveTo(20, 0).lineTo(PANEL_WIDTH - 20, 0).stroke({width: 2, color: 0xe2e8f0}));
         const spec = this.board.spec(this.board.selectedId);
         if (!spec) {
