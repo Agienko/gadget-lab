@@ -1,0 +1,24 @@
+{
+  "bundles": [
+    {
+      "name": "default",
+      "assets": [
+        {
+          "alias": [
+            "textures"
+          ],
+          "src": [
+            "textures/textures.avif.json",
+            "textures/textures.webp.json",
+            "textures/textures.png.json"
+          ],
+          "data": {
+            "tags": {
+              "tps": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
