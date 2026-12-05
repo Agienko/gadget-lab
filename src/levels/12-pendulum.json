@@ -1,0 +1,24 @@
+{
+  "id": "12-pendulum",
+  "name": "Маятник",
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "М'яч висить на мотузці, а поруч чекають ножиці. Розгойдай м'яч!",
+  "hint": "Вентилятор може штовхнути м'яч, і мотузка зачепить ножиці.",
+  "theme": "lab",
+  "parts": [
+    {"id": "rope", "type": "rope", "x": 500, "y": 250, "params": {"len": 300}},
+    {"id": "ball", "type": "ball", "x": 500, "y": 400},
+    {"id": "scissors", "type": "scissors", "x": 600, "y": 236, "angle": 180},
+    {"id": "basket", "type": "basket", "x": 930, "y": 840},
+    {"id": "wallR", "type": "wall", "x": 1040, "y": 720, "params": {"w": 40, "h": 360}},
+    {"id": "s1", "type": "star", "x": 640, "y": 380},
+    {"id": "s2", "type": "star", "x": 790, "y": 545}
+  ],
+  "inventory": [
+    {"type": "fan", "count": 1},
+    {"type": "plank", "params": {"len": 260}, "count": 1}
+  ],
+  "solution": [
+    {"type": "fan", "x": 250, "y": 400}
+  ]
+}

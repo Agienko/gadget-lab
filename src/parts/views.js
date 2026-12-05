@@ -27,7 +27,9 @@ import basket from "./basket/basket.view.js";
 import button from "./button/button.view.js";
 import lamp from "./lamp/lamp.view.js";
 import star from "./star/star.view.js";
+import rope from "./rope/rope.view.js";
+import scissors from "./scissors/scissors.view.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors];
 
 export const PART_VIEWS = Object.fromEntries(LIST.map(view => [view.type, view]));

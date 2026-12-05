@@ -95,6 +95,11 @@ const SFX = {
         {t: 0, d: 0.06, f: 0, wave: 'noise', vol: 0.9, decay: 4},
         {t: 0, d: 0.04, f: 900, f2: 300, vol: 0.4}
     ], 0.08),
+    snip: () => render([
+        {t: 0, d: 0.035, f: 0, wave: 'noise', vol: 0.6, lowpass: 0.7, decay: 4},
+        {t: 0, d: 0.05, f: 2600, f2: 1700, vol: 0.25, decay: 3},
+        {t: 0.07, d: 0.03, f: 0, wave: 'noise', vol: 0.4, lowpass: 0.7, decay: 4}
+    ], 0.12),
     star: () => render([
         {t: 0, d: 0.2, f: NOTE('E6'), vol: 0.3},
         {t: 0.07, d: 0.25, f: NOTE('B6'), vol: 0.3},

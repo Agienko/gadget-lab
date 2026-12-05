@@ -528,6 +528,10 @@ export class Board extends Container {
                 audio.play('pop');
                 burst(this.fxLayer, p.inst.body.position.x, p.inst.body.position.y, 0xec4899, 16, 60);
                 break;
+            case 'snip':
+                audio.play('snip');
+                burst(this.fxLayer, p.x, p.y, 0xc08a4a, 10, 50);
+                break;
             case 'bounce':
                 audio.play('bounce', 0.8);
                 view?.bounce();

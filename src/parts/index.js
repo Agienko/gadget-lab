@@ -23,7 +23,9 @@ import basket from "./basket/basket.js";
 import button from "./button/button.js";
 import lamp from "./lamp/lamp.js";
 import star from "./star/star.js";
+import rope from "./rope/rope.js";
+import scissors from "./scissors/scissors.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors];
 
 export const PARTS = Object.fromEntries(LIST.map(def => [def.type, def]));

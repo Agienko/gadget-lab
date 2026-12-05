@@ -18,7 +18,8 @@ const PALETTE = [
     {type: 'plank', params: {len: 260}}, {type: 'plank', params: {len: 420}}, {type: 'wall'},
     {type: 'trampoline'}, {type: 'seesaw'}, {type: 'fan'},
     {type: 'conveyor'}, {type: 'spikes'}, {type: 'basket'},
-    {type: 'button'}, {type: 'lamp'}, {type: 'star'}
+    {type: 'button'}, {type: 'lamp'}, {type: 'star'},
+    {type: 'rope'}, {type: 'scissors'}
 ];
 // Parts that make sense in the player's inventory.
 const INVENTORY_TYPES = PALETTE.filter(p => !['basket', 'star', 'spikes', 'lamp', 'button', 'wall'].includes(p.type));
@@ -155,18 +156,21 @@ export class EditorScene extends Container {
 
     #renderGrid() {
         this.gridBox.removeChildren().forEach(destroyDeep);
-        const cell = 76, gap = 4;
+        // Three columns centred in the panel; cells shrink a little so 7 rows of parts still fit.
+        const cell = 66, gap = 8;
+        const left = (PANEL_WIDTH - 16 - 3 * cell - 2 * gap) / 2;
+        const rows = n => Math.ceil(n / 3);
         if (this.tab === 'parts') {
             PALETTE.forEach((item, i) => {
                 const c = this.#cell(item, cell);
-                c.position.set((i % 3) * (cell + gap) + 4, Math.floor(i / 3) * (cell + gap + 2));
+                c.position.set(left + (i % 3) * (cell + gap), Math.floor(i / 3) * (cell + gap));
                 c.eventMode = 'static';
                 c.cursor = 'grab';
                 c.on('pointerdown', e => this.board.dragNew(item.type, item.params, e.global));
                 this.gridBox.addChild(c);
             });
             const help = text('Тягни деталь на поле', {size: 20, color: COLORS.inkSoft, weight: '700'});
-            help.position.set(PANEL_WIDTH / 2 - 8, 6 * (cell + gap + 2) + 6);
+            help.position.set(PANEL_WIDTH / 2 - 8, rows(PALETTE.length) * (cell + gap) + 8);
             this.gridBox.addChild(help);
         } else {
             const inv = this.level.inventory ?? (this.level.inventory = []);
@@ -174,16 +178,16 @@ export class EditorScene extends Container {
                 const key = itemKey(item.type, item.params);
                 const entry = inv.find(e => itemKey(e.type, e.params) === key);
                 const c = this.#cell(item, cell, entry?.count ?? 0);
-                c.position.set((i % 3) * (cell + gap) + 4, Math.floor(i / 3) * (cell + gap + 26));
-                const minus = new UIButton({icon: 'minus', width: 34, height: 26, iconSize: 16, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
-                const plus = new UIButton({icon: 'plus', width: 34, height: 26, iconSize: 16, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
-                minus.position.set(18, cell + 12);
-                plus.position.set(cell - 18, cell + 12);
+                c.position.set(left + (i % 3) * (cell + gap), Math.floor(i / 3) * (cell + gap + 22));
+                const minus = new UIButton({icon: 'minus', width: 30, height: 26, iconSize: 16, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
+                const plus = new UIButton({icon: 'plus', width: 30, height: 26, iconSize: 16, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
+                minus.position.set(16, cell + 12);
+                plus.position.set(cell - 16, cell + 12);
                 c.addChild(minus, plus);
                 this.gridBox.addChild(c);
             });
             const help = text('Що гравець зможе поставити', {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
-            help.position.set(PANEL_WIDTH / 2 - 8, 4 * (cell + gap + 26) + 36);
+            help.position.set(PANEL_WIDTH / 2 - 8, rows(INVENTORY_TYPES.length) * (cell + gap + 22) + 40);
             this.gridBox.addChild(help);
         }
     }
@@ -257,7 +261,7 @@ export class EditorScene extends Container {
         if (spec.type === 'button') {
             actions.push({icon: 'link', label: "Зв'язок", color: COLORS.orange, onTap: () => {
                 this.board.startLink(spec.id);
-                toast(this, 'Тепер натисни на вентилятор, конвеєр або лампу', COLORS.orange);
+                toast(this, 'Тепер натисни на вентилятор, конвеєр, лампу або ножиці', COLORS.orange);
             }});
         }
         if (spec.type === 'basket') {

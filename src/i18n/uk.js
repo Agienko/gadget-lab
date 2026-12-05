@@ -15,7 +15,9 @@ export const PART_NAMES = {
     basket: 'Кошик',
     button: 'Кнопка',
     lamp: 'Лампа',
-    star: 'Зірочка'
+    star: 'Зірочка',
+    rope: 'Мотузка',
+    scissors: 'Ножиці'
 };
 
 export const ACCEPT_NAMES = {
