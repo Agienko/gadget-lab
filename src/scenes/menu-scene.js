@@ -130,36 +130,53 @@ export class MenuScene extends Container {
         return inst;
     }
 
+    /** The part of the demo container actually visible in the window (the stage is letterboxed, so it can exceed the design size). */
+    #visibleRect() {
+        const {width, height} = this.manager.app.renderer.screen;
+        const tl = this.demo.toLocal({x: 0, y: 0});
+        const br = this.demo.toLocal({x: width, y: height});
+        return {left: tl.x, top: tl.y, right: br.x, bottom: br.y};
+    }
+
+    #removeDemo(id, fade = false) {
+        this.sim.removeInstance(this.sim.get(id));
+        this.sim.instances.delete(id);
+        const v = this.demoViews.get(id);
+        this.demoViews.delete(id);
+        if (fade) gsap.to(v, {alpha: 0, duration: 0.3, onComplete: () => v.destroy()});
+        else v.destroy();
+    }
+
     update(dt) {
+        const MAX_DEMO = 12;
+        const dynamic = [...this.demoViews.keys()].filter(id => id.startsWith('demo'));
         this.spawnTimer -= dt;
         if (this.spawnTimer <= 0) {
-            this.spawnTimer = 1400;
-            const types = ['ball', 'bouncyBall', 'crate', 'ball'];
-            const type = types[this.ballN % types.length];
-            const id = `demo${this.ballN++}`;
-            this.#addDemo({id, type, x: 1050 + Math.random() * 60, y: -60});
+            if (dynamic.length < MAX_DEMO) {
+                this.spawnTimer = 1400;
+                this.stuckTimer = 0;
+                const types = ['ball', 'bouncyBall', 'crate', 'ball'];
+                const type = types[this.ballN % types.length];
+                const id = `demo${this.ballN++}`;
+                this.#addDemo({id, type, x: 1050 + Math.random() * 60, y: -60});
+            } else if ((this.stuckTimer = (this.stuckTimer ?? 0) + dt) > 8000) {
+                // Rare: parts piled up on screen and spawning has stalled — gently fade the oldest one.
+                this.stuckTimer = 0;
+                this.#removeDemo(dynamic[0], true);
+            }
         }
         this.sim.update(dt);
+        // Parts leave only once they are completely outside the visible area (plus a margin for view details).
+        const vis = this.#visibleRect();
+        const M = 40;
         for (const [id, view] of this.demoViews) {
             const inst = this.sim.get(id);
             if (!inst) continue;
             view.sync(inst, dt);
-            if (inst.def.dynamic && (inst.body.position.y > 1150 || inst.body.position.x > 2100 || inst.state.dead)) {
-                this.sim.removeInstance(inst);
-                this.sim.instances.delete(id);
-                view.destroy();
-                this.demoViews.delete(id);
-            }
-        }
-        // Keep the demo light: drop the oldest moving parts.
-        const dynamic = [...this.demoViews.keys()].filter(id => id.startsWith('demo'));
-        if (dynamic.length > 12) {
-            const id = dynamic[0];
-            this.sim.removeInstance(this.sim.get(id));
-            this.sim.instances.delete(id);
-            const v = this.demoViews.get(id);
-            gsap.to(v, {alpha: 0, duration: 0.3, onComplete: () => v.destroy()});
-            this.demoViews.delete(id);
+            if (!inst.def.dynamic) continue;
+            const b = inst.body.bounds;
+            const gone = b.min.y > vis.bottom + M || b.min.x > vis.right + M || b.max.x < vis.left - M;
+            if (gone || inst.state.dead) this.#removeDemo(id, !gone);
         }
     }
 
