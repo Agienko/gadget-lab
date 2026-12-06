@@ -1,4 +1,4 @@
-import {Container, Graphics} from "pixi.js";
+import {Container} from "pixi.js";
 import {gsap} from "gsap";
 import {DESIGN_HEIGHT, DESIGN_WIDTH} from "../constants/constants.js";
 import {Simulation} from "../sim/simulation.js";
@@ -8,6 +8,26 @@ import {UIButton} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {progress} from "../game/progress.js";
 import {LevelSelectScene} from "./level-select-scene.js";
+import {make} from "../parts/shared/draw.js";
+import {drawGear} from "../parts/gear/gear.view.js";
+import beltView from "../parts/belt/belt.view.js";
+import {toothCount} from "../sim/drive.js";
+
+/**
+ * Decorative gear trains in the corners. Each gear either is a driver (`spin`, rad/s)
+ * or meshes with an earlier one (`on`: its index, `at`: the direction to it, degrees),
+ * or is driven by a belt from an earlier one (`belt`: its index; the pulleys are equal, so same speed).
+ * Radii are multiples of 5, so the teeth line up (see toothCount).
+ */
+const DECOR_GEARS = [
+    {x: 30, y: 40, r: 110, spin: 0.35},
+    {on: 0, at: 40, r: 50},
+    {on: 0, at: 95, r: 35},
+    {x: 0, y: 1090, r: 130, spin: -0.25},
+    {on: 3, at: -60, r: 55},
+    // The title's gear, belted to the small gear in the top-left corner.
+    {belt: 1, x: 480, y: 130, r: 55, logo: true}
+];
 
 const DEMO_PARTS = [
     {id: 'p1', type: 'plank', x: 1180, y: 330, angle: 18, params: {len: 360}},
@@ -24,6 +44,8 @@ export class MenuScene extends Container {
     constructor(manager) {
         super();
         this.manager = manager;
+
+        this.gears = this.#decorGears();
 
         this.demo = this.addChild(new Container());
         this.demo.position.set(0, 60);
@@ -42,16 +64,14 @@ export class MenuScene extends Container {
         const title = new Container();
         title.position.set(480, 300);
         this.addChild(title);
-        const logo = this.#logo();
-        logo.position.set(0, -170);
-        title.addChild(logo);
         const name = text('Gadget Lab', {size: 150, color: COLORS.white, stroke: COLORS.primaryDark});
         title.addChild(name);
         const sub = text('Лабораторія винахідника', {size: 44, color: 0xe0e7ff, weight: '700'});
         sub.y = 110;
         title.addChild(sub);
         gsap.from(title.scale, {x: 0.7, y: 0.7, duration: 0.8, ease: 'elastic.out(1, 0.5)'});
-        gsap.to(logo, {rotation: Math.PI * 2, duration: 12, repeat: -1, ease: 'none'});
+        const logo = this.gears.find(g => g.logo).view;
+        gsap.from(logo.scale, {x: 0.6, y: 0.6, duration: 0.8, ease: 'elastic.out(1, 0.5)'});
 
         const play = new UIButton({
             label: 'Грати', icon: 'play', width: 440, height: 120, size: 52,
@@ -90,18 +110,40 @@ export class MenuScene extends Container {
         this.addChild(credit);
     }
 
-    #logo() {
-        const g = new Graphics();
-        const teeth = 10;
-        const pts = [];
-        for (let i = 0; i < teeth * 2; i++) {
-            const a = i * Math.PI / teeth;
-            const r = i % 2 ? 46 : 60;
-            pts.push(Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r, Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r);
+    /** Builds DECOR_GEARS meshed or belted together; fills this.belts and returns [{view, speed}] for update(). */
+    #decorGears() {
+        const layer = this.addChild(new Container());
+        layer.alpha = 0.9;
+        const gears = [];
+        this.belts = [];
+        for (const spec of DECOR_GEARS) {
+            const g = {view: make(drawGear, spec.r), r: spec.r, phase: 0, speed: spec.spin ?? 0, logo: spec.logo};
+            if (spec.on !== undefined) {
+                // Mesh with the parent: roll the other way, half a tooth out of step so teeth go into gaps.
+                const p = gears[spec.on];
+                const t = spec.at * Math.PI / 180;
+                g.view.position.set(p.view.x + Math.cos(t) * (p.r + spec.r), p.view.y + Math.sin(t) * (p.r + spec.r));
+                g.speed = -p.speed * p.r / spec.r;
+                g.phase = t + Math.PI + (p.r / spec.r) * (t - p.phase) - Math.PI / toothCount(spec.r);
+            } else g.view.position.set(spec.x, spec.y);
+            if (spec.belt !== undefined) g.speed = gears[spec.belt].speed;
+            g.view.rotation = g.phase;
+            layer.addChild(g.view);
+            gears.push(g);
         }
-        g.poly(pts).fill(COLORS.yellow).stroke({width: 6, color: COLORS.orangeDark});
-        g.circle(0, 0, 20).fill(COLORS.orangeDark);
-        return g;
+        // Belts go on top, so the rubber loop covers the pulleys (as in the game).
+        DECOR_GEARS.forEach((spec, i) => spec.belt !== undefined && this.belts.push(this.#belt(layer, gears[spec.belt], gears[i])));
+        return gears;
+    }
+
+    /** A belt between the pulleys of gears a and b, drawn by the belt part's own view. */
+    #belt(layer, a, b) {
+        const dx = b.view.x - a.view.x, dy = b.view.y - a.view.y;
+        const view = {spec: {len: Math.hypot(dx, dy)}, art: layer.addChild(new Container()), parts: {}};
+        view.art.position.set((a.view.x + b.view.x) / 2, (a.view.y + b.view.y) / 2);
+        view.art.rotation = Math.atan2(dy, dx);
+        beltView.build(view);
+        return {view, from: a};
     }
 
     #toggle(key, label, x) {
@@ -148,6 +190,9 @@ export class MenuScene extends Container {
     }
 
     update(dt) {
+        for (const g of this.gears) g.view.rotation += g.speed * dt / 1000;
+        // Belt pulleys turn with the gears under them (rotation is relative to the belt's own angle).
+        for (const {view, from} of this.belts) beltView.sync(view, {state: {turn: from.view.rotation - view.art.rotation}});
         const MAX_DEMO = 12;
         const dynamic = [...this.demoViews.keys()].filter(id => id.startsWith('demo'));
         this.spawnTimer -= dt;
