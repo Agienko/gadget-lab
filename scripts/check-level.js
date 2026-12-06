@@ -1,5 +1,5 @@
 // Dev tool: run the checks of tests/levels.test.js on one or more level files.
-//   node scripts/check-level.js src/levels/44-magnet-pull.json [...]
+//   node scripts/check-level.js src/levels/49-magnet-pull.json [...]
 // Prints every problem; exit code 1 when a level fails.
 import {readFile} from 'node:fs/promises';
 import {validateLevel} from '../src/levels/validate.js';

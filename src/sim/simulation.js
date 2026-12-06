@@ -39,6 +39,7 @@ export class Simulation {
         this.flames = [];
         this.lights = [];
         this.#noPerpetualMotion();
+        this.pendingGoals = this.goals().filter(g => !g.met).map(g => g.inst);
 
         Events.on(this.engine, 'collisionStart', e => this.#onCollisions(e.pairs, 'start'));
         Events.on(this.engine, 'collisionActive', e => this.#onCollisions(e.pairs, 'active'));
@@ -148,9 +149,15 @@ export class Simulation {
             if (!inst.removed) inst.def.after?.(inst, this);
         }
         this.steps++;
-        if (!this.won && this.goalsMet()) {
+        if (this.won) return;
+        const goals = this.goals();
+        if (this.goalsMet(goals)) {
             this.won = true;
-            this.emit('win', {stars: this.stars});
+            const completed = goals.map(g => g.inst);
+            const finalGoals = completed.filter(inst => this.pendingGoals.includes(inst));
+            this.emit('win', {stars: this.stars, goals: finalGoals.length ? finalGoals : completed});
+        } else {
+            this.pendingGoals = goals.filter(g => !g.met).map(g => g.inst);
         }
     }
 
@@ -172,8 +179,7 @@ export class Simulation {
         return result;
     }
 
-    goalsMet() {
-        const goals = this.goals();
+    goalsMet(goals = this.goals()) {
         return goals.length > 0 && goals.every(g => g.met);
     }
 

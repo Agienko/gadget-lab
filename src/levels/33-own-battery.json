@@ -1,0 +1,91 @@
+{
+  "id": "own-battery",
+  "name": "Своя батарейка",
+  "difficulty": 3,
+  "goal": "Засвіти лампочку.",
+  "intro": "Батарейка тепер у тебе в деталях. Постав її сам і під'єднай дротами.",
+  "hint": "Постав батарейку праворуч від вимикача, щоб не заважала м'ячу. Один дріт — на вимикач, другий — на вільний контакт лампочки.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 120,
+      "y": 120
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 250,
+      "y": 220,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 600,
+      "y": 870
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 1350,
+      "y": 841,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "bulb"
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 349,
+      "y": 212
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 537,
+      "y": 502
+    }
+  ],
+  "inventory": [
+    {
+      "type": "battery",
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 1180,
+      "y": 875
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "to": "sw"
+    },
+    {
+      "type": "wire",
+      "from": "bulb",
+      "fromPole": 1,
+      "to": "bat",
+      "toPole": 1
+    }
+  ]
+}

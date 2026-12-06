@@ -8,6 +8,7 @@ import {UIButton} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {progress} from "../game/progress.js";
 import {LevelSelectScene} from "./level-select-scene.js";
+import {RulesScene} from "./rules-scene.js";
 import {make} from "../parts/shared/draw.js";
 import {drawGear} from "../parts/gear/gear.view.js";
 import beltView from "../parts/belt/belt.view.js";
@@ -78,7 +79,7 @@ export class MenuScene extends Container {
             color: COLORS.green, dark: COLORS.greenDark,
             onTap: () => manager.go(LevelSelectScene, {tab: 'builtin'})
         });
-        play.position.set(480, 600);
+        play.position.set(480, 540);
         this.addChild(play);
         gsap.to(play.scale, {x: 1.04, y: 1.04, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut'});
 
@@ -87,8 +88,15 @@ export class MenuScene extends Container {
             color: COLORS.orange, dark: COLORS.orangeDark,
             onTap: () => manager.go(LevelSelectScene, {tab: 'custom'})
         });
-        own.position.set(480, 750);
+        own.position.set(480, 671);
         this.addChild(own);
+
+        const rules = new UIButton({
+            label: 'Правила', width: 440, height: 88, size: 38,
+            onTap: () => manager.go(RulesScene, {back: MenuScene})
+        });
+        rules.position.set(480, 786);
+        this.addChild(rules);
 
         this.soundBtn = this.#toggle('sound', 'Звук', 290);
         this.musicBtn = this.#toggle('music', 'Музика', 520);
@@ -159,7 +167,7 @@ export class MenuScene extends Container {
                 });
             }
         });
-        btn.position.set(x + 85, 880);
+        btn.position.set(x + 85, 900);
         this.addChild(btn);
         return btn;
     }

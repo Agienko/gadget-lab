@@ -1,0 +1,103 @@
+{
+  "id": "switch-gap",
+  "name": "Вимикач у розрив",
+  "difficulty": 3,
+  "goal": "Засвіти лампочку.",
+  "intro": "У колі є розрив. Встав туди вимикач, а м'яч його клацне.",
+  "hint": "Дроти короткі! Постав вимикач на підлогу між батарейкою і лампочкою, туди, де котиться м'яч, і з'єднай дротами.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 120,
+      "y": 120
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 250,
+      "y": 220,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 300,
+      "y": 875
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 900,
+      "y": 841,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "bulb",
+      "toPole": 1,
+      "params": {
+        "max": 900
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 349,
+      "y": 212
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 537,
+      "y": 502
+    }
+  ],
+  "inventory": [
+    {
+      "type": "switch",
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "params": {
+        "max": 300
+      },
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 600,
+      "y": 870
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "to": "sw",
+      "params": {
+        "max": 300
+      }
+    },
+    {
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "bulb",
+      "params": {
+        "max": 300
+      }
+    }
+  ]
+}

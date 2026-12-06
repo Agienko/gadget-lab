@@ -1,0 +1,159 @@
+{
+  "id": "rope-button",
+  "name": "Кулька тисне кнопку",
+  "difficulty": 2,
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "Кулька на мотузці. Якщо вона натисне електрокнопку на стелі, мотор запрацює.",
+  "hint": "Постав свічку під мотузку кульки. Кулька злетить до кнопки ще до того, як м'яч докотиться до мотора.",
+  "theme": "sky",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 100,
+      "y": 480
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 300,
+      "y": 620,
+      "angle": 15,
+      "params": {
+        "len": 450
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 150,
+      "y": 875
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 620,
+      "y": 820
+    },
+    {
+      "id": "ceiling",
+      "type": "plank",
+      "x": 850,
+      "y": 120,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "pb",
+      "type": "pushButton",
+      "x": 850,
+      "y": 151,
+      "angle": 180
+    },
+    {
+      "id": "stopper",
+      "type": "wall",
+      "x": 785,
+      "y": 180,
+      "params": {
+        "w": 20,
+        "h": 120
+      }
+    },
+    {
+      "id": "stopperR",
+      "type": "wall",
+      "x": 915,
+      "y": 180,
+      "params": {
+        "w": 20,
+        "h": 120
+      }
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor"
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "from": "motor",
+      "fromPole": 1,
+      "to": "pb",
+      "params": {
+        "max": 900
+      }
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "from": "pb",
+      "fromPole": 1,
+      "to": "bat",
+      "params": {
+        "max": 1200
+      }
+    },
+    {
+      "id": "tower",
+      "type": "wall",
+      "x": 1100,
+      "y": 820,
+      "params": {
+        "w": 180,
+        "h": 160
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1100,
+      "y": 680
+    },
+    {
+      "id": "rope",
+      "type": "rope",
+      "x": 850,
+      "y": 760,
+      "angle": 180,
+      "params": {
+        "len": 200
+      }
+    },
+    {
+      "id": "balloon",
+      "type": "balloon",
+      "x": 850,
+      "y": 660
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 675,
+      "y": 619
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 903,
+      "y": 471
+    }
+  ],
+  "inventory": [
+    {
+      "type": "candle",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "candle",
+      "x": 860,
+      "y": 830
+    }
+  ]
+}

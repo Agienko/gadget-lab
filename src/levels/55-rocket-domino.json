@@ -1,0 +1,101 @@
+{
+  "id": "rocket-domino",
+  "name": "Ракета й доміно",
+  "difficulty": 1,
+  "goal": "Засвіти лампу.",
+  "intro": "Доміно стоять на полиці. Звалити їх може ракета!",
+  "hint": "Постав ракету там, де падає м'яч, носом угору-праворуч на доміно.",
+  "theme": "sky",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 150,
+      "y": 270
+    },
+    {
+      "id": "slide",
+      "type": "plank",
+      "x": 290,
+      "y": 420,
+      "angle": 30,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 1150,
+      "y": 680,
+      "params": {
+        "w": 500,
+        "h": 30
+      }
+    },
+    {
+      "id": "d1",
+      "type": "domino",
+      "x": 1000,
+      "y": 610
+    },
+    {
+      "id": "d2",
+      "type": "domino",
+      "x": 1085,
+      "y": 610
+    },
+    {
+      "id": "d3",
+      "type": "domino",
+      "x": 1170,
+      "y": 610
+    },
+    {
+      "id": "button",
+      "type": "button",
+      "x": 1300,
+      "y": 645,
+      "params": {
+        "links": [
+          "lamp"
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "lamp",
+      "x": 1450,
+      "y": 845,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 714,
+      "y": 626
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1045,
+      "y": 494
+    }
+  ],
+  "inventory": [
+    {
+      "type": "rocket",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "rocket",
+      "x": 560,
+      "y": 620,
+      "angle": -45
+    }
+  ]
+}

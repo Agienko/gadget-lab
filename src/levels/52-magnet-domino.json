@@ -1,0 +1,113 @@
+{
+  "id": "magnet-domino",
+  "name": "Магніт і доміно",
+  "difficulty": 1,
+  "goal": "Засвіти лампу.",
+  "intro": "Залізна куля загородила дорогу. Прибери її магнітом — і м'яч поштовхне доміно.",
+  "hint": "Повісь магніт над залізною кулею.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 110,
+      "y": 130
+    },
+    {
+      "id": "ramp",
+      "type": "plank",
+      "x": 387,
+      "y": 306,
+      "angle": 25,
+      "params": {
+        "len": 640
+      }
+    },
+    {
+      "id": "rise",
+      "type": "plank",
+      "x": 730,
+      "y": 420,
+      "angle": -20,
+      "params": {
+        "len": 120
+      }
+    },
+    {
+      "id": "iron",
+      "type": "heavyBall",
+      "x": 677,
+      "y": 386
+    },
+    {
+      "id": "d1",
+      "type": "domino",
+      "x": 1000,
+      "y": 845
+    },
+    {
+      "id": "d2",
+      "type": "domino",
+      "x": 1085,
+      "y": 845
+    },
+    {
+      "id": "d3",
+      "type": "domino",
+      "x": 1170,
+      "y": 845
+    },
+    {
+      "id": "button",
+      "type": "button",
+      "x": 1280,
+      "y": 880,
+      "params": {
+        "links": [
+          "lamp"
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "lamp",
+      "x": 1450,
+      "y": 845,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 743,
+      "y": 371
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 951,
+      "y": 866
+    }
+  ],
+  "inventory": [
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "N"
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "barMagnet",
+      "x": 700,
+      "y": 220,
+      "angle": 0,
+      "params": {
+        "pole": "N"
+      }
+    }
+  ]
+}

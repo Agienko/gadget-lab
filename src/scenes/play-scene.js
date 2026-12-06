@@ -185,7 +185,7 @@ export class PlayScene extends Container {
 
     #win({rating}) {
         audio.play('win');
-        confetti(this, DESIGN_WIDTH / 2, 400, 80);
+        const run = this.board.sim;
         if (this.test) {
             this.level.solution = this.board.placedData();
             this.level.tested = true;
@@ -193,14 +193,21 @@ export class PlayScene extends Container {
             progress.complete(this.level.id, rating);
         }
         setTimeout(() => {
-            if (this.destroyed) return;
+            if (this.destroyed || this.manager.current !== this || this.board.sim !== run) return;
             const stars = new Container();
             for (let i = 0; i < 3; i++) {
                 const s = starShape(new Graphics(), 50, i < rating ? COLORS.yellow : 0xe2e8f0, i < rating ? COLORS.orange : 0xcbd5e1);
                 s.x = (i - 1) * 130;
                 s.y = i === 1 ? -10 : 10;
                 stars.addChild(s);
-                if (i < rating) gsap.from(s.scale, {x: 0, y: 0, duration: 0.5, delay: 0.3 + i * 0.25, ease: 'back.out(3)', onStart: () => audio.play('star')});
+                if (i < rating) gsap.from(s.scale, {
+                    x: 0, y: 0, duration: 0.5, delay: 0.3 + i * 0.25, ease: 'back.out(3)',
+                    onStart: () => audio.play('star'),
+                    onComplete: i === 2 ? () => {
+                        confetti(stars, -310, 15, -1);
+                        confetti(stars, 310, 15, 1);
+                    } : undefined
+                });
             }
             const next = this.list[this.index + 1];
             const buttons = this.test
@@ -217,7 +224,7 @@ export class PlayScene extends Container {
                 message: this.test ? 'Рівень проходиться. Розв\'язок збережено разом із рівнем.' : (next ? null : 'Ти пройшов усі рівні цього розділу!'),
                 buttons
             }));
-        }, 1200);
+        }, 700);
     }
 
     async #next() {

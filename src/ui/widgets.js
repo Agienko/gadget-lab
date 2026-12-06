@@ -197,11 +197,12 @@ export class UIButton extends Container {
         }
     }
 
-    set({label, icon, color, dark} = {}) {
+    set({label, icon, color, dark, textColor} = {}) {
         if (label !== undefined) this.opts.label = label;
         if (icon !== undefined) this.opts.icon = icon;
         if (color !== undefined) this.opts.color = color;
         if (dark !== undefined) this.opts.dark = dark;
+        if (textColor !== undefined) this.opts.textColor = textColor;
         this.#draw();
     }
 
@@ -303,19 +304,23 @@ export const stepToast = (parent, holder, message, color) => {
     holder.toast = message ? toast(parent, message, color) : null;
 };
 
-/** Confetti burst for wins. */
-export const confetti = (parent, x, y, count = 60) => {
-    const colors = [0xef4444, 0xf59e0b, 0xfacc15, 0x22c55e, 0x3b82f6, 0x8b5cf6, 0xec4899];
-    for (let i = 0; i < count; i++) {
-        const p = new Graphics().rect(-6, -3, 12, 6).fill(colors[i % colors.length]);
+/** A fan of ribbons from one side of the three-star result. */
+export const confetti = (parent, x, y, direction) => {
+    const colors = [COLORS.yellow, COLORS.orange, 0xa78bfa, COLORS.primary];
+    for (let i = 0; i < 14; i++) {
+        const width = 8 + Math.random() * 9;
+        const p = parent.addChild(new Graphics().roundRect(-width / 2, -3, width, 6, 2).fill(colors[i % colors.length]));
         p.position.set(x, y);
         p.rotation = Math.random() * Math.PI;
-        parent.addChild(p);
-        const a = Math.random() * Math.PI * 2;
-        const v = 200 + Math.random() * 400;
-        gsap.to(p, {x: x + Math.cos(a) * v, duration: 1.6, ease: 'power2.out'});
-        gsap.to(p, {y: y + Math.sin(a) * v * 0.6 + 500, duration: 1.6, ease: 'power1.in'});
-        gsap.to(p, {rotation: p.rotation + 10, alpha: 0, duration: 1.6, onComplete: () => p.destroy()});
+        gsap.to(p, {x: x + direction * (40 + Math.random() * 165), rotation: p.rotation + direction * 7,
+            duration: 0.9, ease: 'power1.out'});
+        gsap.to(p, {
+            keyframes: [
+                {y: y - 45 - Math.random() * 85, duration: 0.28, ease: 'power2.out'},
+                {y: y + 105, alpha: 0, duration: 0.62, ease: 'power1.in'}
+            ],
+            onComplete: () => p.destroy()
+        });
     }
 };
 
