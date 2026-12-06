@@ -1,11 +1,11 @@
 import {Container, Graphics} from "pixi.js";
-import {BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
+import {BOARD_SCALE, BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
 import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart, PARTS} from "../sim/parts.js";
 import {isLinked} from "../sim/links.js";
-import {ATTACH_HINTS, EDITOR, optionLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
+import {ATTACH_HINTS, CATEGORY_NAMES, EDITOR, optionLabel, paletteLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
 import {PART_VIEWS} from "../parts/views.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
@@ -20,7 +20,31 @@ const PALETTE = Object.values(PARTS).flatMap(def => (def.editor?.palette ?? [{}]
 const INVENTORY_TYPES = PALETTE.filter(p => PARTS[p.type].editor?.inventory !== false);
 
 // Where the part grid and the properties of the selected part start in the panel.
-const GRID_Y = 84, PROPS_Y = 630;
+const GRID_Y = 130, PROPS_Y = 620;
+
+// Palette categories (uk.js: CATEGORY_NAMES), in order; a type missing here lands in 'basics'.
+const CATEGORIES = {
+    basics: ['ball', 'heavyBall', 'bouncyBall', 'crate', 'domino', 'balloon', 'plank', 'wall', 'pipe', 'bucket', 'ramp', 'trampoline'],
+    mech: ['seesaw', 'spring', 'gear', 'rack', 'belt', 'paddleWheel', 'conveyor', 'fan', 'winch', 'pulley', 'hoist', 'rope', 'hook', 'scissors'],
+    electric: ['battery', 'wire', 'switch', 'pushButton', 'bulb', 'lamp', 'motor', 'generator', 'solarPanel', 'magnet', 'magnetBall', 'barMagnet'],
+    fire: ['candle', 'fuse', 'piezo', 'rocket', 'steamEngine'],
+    goals: ['basket', 'star', 'spikes', 'button', 'gate', 'drawbridge']
+};
+const categoryOf = type => Object.keys(CATEGORIES).find(c => CATEGORIES[c].includes(type)) ?? 'basics';
+const categoryItems = (items, cat) => items
+    .filter(p => categoryOf(p.type) === cat)
+    .sort((a, b) => CATEGORIES[cat].indexOf(a.type) - CATEGORIES[cat].indexOf(b.type));
+
+/** Shorter stand-ins for long thin parts, so their palette icons are not slivers. */
+const iconParams = ({type, params}) => {
+    if (type === 'plank') return {...params, len: (params?.len ?? 260) > 300 ? 190 : 120};
+    if (type === 'rack') return {...params, len: 150};
+    if (type === 'wall') return {...params, w: 130};
+    if (type === 'rope') return {...params, len: 110};
+    if (type === 'fuse') return {...params, len: 130};
+    if (type === 'drawbridge') return {...params, len: 160};
+    return params;
+};
 
 const THEME_NAMES = Object.keys(THEMES);
 
@@ -46,15 +70,25 @@ export class EditorScene extends Container {
         this.manager = manager;
         this.level = level;
         this.tab = 'parts';
+        this.category = 'basics';
 
         this.board = new Board({
             stage: manager.app.stage, level, editor: true,
             isOverPanel: g => this.toLocal(g).x > PANEL_X - 10
         });
         this.board.position.set(BOARD_X, BOARD_Y);
+        this.board.scale.set(BOARD_SCALE);
         this.board.linksLayer.visible = true;
         this.addChild(this.board);
-        this.board.events.on('select', () => this.#renderProps());
+        this.board.events.on('select', spec => {
+            // Tapping a part on the board brings its properties up, whatever tab is open.
+            if (spec && this.tab === 'inventory') {
+                this.tab = 'parts';
+                this.#renderTabs();
+                this.#renderGrid();
+            }
+            this.#renderProps();
+        });
         this.attachHint = {};
         this.board.events.on('attach', ({type, step}) =>
             stepToast(this, this.attachHint, ATTACH_HINTS[type]?.[step], step === 'far' || step === 'busy' ? COLORS.red : COLORS.orange));
@@ -143,33 +177,44 @@ export class EditorScene extends Container {
         [['parts', EDITOR.tabParts], ['inventory', EDITOR.tabInventory]].forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
-                label, width: 112, height: 56, size: 22,
+                label, width: 152, height: 54, size: 24,
                 color: active ? COLORS.primary : 0xe0e7ff, dark: active ? COLORS.primaryDark : 0xc7d2fe,
                 textColor: active ? COLORS.white : COLORS.primaryDark,
-                onTap: () => { this.tab = key; this.#renderTabs(); this.#renderGrid(); }
+                onTap: () => { this.tab = key; this.#renderTabs(); this.#renderGrid(); this.#renderProps(); }
             });
-            b.position.set(66 + i * 122, 40);
+            b.position.set(PANEL_WIDTH / 2 + (i - 0.5) * 162, 36);
+            this.tabsBox.addChild(b);
+        });
+        const cats = Object.keys(CATEGORIES);
+        const w = (PANEL_WIDTH - 20 - (cats.length - 1) * 6) / cats.length;
+        cats.forEach((cat, i) => {
+            const active = this.category === cat;
+            const b = new UIButton({
+                label: CATEGORY_NAMES[cat], width: w, height: 42, size: 15,
+                color: active ? COLORS.orange : 0xf1f5f9, dark: active ? COLORS.orangeDark : 0xdbe3f0,
+                textColor: active ? COLORS.white : COLORS.inkSoft,
+                onTap: () => { this.category = cat; this.#renderTabs(); this.#renderGrid(); }
+            });
+            b.position.set(10 + w / 2 + i * (w + 6), 94);
             this.tabsBox.addChild(b);
         });
     }
 
     #renderGrid() {
         this.gridBox.removeChildren().forEach(destroyDeep);
-        // Columns centred in the panel, small enough for every part to fit above the properties:
-        // five narrower ones once four would not fit.
-        const cols = PALETTE.length > 36 ? 5 : 4, cell = cols === 5 ? 44 : 54, gap = 6;
-        const left = (PANEL_WIDTH - 16 - cols * cell - (cols - 1) * gap) / 2;
-        const rows = n => Math.ceil(n / cols);
         if (this.tab === 'parts') {
-            PALETTE.forEach((item, i) => {
-                const c = this.#cell(item, cell);
-                c.position.set(left + (i % cols) * (cell + gap), Math.floor(i / cols) * (cell + gap));
+            const CELL = 92, GAP = 8, COLS = 4;
+            const items = categoryItems(PALETTE, this.category);
+            const left = (PANEL_WIDTH - 16 - COLS * CELL - (COLS - 1) * GAP) / 2;
+            items.forEach((item, i) => {
+                const c = this.#cell(item, CELL);
+                c.position.set(left + (i % COLS) * (CELL + GAP), Math.floor(i / COLS) * (CELL + GAP));
                 c.eventMode = 'static';
                 c.cursor = 'grab';
                 c.on('pointerdown', e => this.board.dragNew(item.type, item.params, e.global));
                 this.gridBox.addChild(c);
             });
-            const helpY = rows(PALETTE.length) * (cell + gap) + 8;
+            const helpY = Math.ceil(items.length / COLS) * (CELL + GAP) + 12;
             if (helpY < PROPS_Y - GRID_Y - 24) {
                 const help = text(EDITOR.dragHelp, {size: 20, color: COLORS.inkSoft, weight: '700'});
                 help.position.set(PANEL_WIDTH / 2 - 8, helpY);
@@ -177,23 +222,43 @@ export class EditorScene extends Container {
             }
         } else {
             const inv = this.level.inventory ?? (this.level.inventory = []);
-            // Row: the cell and its −/+ buttons; tighter when there are many rows.
-            const invRow = Math.min(cell + gap + 22, Math.floor((PROPS_Y - GRID_Y) / rows(INVENTORY_TYPES.length)));
-            INVENTORY_TYPES.forEach((item, i) => {
+            const items = categoryItems(INVENTORY_TYPES, this.category);
+            const W = PANEL_WIDTH - 24, ROW = 48;
+            if (!items.length) {
+                const t = text(EDITOR.inventoryNone, {size: 22, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 60});
+                t.position.set(PANEL_WIDTH / 2 - 8, 60);
+                this.gridBox.addChild(t);
+                return;
+            }
+            items.forEach((item, i) => {
                 const key = itemKey(item.type, item.params);
                 const entry = inv.find(e => itemKey(e.type, e.params) === key);
-                const c = this.#cell(item, cell, entry?.count ?? 0);
-                c.position.set(left + (i % cols) * (cell + gap), Math.floor(i / cols) * invRow);
-                const bw = Math.min(25, cell / 2 - 1);
-                const minus = new UIButton({icon: 'minus', width: bw, height: 22, iconSize: 14, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
-                const plus = new UIButton({icon: 'plus', width: bw, height: 22, iconSize: 14, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
-                minus.position.set(bw / 2, cell + 11);
-                plus.position.set(cell - bw / 2, cell + 11);
-                c.addChild(minus, plus);
-                this.gridBox.addChild(c);
+                const count = entry?.count ?? 0;
+                const row = new Container();
+                row.position.set(4, i * ROW);
+                const mid = (ROW - 6) / 2;
+                row.addChild(new Graphics().roundRect(0, 0, W, ROW - 6, 12)
+                    .fill(count ? 0xeef2ff : 0xf8fafc).stroke({width: 2, color: count ? 0xc7d2fe : 0xe2e8f0}));
+                const icon = partIcon(item.type, iconParams(item), 34);
+                icon.position.set(28, mid);
+                icon.alpha = count ? 1 : 0.5;
+                row.addChild(icon);
+                const name = text(paletteLabel(item.type, item.params), {size: 16, color: count ? COLORS.ink : COLORS.inkSoft, weight: '700', align: 'left'});
+                const nameW = W - 56 - 120;
+                if (name.width > nameW) name.scale.set(nameW / name.width);
+                name.position.set(52, mid);
+                row.addChild(name);
+                const minus = new UIButton({icon: 'minus', width: 34, height: 34, iconSize: 16, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
+                minus.position.set(W - 102, mid);
+                const cnt = text(String(count), {size: 20, color: count ? COLORS.primaryDark : COLORS.grey});
+                cnt.position.set(W - 63, mid);
+                const plus = new UIButton({icon: 'plus', width: 34, height: 34, iconSize: 16, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
+                plus.position.set(W - 24, mid);
+                row.addChild(minus, cnt, plus);
+                this.gridBox.addChild(row);
             });
-            const helpY = rows(INVENTORY_TYPES.length) * invRow + 16;
-            if (helpY < PROPS_Y - GRID_Y - 24) {
+            const helpY = items.length * ROW + 14;
+            if (helpY < PANEL_HEIGHT - GRID_Y - 40) {
                 const help = text(EDITOR.inventoryHelp, {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
                 help.position.set(PANEL_WIDTH / 2 - 8, helpY);
                 this.gridBox.addChild(help);
@@ -201,20 +266,17 @@ export class EditorScene extends Container {
         }
     }
 
-    #cell(item, size, count) {
+    /** A palette cell: the part's picture with its name underneath. */
+    #cell(item, size) {
         const c = new Container();
-        const active = count === undefined || count > 0;
-        c.addChild(new Graphics().roundRect(0, 0, size, size, 14).fill(active ? 0xeef2ff : 0xf8fafc).stroke({width: 2, color: 0xc7d2fe}));
-        const icon = partIcon(item.type, item.params, size - 20);
-        icon.position.set(size / 2, size / 2);
-        icon.alpha = active ? 1 : 0.4;
+        c.addChild(new Graphics().roundRect(0, 0, size, size, 14).fill(0xeef2ff).stroke({width: 2, color: 0xc7d2fe}));
+        const icon = partIcon(item.type, iconParams(item), size - 34);
+        icon.position.set(size / 2, (size - 24) / 2);
         c.addChild(icon);
-        if (count !== undefined) {
-            const badge = new Graphics().circle(size - 12, 12, 15).fill(count ? COLORS.primary : COLORS.grey);
-            const t = text(String(count), {size: 18, color: COLORS.white});
-            t.position.set(size - 12, 12);
-            c.addChild(badge, t);
-        }
+        const label = text(paletteLabel(item.type, item.params), {size: 14, color: COLORS.primaryDark, weight: '700'});
+        if (label.width > size - 8) label.scale.set((size - 8) / label.width);
+        label.position.set(size / 2, size - 15);
+        c.addChild(label);
         return c;
     }
 
@@ -236,6 +298,8 @@ export class EditorScene extends Container {
     #renderProps() {
         const box = this.propsBox;
         box.removeChildren().forEach(destroyDeep);
+        // The inventory tab uses the full panel height; properties show on the parts tab.
+        if (this.tab === 'inventory') return;
         box.addChild(new Graphics().moveTo(20, 0).lineTo(PANEL_WIDTH - 20, 0).stroke({width: 2, color: 0xe2e8f0}));
         const spec = this.board.spec(this.board.selectedId);
         if (!spec) {

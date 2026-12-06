@@ -36,6 +36,12 @@ export default {
     rotatable: true,
     defaults: {},
     size: () => ({w: BUCKET_W, h: BUCKET_H}),
+    // The two rim corners: a rope on one carries the bucket (tilted, like a pail on a hook).
+    tiePoints: spec => {
+        const a = rad(spec.angle ?? 0), cos = Math.cos(a), sin = Math.sin(a);
+        const rim = (dx, dy) => ({x: spec.x + dx * cos - dy * sin, y: spec.y + dx * sin + dy * cos});
+        return [rim(-(BUCKET_W - BUCKET_T) / 2, -BUCKET_H / 2), rim((BUCKET_W - BUCKET_T) / 2, -BUCKET_H / 2)];
+    },
     create: spec => {
         const bucket = makeBucket(spec.x, spec.y + (BUCKET_H - BUCKET_T) / 2);
         Body.rotate(bucket, rad(spec.angle ?? 0), {x: spec.x, y: spec.y});

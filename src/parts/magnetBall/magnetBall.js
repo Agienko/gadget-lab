@@ -15,6 +15,7 @@ export default {
     rotatable: false,
     defaults: {pole: 'N'},
     size: () => ({w: MAGNET_BALL_R * 2, h: MAGNET_BALL_R * 2}),
+    tiePoints: spec => [{x: spec.x, y: spec.y - MAGNET_BALL_R}],
     create: spec => {
         const body = Bodies.circle(spec.x, spec.y, MAGNET_BALL_R, {
             density: 0.003, friction: 0.08, frictionStatic: 0.5, frictionAir: 0.004, restitution: 0.3

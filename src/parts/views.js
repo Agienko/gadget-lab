@@ -30,6 +30,7 @@ import button from "./button/button.view.js";
 import lamp from "./lamp/lamp.view.js";
 import star from "./star/star.view.js";
 import rope from "./rope/rope.view.js";
+import hook from "./hook/hook.view.js";
 import scissors from "./scissors/scissors.view.js";
 import pipe from "./pipe/pipe.view.js";
 import pulley from "./pulley/pulley.view.js";
@@ -60,6 +61,6 @@ import steamEngine from "./steamEngine/steamEngine.view.js";
 import generator from "./generator/generator.view.js";
 import solarPanel from "./solarPanel/solarPanel.view.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, bucket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, piezo, bulb, motor, magnet, gear, belt, paddleWheel, winch, gate, drawbridge, rack, magnetBall, barMagnet, rocket, candle, fuse, steamEngine, generator, solarPanel];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, bucket, button, lamp, star, rope, hook, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, piezo, bulb, motor, magnet, gear, belt, paddleWheel, winch, gate, drawbridge, rack, magnetBall, barMagnet, rocket, candle, fuse, steamEngine, generator, solarPanel];
 
 export const PART_VIEWS = Object.fromEntries(LIST.map(view => [view.type, view]));

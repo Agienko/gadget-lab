@@ -2,7 +2,7 @@ import {getPart, PARTS} from "../sim/parts.js";
 import {insideWorld} from "../sim/placement.js";
 import {isLinked, linkFits, linkGeometry} from "../sim/links.js";
 
-const LINK_NAMES = {wire: 'Дріт', fuse: 'Шнур', belt: 'Ремінь'};
+const LINK_NAMES = {wire: 'Дріт', fuse: 'Шнур', belt: 'Ремінь', rope: 'Мотузка'};
 
 const linkError = (part, specs) => {
     const name = LINK_NAMES[part.type] ?? 'З’єднання';

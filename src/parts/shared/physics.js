@@ -33,6 +33,7 @@ export const makeBall = (type, radius, options, extraTags = []) => ({
     rotatable: false,
     defaults: {},
     size: () => ({w: radius * 2, h: radius * 2}),
+    tiePoints: spec => [{x: spec.x, y: spec.y - radius}],
     create: spec => {
         const body = Bodies.circle(spec.x, spec.y, radius, {
             friction: 0.08, frictionStatic: 0.5, frictionAir: 0.002, ...options

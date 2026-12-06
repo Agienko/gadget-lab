@@ -9,6 +9,8 @@ export default {
     rotatable: false,
     defaults: {},
     size: () => ({w: 76, h: 90}),
+    // The knot under the balloon: tie a rope here and the balloon lifts what hangs on it.
+    tiePoints: spec => [{x: spec.x, y: spec.y + 44}],
     create: spec => {
         const body = Bodies.circle(spec.x, spec.y, 38, {
             density: 0.0004, frictionAir: 0.015, restitution: 0.3, friction: 0.02

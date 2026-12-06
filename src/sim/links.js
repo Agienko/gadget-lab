@@ -18,8 +18,8 @@ import {getPart, normalizeSpec} from "./parts.js";
  */
 
 export const isLinked = spec => Boolean(getPart(spec.type).link) &&
-    // Older fuses were placed at x/y and their inventory variants used params.len.
-    !(spec.type === 'fuse' && spec.from === undefined && spec.to === undefined &&
+    // Older fuses and ropes were placed at x/y and their inventory variants used params.len.
+    !((spec.type === 'fuse' || spec.type === 'rope') && spec.from === undefined && spec.to === undefined &&
         ((Number.isFinite(spec.x) && Number.isFinite(spec.y)) || Number.isFinite(spec.params?.len)));
 
 const linkOf = spec => getPart(spec.type).link;

@@ -18,6 +18,7 @@ export const PART_NAMES = {
     lamp: 'Лампа',
     star: 'Зірочка',
     rope: 'Мотузка',
+    hook: 'Гачок',
     scissors: 'Ножиці',
     pipe: 'Труба',
     pulley: 'Блок',
@@ -76,7 +77,33 @@ export const ATTACH_HINTS = {
         first: 'Натисни на вогняну точку: гніт свічки, іскру кнопки, хвіст ракети або мотузку',
         second: 'Тепер натисни на другу вогняну точку',
         far: 'Задалеко — шнура не вистачить'
+    },
+    rope: {
+        first: "Натисни, до чого прив'язати мотузку: кулька, ящик, м'яч, дошка або гачок",
+        second: "Тепер натисни на другу точку — мотузка з'єднає їх",
+        far: 'Задалеко — мотузка не дотягнеться'
     }
+};
+
+/** Editor palette categories, in order. */
+export const CATEGORY_NAMES = {
+    basics: 'Основи',
+    mech: 'Механіка',
+    electric: 'Струм',
+    fire: 'Вогонь',
+    goals: 'Цілі'
+};
+
+/** Palette cell label of a part variant (default: the part name). */
+export const paletteLabel = (type, params = {}) => {
+    if (type === 'plank' && params.len > 300) return 'Довга дошка';
+    if (type === 'gear') return params.r > 50 ? 'Велика шестерня' : 'Шестерня';
+    if (type === 'ramp') return params.dir === -1 ? '← Трамплін' : 'Трамплін →';
+    if (type === 'drawbridge') return params.dir === -1 ? 'Міст (шарнір →)' : 'Міст (шарнір ←)';
+    if (type === 'conveyor' && params.driven) return 'Конвеєр від приводу';
+    if (type === 'magnetBall') return params.pole === 'S' ? 'Магнітна кулька S' : 'Магнітна кулька N';
+    if (type === 'barMagnet') return params.pole === 'S' ? 'Магніт S' : 'Магніт N';
+    return PART_NAMES[type];
 };
 
 /** Option labels: shared by every part that has the option. */
@@ -122,6 +149,7 @@ export const EDITOR = {
     tabParts: 'Деталі', tabInventory: 'Гравцю',
     dragHelp: 'Тягни деталь на поле',
     inventoryHelp: 'Що гравець зможе поставити',
+    inventoryNone: 'Ці деталі гравцю не дають — вони стоять на рівні від початку',
     selectHelp: 'Натисни на деталь на полі, щоб змінити її',
     delete: 'Видалити',
     linkStart: 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину, вимикач, свічку або ракету',

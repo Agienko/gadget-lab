@@ -1,6 +1,6 @@
 import {Container, Graphics} from "pixi.js";
 import {gsap} from "gsap";
-import {BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
+import {BOARD_SCALE, BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
 import {Board} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {PART_NAMES, ATTACH_HINTS} from "../i18n/uk.js";
@@ -30,6 +30,7 @@ export class PlayScene extends Container {
             isOverPanel: g => this.toLocal(g).x > PANEL_X - 10
         });
         this.board.position.set(BOARD_X, BOARD_Y);
+        this.board.scale.set(BOARD_SCALE);
         this.addChild(this.board);
         this.#panel();
         this.board.events.on('inventory', () => this.#renderInventory());
