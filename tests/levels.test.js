@@ -82,6 +82,15 @@ describe('built-in levels', () => {
                 expect(sim.runUntilWin(20)).toBe(false);
             });
 
+            if (level.id === 'bucket-counterweight') {
+                for (const id of ['first', 'ball']) {
+                    it(`cannot outweigh the counterweight without ${id}`, () => {
+                        const sim = new Simulation([...level.parts.filter(s => s.id !== id), ...solution]);
+                        expect(sim.runUntilWin(20)).toBe(false);
+                    });
+                }
+            }
+
             // The source of current the player places (a solar panel...) can not be skipped by wiring the load
             // to contacts that already have current.
             const sources = solution.filter(s => getPart(s.type).electric?.source);

@@ -1,3 +1,4 @@
+import {BUCKET_W, bucketLoad, makeBucket} from "../bucket/bucket.js";
 import {Body, isDynamicBody, rect, Vector} from "../shared/physics.js";
 
 /** Distance between the two wheel axles; the ropes come down at the wheels' outer edges. */
@@ -16,12 +17,15 @@ const MAX_RUN = 3.2;
 /** Beam (wheel axles) sits this far below the top of the part's box. */
 const TOP = 22;
 
+export const hoistBuckets = ({bucketSide}) => [bucketSide === 'left' || bucketSide === 'both', bucketSide === 'right' || bucketSide === 'both'];
+
 const hangOf = p => ({left: Math.max(MIN_ROPE, p.left), right: Math.max(MIN_ROPE, p.right)});
 
 /** Unrotated size: two pans side by side, rope lengths decide the height. */
 const sizeOf = p => {
     const {left, right} = hangOf(p);
-    return {w: 2 * ROPE_X + PAN_W, h: TOP + Math.max(left, right) + PAN_BRIDLE + PAN_FLOOR_H / 2 + 6};
+    const width = hoistBuckets(p).some(Boolean) ? BUCKET_W : PAN_W;
+    return {w: 2 * ROPE_X + width, h: TOP + Math.max(left, right) + PAN_BRIDLE + PAN_FLOOR_H / 2 + 6};
 };
 
 /** Layout in the part's own frame: wheel axles, beam centre and the pan floors as placed. */
@@ -69,7 +73,8 @@ export default {
     dynamic: true,
     rotatable: false,
     resizable: ['left', 'right'],
-    defaults: {left: 200, right: 200},
+    defaults: {left: 200, right: 200, bucketSide: 'none'},
+    editor: {options: [{key: 'bucketSide', values: ['none', 'left', 'right', 'both'], wide: true}]},
     size: sizeOf,
     create: spec => {
         const {left, right} = hangOf(spec.params);
@@ -77,28 +82,37 @@ export default {
         const beam = rect(spec.x, a.y - HOIST_WHEEL_R - BEAM_H / 2 + 6, HOIST_SPAN + 2 * HOIST_WHEEL_R + 20, BEAM_H, {
             isStatic: true, friction: 0.5, chamfer: {radius: 8}
         });
-        const pans = [makePan(a.x, a.y + left + PAN_BRIDLE), makePan(b.x, b.y + right + PAN_BRIDLE)];
+        const buckets = hoistBuckets(spec.params);
+        const pans = [a, b].map((anchor, i) => {
+            const makeEnd = buckets[i] ? makeBucket : makePan;
+            return makeEnd(anchor.x, anchor.y + (i ? right : left) + PAN_BRIDLE);
+        });
+        // Swapping a pan for a bucket must not tip the empty hoist.
+        if (buckets[0] !== buckets[1]) {
+            const i = buckets[0] ? 0 : 1;
+            Body.setMass(pans[i], pans[1 - i].mass);
+        }
         pans.forEach((p, i) => { p.plugin.role = i ? 'right' : 'left'; });
         // The rope is tied to each pan this far from its centre of mass (in the pan's frame).
         const ties = pans.map((pan, i) => Vector.sub({x: pan.position.x, y: (i ? b : a).y + (i ? right : left)}, pan.position));
         return {
             body: beam,
             bodies: [beam, ...pans],
-            state: {pans, ties, anchors: [a, b], total: left + right, touching: [new Set(), new Set()], turn: 0, start: [left, right]}
+            state: {pans, buckets, ties, anchors: [a, b], total: left + right, touching: [new Set(), new Set()], turn: 0, start: [left, right]}
         };
     },
     collide: (inst, own, other) => {
         const i = {left: 0, right: 1}[own.plugin.role];
-        if (i === undefined || !isDynamicBody(other) || other.parent.plugin.inst === inst) return;
+        if (i === undefined || inst.state.buckets[i] || !isDynamicBody(other) || other.parent.plugin.inst === inst) return;
         // Only what lies on top of the pan weighs it down.
         if (other.parent.position.y < inst.state.pans[i].position.y) inst.state.touching[i].add(other.parent);
     },
     // The rope is solved by hand after every physics step (Matter has no pulley joint):
     // if the two sides together got longer than the rope, pull both pans back along
     // their ropes, the lighter side gives more, and take out the velocity that stretches it.
-    after: inst => {
-        const {pans, ties, anchors, total, touching} = inst.state;
-        const m = pans.map((p, i) => loadOf(p, touching[i]));
+    after: (inst, sim) => {
+        const {pans, buckets, ties, anchors, total, touching} = inst.state;
+        const m = pans.map((p, i) => buckets[i] ? p.mass + bucketLoad(p, sim.dynamicBodies()) : loadOf(p, touching[i]));
         touching.forEach(t => t.clear());
         const ends = pans.map((p, i) => Vector.add(p.position, Vector.rotate(ties[i], p.angle)));
         const d = ends.map((e, i) => Vector.magnitude(Vector.sub(e, anchors[i])));

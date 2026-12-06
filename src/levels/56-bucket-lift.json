@@ -1,0 +1,22 @@
+{
+  "id": "bucket-lift",
+  "name": "Відро-противага",
+  "difficulty": 2,
+  "goal": "Опусти відро, щоб підняти праву чашку до кнопки.",
+  "intro": "Коли м’яч потрапляє у відро, він додає йому ваги. Відро опускається, а блоки піднімають чашку з іншого боку мотузки.",
+  "hint": "Поклади похилу дошку під м’ячем, щоб він скотився у відро.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 400, "y": 120},
+    {"id": "lift", "type": "hoist", "x": 887, "y": 450, "params": {"left": 220, "right": 220, "bucketSide": "left"}},
+    {"id": "goal", "type": "button", "x": 980, "y": 440, "angle": 180, "params": {"goal": true}},
+    {"id": "s1", "type": "star", "x": 540, "y": 270},
+    {"id": "s2", "type": "star", "x": 790, "y": 550}
+  ],
+  "inventory": [
+    {"type": "plank", "count": 1, "params": {"len": 360}}
+  ],
+  "solution": [
+    {"type": "plank", "x": 540, "y": 310, "angle": 30, "params": {"len": 360}}
+  ]
+}

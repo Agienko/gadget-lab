@@ -1,0 +1,25 @@
+{
+  "id": "bucket-counterweight",
+  "name": "Переваж противагу",
+  "difficulty": 3,
+  "goal": "Додай другий м’яч у ліве відро, щоб підняти праве до кнопки.",
+  "intro": "У правому відрі лежить важча магнітна кулька. Один звичайний м’яч її не переважить, а два разом — зможуть.",
+  "hint": "Постав блок після дошки, щоб м’яч перекотився з неї у ліве відро.",
+  "theme": "lab",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 400, "y": 120},
+    {"id": "slide", "type": "plank", "x": 500, "y": 260, "angle": 15, "params": {"len": 260}},
+    {"id": "first", "type": "ball", "x": 755, "y": 450},
+    {"id": "weight", "type": "magnetBall", "x": 984, "y": 560},
+    {"id": "lift", "type": "hoist", "x": 887, "y": 450, "params": {"left": 135, "right": 245, "bucketSide": "both"}},
+    {"id": "goal", "type": "button", "x": 1030, "y": 405, "angle": 180, "params": {"goal": true}},
+    {"id": "s1", "type": "star", "x": 540, "y": 270},
+    {"id": "s2", "type": "star", "x": 985, "y": 475}
+  ],
+  "inventory": [
+    {"type": "pulley", "count": 1}
+  ],
+  "solution": [
+    {"type": "pulley", "x": 660, "y": 340}
+  ]
+}
