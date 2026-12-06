@@ -120,18 +120,18 @@ export class Simulation {
     #onCollisions(pairs, phase) {
         for (const pair of pairs) {
             const {bodyA, bodyB} = pair;
+            if (phase === 'start' && !pair.isSensor) this.#impact(bodyA, bodyB, pair.collision.normal);
             const ia = bodyA.plugin.inst;
             const ib = bodyB.plugin.inst;
             if (ia?.def.collide && !ia.removed) ia.def.collide(ia, bodyA, bodyB, pair, this, phase);
             if (ib?.def.collide && !ib.removed) ib.def.collide(ib, bodyB, bodyA, pair, this, phase);
-            if (phase === 'start' && !pair.isSensor) this.#impact(bodyA, bodyB);
         }
     }
 
-    #impact(a, b) {
+    #impact(a, b, normal) {
         const va = a.isStatic ? {x: 0, y: 0} : Body.getVelocity(a.parent);
         const vb = b.isStatic ? {x: 0, y: 0} : Body.getVelocity(b.parent);
-        const speed = Math.hypot(va.x - vb.x, va.y - vb.y);
+        const speed = (vb.x - va.x) * normal.x + (vb.y - va.y) * normal.y;
         if (speed < 2.5) return;
         const moving = a.isStatic ? b : a;
         this.emit('impact', {speed, inst: moving.plugin.inst, x: moving.position.x, y: moving.position.y});
