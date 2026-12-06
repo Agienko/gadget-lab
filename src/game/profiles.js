@@ -62,26 +62,40 @@ export function getProfileDetails(namespace) {
     return {email, hint, avatar};
 }
 
-function validateProfileDetails(details, emailRequired) {
-    const email = normalizeLogin(details.email);
-    if ((emailRequired || email) && (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email))) {
+function validateProfileDetails(details) {
+    const email = normalizeLogin(details.email ?? '');
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email))) {
         throw new Error('Введи коректну адресу пошти.');
     }
-    const hint = details.hint.trim();
+    const hint = (details.hint ?? '').trim();
     if (hint.length > 100) throw new Error('Підказка може містити до 100 символів.');
     return {email, hint, avatar: details.avatar};
 }
 
 async function hashPassword(password, salt) {
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({
-        name: 'PBKDF2', salt: Uint8Array.from(salt), iterations: 600_000, hash: 'SHA-256'
-    }, key, 256);
-    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+    const passwordBytes = new TextEncoder().encode(password);
+    const saltBytes = Uint8Array.from(salt);
+    const iterations = 600_000;
+    const keyLength = 32;
+    const subtle = globalThis.crypto?.subtle;
+    let hash;
+    if (subtle) {
+        const key = await subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveBits']);
+        const bits = await subtle.deriveBits({
+            name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256'
+        }, key, keyLength * 8);
+        hash = new Uint8Array(bits);
+    } else {
+        const [{pbkdf2Async}, {sha256}] = await Promise.all([
+            import('@noble/hashes/pbkdf2.js'), import('@noble/hashes/sha2.js')
+        ]);
+        hash = await pbkdf2Async(sha256, passwordBytes, saltBytes, {c: iterations, dkLen: keyLength});
+    }
+    return btoa(String.fromCharCode(...hash));
 }
 
 export async function updateProfile(namespace, details) {
-    const {email, hint, avatar} = validateProfileDetails(details, false);
+    const {email, hint, avatar} = validateProfileDetails(details);
     const profile = getStoredProfile(namespace);
     if (hint && hint !== profile.hint && await hashPassword(hint, profile.salt) === profile.hash) {
         throw new Error('Придумай підказку, яка відрізняється від пароля.');
@@ -95,9 +109,6 @@ export async function updateProfile(namespace, details) {
 }
 
 export async function openProfile(login, password, registration) {
-    if (!globalThis.crypto?.subtle) {
-        throw new Error('Відкрий гру через HTTPS або localhost, щоб увійти в профіль.');
-    }
     login = login.trim().normalize('NFC');
     if (!login || login.length > 254) throw new Error('Введи пошту або нік.');
     if (!password || password.length > 128) throw new Error('Введи пароль довжиною до 128 символів.');
@@ -113,14 +124,14 @@ export async function openProfile(login, password, registration) {
 
     if (login.length > 24) throw new Error('Введи нік довжиною до 24 символів.');
 
-    const {email, hint, avatar} = validateProfileDetails(registration, true);
+    const {email, hint, avatar} = validateProfileDetails(registration);
     if (hint && hint.toLowerCase() === password.toLowerCase()) {
         throw new Error('Придумай підказку, яка відрізняється від пароля.');
     }
 
     const checkAvailability = () => {
         if (findProfile(login)) throw new Error('Цей нік уже зайнятий.');
-        if (findProfile(email)) throw new Error('Цю пошту вже використано.');
+        if (email && findProfile(email)) throw new Error('Цю пошту вже використано.');
     };
     checkAvailability();
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));

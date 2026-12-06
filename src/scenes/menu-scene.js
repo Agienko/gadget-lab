@@ -85,19 +85,21 @@ export class MenuScene extends Container {
         this.addChild(play);
         gsap.to(play.scale, {x: 1.04, y: 1.04, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut'});
 
-        const own = new UIButton({
-            label: 'Мої рівні', icon: 'edit', width: 440, height: 100, size: 40,
-            color: COLORS.orange, dark: COLORS.orangeDark,
-            onTap: () => manager.go(LevelSelectScene, {tab: 'custom'})
-        });
-        own.position.set(480, 671);
-        this.addChild(own);
+        if (!progress.demo) {
+            const own = new UIButton({
+                label: 'Мої рівні', icon: 'edit', width: 440, height: 100, size: 40,
+                color: COLORS.orange, dark: COLORS.orangeDark,
+                onTap: () => manager.go(LevelSelectScene, {tab: 'custom'})
+            });
+            own.position.set(480, 671);
+            this.addChild(own);
+        }
 
         const rules = new UIButton({
             label: 'Правила', width: 440, height: 88, size: 38,
             onTap: () => manager.go(RulesScene, {back: MenuScene})
         });
-        rules.position.set(480, 786);
+        rules.position.set(480, progress.demo ? 671 : 786);
         this.addChild(rules);
 
         this.soundBtn = this.#toggle('sound', 'Звук', 290);

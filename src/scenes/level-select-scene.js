@@ -1,7 +1,6 @@
 import {Container, Graphics} from "pixi.js";
 import {gsap} from "gsap";
 import {DESIGN_WIDTH} from "../constants/constants.js";
-import {BUILTIN_LEVELS} from "../levels/index.js";
 import {progress} from "../game/progress.js";
 import {COLORS, text} from "../ui/theme.js";
 import {destroyDeep, Dialog, drawIcon, gearShape, panel, starShape, UIButton} from "../ui/widgets.js";
@@ -16,7 +15,7 @@ export class LevelSelectScene extends Container {
     constructor(manager, {tab = 'builtin', page = 0} = {}) {
         super();
         this.manager = manager;
-        this.tab = tab;
+        this.tab = progress.demo ? 'builtin' : tab;
         this.page = page;
 
         const back = new UIButton({icon: 'home', width: 100, height: 96, onTap: () => this.#goMenu()});
@@ -31,7 +30,8 @@ export class LevelSelectScene extends Container {
         this.tabs.position.set(DESIGN_WIDTH / 2, 200);
         this.addChild(this.tabs);
         this.grid = this.addChild(new Container());
-        this.grid.position.set(DESIGN_WIDTH / 2 - (COLS * (CARD_W + 30) - 30) / 2, 290);
+        const columns = progress.demo ? progress.builtinLevels.length : COLS;
+        this.grid.position.set(DESIGN_WIDTH / 2 - (columns * (CARD_W + 30) - 30) / 2, 290);
         this.pager = this.addChild(new Container());
         this.render();
     }
@@ -43,7 +43,8 @@ export class LevelSelectScene extends Container {
 
     render() {
         this.tabs.removeChildren().forEach(destroyDeep);
-        [['builtin', 'Лабораторія'], ['custom', 'Мої рівні']].forEach(([key, label], i) => {
+        const tabs = progress.demo ? [] : [['builtin', 'Лабораторія'], ['custom', 'Мої рівні']];
+        tabs.forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
                 label, width: 330, height: 80, size: 34,
@@ -57,8 +58,9 @@ export class LevelSelectScene extends Container {
 
         this.grid.removeChildren().forEach(destroyDeep);
         this.pager.removeChildren().forEach(destroyDeep);
+        const levels = progress.builtinLevels;
         const items = this.tab === 'builtin'
-            ? BUILTIN_LEVELS.map((level, i) => ({level, index: i, locked: !progress.isUnlocked(BUILTIN_LEVELS, i)}))
+            ? levels.map((level, i) => ({level, index: i, locked: !progress.isUnlocked(levels, i)}))
             : [{create: true}, ...progress.customLevels.map((level, i) => ({level, index: i, custom: true}))];
         const pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
         this.page = Math.min(this.page, pages - 1);
@@ -114,7 +116,8 @@ export class LevelSelectScene extends Container {
             if (locked) return audio.play('error');
             audio.play('click');
             const {PlayScene} = await import('./play-scene.js');
-            const list = custom ? progress.customLevels : BUILTIN_LEVELS;
+            if (this.manager.current !== this) return;
+            const list = custom ? progress.customLevels : progress.builtinLevels;
             this.manager.go(PlayScene, {level: list[index], list, index, custom});
         });
         if (custom) {

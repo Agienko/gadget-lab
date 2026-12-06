@@ -1,4 +1,4 @@
-import {Container, FillGradient, Graphics, Point} from "pixi.js";
+import {Circle, Container, FillGradient, Graphics, Point} from "pixi.js";
 import {gsap} from "gsap";
 import {GRID, ROTATE_SNAP_DEG, WORLD_HEIGHT, WORLD_WIDTH} from "../constants/constants.js";
 import {getPart, normalizeSpec} from "../sim/parts.js";
@@ -80,6 +80,7 @@ export class Board extends Container {
     }
 
     destroy(options) {
+        this.#rotRepeatStop();
         this.stage.off('globalpointermove', this.onMove);
         this.stage.off('pointerup', this.onUp);
         this.stage.off('pointerupoutside', this.onUp);
@@ -379,15 +380,34 @@ export class Board extends Container {
 
     #buildSelection() {
         this.selOutline = this.selection.addChild(new Graphics());
+        this.rotGuide = this.selection.addChild(new Graphics());
         const handle = this.rotHandle = this.selection.addChild(new Container());
         handle.addChild(new Graphics().circle(0, 0, 30).fill(COLORS.primary).stroke({width: 4, color: 0xffffff}));
         handle.addChild(drawIcon(new Graphics(), 'rotateR', 32));
         handle.eventMode = 'static';
         handle.cursor = 'grab';
+        // A finger needs a far bigger target than the drawn circle.
+        handle.hitArea = new Circle(0, 0, 60);
         handle.on('pointerdown', e => {
             e.stopPropagation();
             const spec = this.spec(this.selectedId);
             this.rotating = {start: spec.angle};
+        });
+        // Tap buttons: one snap step per tap, hold to keep turning.
+        this.rotBtns = [-1, 1].map(sgn => {
+            const btn = this.selection.addChild(new Container());
+            btn.addChild(new Graphics().circle(0, 0, 26).fill(COLORS.primary).stroke({width: 4, color: 0xffffff}));
+            btn.addChild(drawIcon(new Graphics(), sgn > 0 ? 'rotateR' : 'rotateL', 28));
+            btn.eventMode = 'static';
+            btn.cursor = 'pointer';
+            btn.hitArea = new Circle(0, 0, 42);
+            btn.on('pointerdown', e => {
+                e.stopPropagation();
+                this.#rotRepeatStart(sgn * ROTATE_SNAP_DEG);
+            });
+            btn.on('pointerup', () => this.#rotRepeatStop());
+            btn.on('pointerupoutside', () => this.#rotRepeatStop());
+            return btn;
         });
         const del = this.delBtn = this.selection.addChild(new Container());
         del.addChild(new Graphics().circle(0, 0, 26).fill(COLORS.red).stroke({width: 4, color: 0xffffff}));
@@ -433,6 +453,11 @@ export class Board extends Container {
         const r = h / 2 + 62;
         this.rotHandle.visible = def.rotatable && !isLinked(spec);
         this.rotHandle.position.set(spec.x + Math.sin(a) * r, spec.y - Math.cos(a) * r);
+        const by = Math.min(WORLD_HEIGHT - 32, spec.y + Math.min(Math.max(w, h) / 2, 140) + 56);
+        for (const [i, btn] of this.rotBtns.entries()) {
+            btn.visible = this.rotHandle.visible;
+            btn.position.set(Math.max(32, Math.min(WORLD_WIDTH - 32, spec.x + (i === 0 ? -46 : 46))), by);
+        }
         const corner = Math.max(w, h) / 2;
         this.delBtn.position.set(
             Math.min(WORLD_WIDTH - 30, spec.x + Math.min(corner, 140) + 30),
@@ -450,6 +475,9 @@ export class Board extends Container {
     #rotateMove(e) {
         const spec = this.spec(this.selectedId);
         const p = this.#toWorld(e.global);
+        // The lever from the part to the finger: the further away, the finer the control.
+        this.rotGuide.clear().moveTo(spec.x, spec.y).lineTo(p.x, p.y)
+            .stroke({width: 4, color: COLORS.primary, alpha: 0.5, cap: 'round'});
         const deg = Math.atan2(p.y - spec.y, p.x - spec.x) * 180 / Math.PI + 90;
         const snapped = normDeg(Math.round(deg / ROTATE_SNAP_DEG) * ROTATE_SNAP_DEG);
         if (snapped === spec.angle) return;
@@ -461,6 +489,7 @@ export class Board extends Container {
     }
 
     #rotateEnd() {
+        this.rotGuide.clear();
         const spec = this.spec(this.selectedId);
         const view = this.views.get(spec.id);
         if (!this.#valid(spec)) {
@@ -471,6 +500,20 @@ export class Board extends Container {
         view.tint = 0xffffff;
         this.rotating = null;
         this.#afterEdit();
+    }
+
+    #rotRepeatStart(delta) {
+        this.#rotRepeatStop();
+        this.rotateSelected(delta);
+        this.rotRepeat = setTimeout(() => {
+            this.rotRepeat = setInterval(() => this.rotateSelected(delta), 150);
+        }, 400);
+    }
+
+    #rotRepeatStop() {
+        clearTimeout(this.rotRepeat);
+        clearInterval(this.rotRepeat);
+        this.rotRepeat = null;
     }
 
     rotateSelected(delta) {

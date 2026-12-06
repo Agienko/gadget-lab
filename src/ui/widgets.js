@@ -304,22 +304,30 @@ export const stepToast = (parent, holder, message, color) => {
     holder.toast = message ? toast(parent, message, color) : null;
 };
 
-/** A fan of ribbons from one side of the three-star result. */
-export const confetti = (parent, x, y, direction) => {
-    const colors = [COLORS.yellow, COLORS.orange, 0xa78bfa, COLORS.primary];
-    for (let i = 0; i < 14; i++) {
-        const width = 8 + Math.random() * 9;
-        const p = parent.addChild(new Graphics().roundRect(-width / 2, -3, width, 6, 2).fill(colors[i % colors.length]));
-        p.position.set(x, y);
-        p.rotation = Math.random() * Math.PI;
-        gsap.to(p, {x: x + direction * (40 + Math.random() * 165), rotation: p.rotation + direction * 7,
-            duration: 0.9, ease: 'power1.out'});
-        gsap.to(p, {
+/** Short electrical discharges from the outer stars. */
+export const victorySparks = (parent, x, y) => {
+    const color = x < 0 ? COLORS.blue : COLORS.primary;
+    for (const [angle, length, delay] of [[0, 98, 0], [-0.48, 72, 0.06], [0.48, 62, 0.12]]) {
+        const spark = new Graphics()
+            .moveTo(0, 0)
+            .lineTo(length * 0.47, -8)
+            .lineTo(length * 0.39, 7)
+            .lineTo(length - 12, 0)
+            .stroke({color, width: 5, cap: 'round', join: 'round'})
+            .circle(length, 0, 3.5).fill(color);
+        spark.position.set(x, y);
+        spark.rotation = angle + (x < 0 ? Math.PI : 0);
+        spark.alpha = 0;
+        spark.scale.set(0.35);
+        parent.addChildAt(spark, 0);
+        gsap.to(spark.scale, {x: 1, y: 1, delay, duration: 0.17, ease: 'power2.out'});
+        gsap.to(spark, {
+            delay,
             keyframes: [
-                {y: y - 45 - Math.random() * 85, duration: 0.28, ease: 'power2.out'},
-                {y: y + 105, alpha: 0, duration: 0.62, ease: 'power1.in'}
+                {alpha: 1, duration: 0.07},
+                {alpha: 0, duration: 0.38, ease: 'power1.in'}
             ],
-            onComplete: () => p.destroy()
+            onComplete: () => spark.destroy()
         });
     }
 };

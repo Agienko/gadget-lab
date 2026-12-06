@@ -21,5 +21,8 @@
     "pixi.js": "^8.22.0",
     "vite": "^7.1.7",
     "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0"
   }
 }

@@ -2,6 +2,8 @@ import {Storage} from "../modules/storage/storage.js";
 import {STORAGE_KEY} from "../constants/constants.js";
 import {BUILTIN_LEVELS} from "../levels/index.js";
 
+const DEMO_LEVELS = BUILTIN_LEVELS.slice(0, 3);
+
 /**
  * Built-in level ids used to carry the file's number ("01a-serpentine"); now they are just the name
  * ("serpentine"), so inserting a level no longer changes them. Moves old progress keys over.
@@ -29,14 +31,16 @@ class Progress {
             custom: [],
             settings: {sound: true, music: true},
             seenIntro: {},
-            ...new Storage(namespace).get('data')
+            ...(this.demo ? {} : new Storage(namespace).get('data'))
         };
+        if (this.demo) return;
         const ids = new Set(BUILTIN_LEVELS.map(l => l.id));
         migrateIds(this.data.stars, ids);
         migrateIds(this.data.seenIntro, ids);
     }
 
     #save() {
+        if (this.demo) return;
         const store = new Storage(this.namespace);
         if (this.namespace !== STORAGE_KEY && !store.get('hash')) return;
         store.set('data', this.data);
@@ -53,8 +57,17 @@ class Progress {
     }
 
     isUnlocked(levels, index) {
+        if (this.demo) return DEMO_LEVELS.includes(levels[index]);
         // A level already passed stays open even if new levels were inserted before it.
         return this.debugUnlockAll || index === 0 || this.stars(levels[index].id) > 0 || this.stars(levels[index - 1].id) > 0;
+    }
+
+    get demo() {
+        return this.namespace === null;
+    }
+
+    get builtinLevels() {
+        return this.demo ? DEMO_LEVELS : BUILTIN_LEVELS;
     }
 
     get settings() {

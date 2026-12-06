@@ -40,12 +40,19 @@ const hintResult = form.querySelector('#profile-hint-result');
 const heading = form.querySelector('#profile-heading');
 const submit = form.querySelector('#profile-submit');
 const mode = form.querySelector('#profile-mode');
+const demo = form.querySelector('#profile-demo');
 const removeProfile = form.querySelector('#profile-delete');
 const message = form.querySelector('#profile-error');
 let profileMode = 'login';
 let activeProfile;
 let scenes;
 let gameAssets;
+
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
+    window.addEventListener(type, event => {
+        if (type !== 'pointerdown' || event.pointerType === 'mouse') audio.resume();
+    }, {capture: true, passive: true});
+}
 
 function setMode(next) {
     profileMode = next;
@@ -64,12 +71,12 @@ function setMode(next) {
     loginLabel.textContent = create || edit ? 'Нік' : 'Пошта або нік';
     emailField.hidden = !create && !edit;
     email.disabled = emailField.hidden;
-    email.required = create;
     registrationFields.hidden = !create && !edit;
     showHint.hidden = create || edit;
     hintResult.textContent = '';
     submit.textContent = edit ? 'Зберегти зміни' : create ? 'Створити профіль' : 'Увійти';
     mode.textContent = edit ? 'Скасувати' : create ? 'Повернутися до входу' : 'Створити профіль';
+    demo.hidden = create || edit;
     removeProfile.hidden = !edit;
     message.textContent = '';
 }
@@ -95,6 +102,13 @@ mode.addEventListener('click', () => {
     }
     setMode(profileMode === 'login' ? 'register' : 'login');
     login.focus();
+});
+
+demo.addEventListener('click', async () => {
+    fields.disabled = true;
+    setMode('login');
+    await enterGame({name: 'Демо', avatar: 0, namespace: null});
+    fields.disabled = false;
 });
 
 form.addEventListener('submit', async event => {
@@ -159,6 +173,7 @@ function updateProfileHud(scene = scenes?.current) {
     profileName.textContent = activeProfile.name;
     profileName.title = activeProfile.name;
     profileAvatar.dataset.avatar = activeProfile.avatar;
+    profileEdit.disabled = progress.demo;
 }
 
 function setProfileMenuVisible(visible) {
@@ -189,12 +204,12 @@ function editProfile() {
 }
 
 function logout() {
-    forgetProfile(activeProfile.namespace);
+    if (!progress.demo) forgetProfile(activeProfile.namespace);
     leaveGame();
 }
 
 function checkSession() {
-    if (activeProfile && getRememberedProfile()?.namespace !== activeProfile.namespace) leaveGame();
+    if (activeProfile && !progress.demo && getRememberedProfile()?.namespace !== activeProfile.namespace) leaveGame();
 }
 
 function leaveGame() {
@@ -227,8 +242,8 @@ async function initGame() {
     scenes.go(MenuScene, {preview: true});
     if (import.meta.env.DEV) {
         // Debug handle for the browser console, e.g. __gadget.unlockAll() or __gadget.play(3).
-        const [{PlayScene}, {EditorScene, newLevel}, {BUILTIN_LEVELS}, {LevelSelectScene}] = await Promise.all([
-            import('./scenes/play-scene.js'), import('./scenes/editor-scene.js'), import('./levels/index.js'),
+        const [{PlayScene}, {EditorScene, newLevel}, {LevelSelectScene}] = await Promise.all([
+            import('./scenes/play-scene.js'), import('./scenes/editor-scene.js'),
             import('./scenes/level-select-scene.js')
         ]);
         window.__gadget = {
@@ -237,8 +252,13 @@ async function initGame() {
                 progress.debugUnlockAll = enabled;
                 if (scenes.current instanceof LevelSelectScene) scenes.current.render();
             },
-            play: i => scenes.go(PlayScene, {level: BUILTIN_LEVELS[i], list: BUILTIN_LEVELS, index: i}),
-            editor: (level = newLevel()) => scenes.go(EditorScene, {level})
+            play: i => {
+                const list = progress.builtinLevels;
+                if (list[i]) scenes.go(PlayScene, {level: list[i], list, index: i});
+            },
+            editor: (level = newLevel()) => {
+                if (!progress.demo) scenes.go(EditorScene, {level});
+            }
         };
     }
     return scenes;
@@ -254,11 +274,11 @@ async function enterGame(profile) {
         scenes = await gameReady;
         if (!scenes) throw new Error('PixiJS initialization failed');
         await (gameAssets ??= loadGameAssets());
-        const remembered = getRememberedProfile();
-        if (remembered?.namespace !== profile.namespace) return;
+        const current = profile.namespace === null ? profile : getRememberedProfile();
+        if (current?.namespace !== profile.namespace) return;
         progress.load(profile.namespace);
         scenes.go(MenuScene);
-        activeProfile = remembered;
+        activeProfile = current;
         audio.apply();
         setProfileMenuVisible(false);
     } catch (error) {
@@ -290,10 +310,4 @@ async function loadGameAssets() {
     }).catch(e => console.warn('Assets init failed', e));
     await Assets.loadBundle('default').catch(e => console.warn('Assets bundle failed', e));
     await audio.init();
-    // Browsers only start audio after a user gesture.
-    const unlock = () => {
-        if (activeProfile) audio.apply();
-        window.removeEventListener('pointerdown', unlock);
-    };
-    window.addEventListener('pointerdown', unlock);
 }

@@ -6,7 +6,7 @@ import {progress} from "../game/progress.js";
 import {PART_NAMES, ATTACH_HINTS} from "../i18n/uk.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, text} from "../ui/theme.js";
-import {confetti, Dialog, panel, starShape, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
+import {victorySparks, Dialog, panel, starShape, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {LevelSelectScene} from "./level-select-scene.js";
 
@@ -204,8 +204,8 @@ export class PlayScene extends Container {
                     x: 0, y: 0, duration: 0.5, delay: 0.3 + i * 0.25, ease: 'back.out(3)',
                     onStart: () => audio.play('star'),
                     onComplete: i === 2 ? () => {
-                        confetti(stars, -310, 15, -1);
-                        confetti(stars, 310, 15, 1);
+                        victorySparks(stars, -164, 10);
+                        victorySparks(stars, 164, 10);
                     } : undefined
                 });
             }
@@ -221,7 +221,8 @@ export class PlayScene extends Container {
                 title: ['Добре!', 'Чудово!', 'Геніально!'][rating - 1],
                 extra: stars,
                 extraHeight: 130,
-                message: this.test ? 'Рівень проходиться. Розв\'язок збережено разом із рівнем.' : (next ? null : 'Ти пройшов усі рівні цього розділу!'),
+                message: this.test ? 'Рівень проходиться. Розв\'язок збережено разом із рівнем.' : (next ? null : progress.demo
+                    ? 'Ти пройшов усі рівні демо!' : 'Ти пройшов усі рівні цього розділу!'),
                 buttons
             }));
         }, 700);

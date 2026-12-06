@@ -173,6 +173,13 @@ class Audio {
     #lastImpact = 0;
     #musicPlaying = false;
 
+    resume() {
+        const context = sound.context.audioContext;
+        if (context?.state === 'suspended' || context?.state === 'interrupted') {
+            context.resume().catch(error => console.warn('Audio resume failed', error));
+        }
+    }
+
     async init() {
         await Promise.all(Object.entries(SFX).map(([name, build]) => new Promise(resolve => {
             setTimeout(resolve, 3000); // never block the game on audio decoding
