@@ -1,0 +1,148 @@
+{
+  "id": "23-magnet",
+  "name": "Магніт",
+  "goal": "Опусти залізну кулю в кошик.",
+  "intro": "Електромагніт тримає важку кулю, поки по колу біжить струм. Розірви коло вимикачем — і куля впаде!",
+  "hint": "Направ м'яч дошкою на вимикач. Клац — коло розірване, магніт відпускає кулю.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 120,
+      "y": 150
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 250,
+      "y": 250,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 770,
+      "y": 490
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 300,
+      "y": 80
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "x": 454,
+      "y": 296,
+      "params": {
+        "len": 479
+      },
+      "angle": 67.3
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 600,
+      "y": 500,
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "id": "pillar",
+      "type": "wall",
+      "x": 600,
+      "y": 713,
+      "params": {
+        "w": 100,
+        "h": 374
+      }
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "x": 758,
+      "y": 318,
+      "params": {
+        "len": 451
+      },
+      "angle": -62.4
+    },
+    {
+      "id": "mg",
+      "type": "magnet",
+      "x": 900,
+      "y": 150
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "x": 940,
+      "y": 81,
+      "params": {
+        "len": 82
+      },
+      "angle": -90.0
+    },
+    {
+      "id": "w4",
+      "type": "wire",
+      "x": 588,
+      "y": 40,
+      "params": {
+        "len": 703
+      },
+      "angle": 180.0
+    },
+    {
+      "id": "w5",
+      "type": "wire",
+      "x": 237,
+      "y": 60,
+      "params": {
+        "len": 40
+      },
+      "angle": 90.0
+    },
+    {
+      "id": "hb",
+      "type": "heavyBall",
+      "x": 900,
+      "y": 222
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 900,
+      "y": 840,
+      "params": {
+        "accept": "metal"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 340,
+      "y": 380,
+      "angle": 0,
+      "params": {
+        "len": 260
+      }
+    }
+  ]
+}

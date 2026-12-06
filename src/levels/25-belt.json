@@ -1,0 +1,116 @@
+{
+  "id": "25-belt",
+  "name": "Ремінь",
+  "goal": "Довези ящик до кошика.",
+  "intro": "Цей конвеєр без власного мотора — він стоїть, поки його не закрутить щось інше. Ремінь передає обертання з вала мотора на вал конвеєра.",
+  "hint": "Натисни на ремінь, потім на вал мотора, а тоді — на лівий вал конвеєра.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 620,
+      "y": 300
+    },
+    {
+      "id": "conv",
+      "type": "conveyor",
+      "x": 700,
+      "y": 450,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 357,
+      "y": 836
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 557,
+      "y": 780
+    },
+    {
+      "id": "r1",
+      "type": "wire",
+      "x": 469,
+      "y": 836,
+      "params": {
+        "len": 105
+      }
+    },
+    {
+      "id": "r2",
+      "type": "wire",
+      "x": 595,
+      "y": 768,
+      "angle": 90,
+      "params": {
+        "len": 136
+      }
+    },
+    {
+      "id": "r3",
+      "type": "wire",
+      "x": 444,
+      "y": 700,
+      "params": {
+        "len": 301
+      }
+    },
+    {
+      "id": "r4",
+      "type": "wire",
+      "x": 294,
+      "y": 768,
+      "angle": 90,
+      "params": {
+        "len": 136
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 960,
+      "y": 520
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 800,
+      "y": 380
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1060,
+      "y": 840,
+      "params": {
+        "accept": "crate"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "belt",
+      "params": {
+        "max": 500
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "sol0",
+      "type": "belt",
+      "from": "motor",
+      "to": "conv",
+      "params": {
+        "max": 500
+      }
+    }
+  ]
+}

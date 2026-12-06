@@ -91,6 +91,19 @@ const SFX = {
         {t: 0, d: 0.06, f: 520, f2: 380, vol: 0.35, decay: 3}
     ], 0.07),
     bounce: () => render([{t: 0, d: 0.35, f: 180, f2: 520, vol: 0.5, vib: 18, decay: 1.5}], 0.36),
+    spring: () => render([
+        {t: 0, d: 0.04, f: 0, wave: 'noise', vol: 0.5, lowpass: 0.4, decay: 4},
+        {t: 0, d: 0.5, f: 140, f2: 760, wave: 'triangle', vol: 0.45, vib: 26, decay: 1.2}
+    ], 0.52),
+    switch: () => render([
+        {t: 0, d: 0.02, f: 0, wave: 'noise', vol: 0.6, lowpass: 0.6, decay: 4},
+        {t: 0, d: 0.04, f: 1800, f2: 1200, wave: 'square', vol: 0.2, decay: 3},
+        {t: 0.05, d: 0.02, f: 0, wave: 'noise', vol: 0.4, lowpass: 0.6, decay: 4}
+    ], 0.09),
+    zap: () => render([
+        {t: 0, d: 0.3, f: 110, f2: 130, wave: 'square', vol: 0.18, vib: 50, decay: 1.5},
+        {t: 0, d: 0.12, f: 0, wave: 'noise', vol: 0.35, lowpass: 0.5, decay: 3}
+    ], 0.32),
     pop: () => render([
         {t: 0, d: 0.06, f: 0, wave: 'noise', vol: 0.9, decay: 4},
         {t: 0, d: 0.04, f: 900, f2: 300, vol: 0.4}

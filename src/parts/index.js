@@ -26,7 +26,25 @@ import star from "./star/star.js";
 import rope from "./rope/rope.js";
 import scissors from "./scissors/scissors.js";
 import pipe from "./pipe/pipe.js";
+import pulley from "./pulley/pulley.js";
+import hoist from "./hoist/hoist.js";
+import spring from "./spring/spring.js";
+import ramp from "./ramp/ramp.js";
+import battery from "./battery/battery.js";
+import wire from "./wire/wire.js";
+import switchPart from "./switch/switch.js";
+import pushButton from "./pushButton/pushButton.js";
+import bulb from "./bulb/bulb.js";
+import motor from "./motor/motor.js";
+import gear from "./gear/gear.js";
+import belt from "./belt/belt.js";
+import paddleWheel from "./paddleWheel/paddleWheel.js";
+import winch from "./winch/winch.js";
+import gate from "./gate/gate.js";
+import drawbridge from "./drawbridge/drawbridge.js";
+import rack from "./rack/rack.js";
+import magnet from "./magnet/magnet.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, belt, paddleWheel, winch, gate, drawbridge, rack];
 
 export const PARTS = Object.fromEntries(LIST.map(def => [def.type, def]));

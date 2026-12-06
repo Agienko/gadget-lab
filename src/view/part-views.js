@@ -30,12 +30,14 @@ export class PartView extends Container {
 
     applySpec(rawSpec) {
         const spec = normalizeSpec(rawSpec);
-        const paramsChanged = JSON.stringify(spec.params) !== JSON.stringify(this.spec?.params);
+        // Belts also rebuild when their length or crossing changes (kept outside params).
+        const look = s => JSON.stringify([s?.params, s?.len, s?.cross]);
+        const paramsChanged = look(spec) !== look(this.spec);
         this.spec = spec;
         if (paramsChanged || !this.built) this.#build();
         this.position.set(spec.x, spec.y);
         this.rotation = rad(spec.angle);
-        const {w, h} = this.def.size(spec.params);
+        const {w, h} = this.def.size(spec.params, spec);
         const pad = 18;
         this.hitArea = new Rectangle(-w / 2 - pad, -h / 2 - pad, w + pad * 2, h + pad * 2);
     }

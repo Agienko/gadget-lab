@@ -38,3 +38,17 @@ export const drawPlank = (g, len, h, fill = WOOD, dark = WOOD_DARK, light = WOOD
     g.circle(-len / 2 + 10, 2, 3).fill(dark);
     g.circle(len / 2 - 10, 2, 3).fill(dark);
 };
+
+export const COPPER = 0xf59e0b, COPPER_DARK = 0xb45309;
+export const CURRENT = 0xfde047;
+
+/** A copper contact pad: wires snap here. */
+export const drawPad = (g, x, y, w = 12, h = 12) => {
+    g.roundRect(x - w / 2, y - h / 2, w, h, 3).fill(COPPER).stroke({width: 2, color: COPPER_DARK});
+};
+
+/** A small lightning bolt (electric parts), centred at x, y. */
+export const drawBolt = (g, x, y, s = 1, color = CURRENT) => {
+    g.poly([x + 2 * s, y - 10 * s, x - 6 * s, y + 2 * s, x - 1 * s, y + 2 * s, x - 3 * s, y + 10 * s, x + 6 * s, y - 2 * s, x + 1 * s, y - 2 * s])
+        .fill(color).stroke({width: 1.5, color: 0x78350f, join: 'round'});
+};

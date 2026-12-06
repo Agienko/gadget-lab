@@ -3,6 +3,7 @@ import {BUILTIN_LEVELS} from '../src/levels/index.js';
 import {validateLevel} from '../src/levels/validate.js';
 import {Simulation} from '../src/sim/simulation.js';
 import {canPlace} from '../src/sim/placement.js';
+import {resolveBelts} from '../src/sim/drive.js';
 
 const sameItem = (item, spec) => item.type === spec.type &&
     JSON.stringify(item.params ?? {}) === JSON.stringify(spec.params ?? {});
@@ -23,11 +24,14 @@ describe('built-in levels', () => {
 
             it('solution uses only inventory parts and fits on the board', () => {
                 const left = (level.inventory ?? []).map(i => ({...i}));
-                for (const spec of solution) {
+                const laid = resolveBelts([...level.parts, ...solution]);
+                for (const raw of solution) {
+                    const spec = laid.find(s => s.id === raw.id);
+                    expect(spec, `${raw.type} ${raw.id} is not laid out`).toBeTruthy();
                     const item = left.find(i => sameItem(i, spec) && i.count > 0);
                     expect(item, `${spec.type} not in inventory`).toBeTruthy();
                     item.count--;
-                    expect(canPlace(spec, [...level.parts, ...solution])).toBe(true);
+                    expect(canPlace(spec, laid)).toBe(true);
                 }
             });
 

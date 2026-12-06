@@ -1,6 +1,8 @@
 import Matter from 'matter-js';
 import {GRAVITY_SCALE, PHYSICS_STEP_MS, WORLD_HEIGHT, WORLD_WIDTH} from "../constants/constants.js";
 import {instantiate} from "./parts.js";
+import {Circuit} from "./circuit.js";
+import {Drive, resolveBelts} from "./drive.js";
 
 const {Engine, Composite, Events, Bodies, Body} = Matter;
 
@@ -28,7 +30,10 @@ export class Simulation {
         this.accumulator = 0;
 
         this.#addBounds();
-        for (const spec of specs) this.#add(spec);
+        // Belts are laid between the axles they are put on.
+        for (const spec of resolveBelts(specs)) this.#add(spec);
+        this.circuit = new Circuit([...this.instances.values()]);
+        this.drive = new Drive([...this.instances.values()]);
 
         Events.on(this.engine, 'collisionStart', e => this.#onCollisions(e.pairs, 'start'));
         Events.on(this.engine, 'collisionActive', e => this.#onCollisions(e.pairs, 'active'));
@@ -102,6 +107,8 @@ export class Simulation {
     }
 
     step() {
+        this.circuit.update(this);
+        this.drive.update(this);
         for (const inst of this.instances.values()) {
             if (!inst.removed) inst.def.step?.(inst, this);
         }

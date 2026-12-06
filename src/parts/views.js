@@ -30,7 +30,25 @@ import star from "./star/star.view.js";
 import rope from "./rope/rope.view.js";
 import scissors from "./scissors/scissors.view.js";
 import pipe from "./pipe/pipe.view.js";
+import pulley from "./pulley/pulley.view.js";
+import hoist from "./hoist/hoist.view.js";
+import spring from "./spring/spring.view.js";
+import ramp from "./ramp/ramp.view.js";
+import battery from "./battery/battery.view.js";
+import wire from "./wire/wire.view.js";
+import switchPart from "./switch/switch.view.js";
+import pushButton from "./pushButton/pushButton.view.js";
+import bulb from "./bulb/bulb.view.js";
+import motor from "./motor/motor.view.js";
+import gear from "./gear/gear.view.js";
+import belt from "./belt/belt.view.js";
+import paddleWheel from "./paddleWheel/paddleWheel.view.js";
+import winch from "./winch/winch.view.js";
+import gate from "./gate/gate.view.js";
+import drawbridge from "./drawbridge/drawbridge.view.js";
+import rack from "./rack/rack.view.js";
+import magnet from "./magnet/magnet.view.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, belt, paddleWheel, winch, gate, drawbridge, rack];
 
 export const PART_VIEWS = Object.fromEntries(LIST.map(view => [view.type, view]));

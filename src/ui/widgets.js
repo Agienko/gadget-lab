@@ -277,6 +277,17 @@ export const toast = (parent, message, color = COLORS.ink) => {
     parent.addChild(c);
     gsap.from(c, {y: 160, alpha: 0, duration: 0.25});
     gsap.to(c, {alpha: 0, delay: 2.2, duration: 0.3, onComplete: () => c.destroy({children: true})});
+    return c;
+};
+
+/** A toast that replaces the previous one shown through the same holder (step-by-step hints). */
+export const stepToast = (parent, holder, message, color) => {
+    const prev = holder.toast;
+    if (prev && !prev.destroyed) {
+        gsap.killTweensOf(prev);
+        prev.destroy({children: true});
+    }
+    holder.toast = message ? toast(parent, message, color) : null;
 };
 
 /** Confetti burst for wins. */

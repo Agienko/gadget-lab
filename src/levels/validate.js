@@ -1,5 +1,6 @@
 import {PARTS} from "../sim/parts.js";
 import {insideWorld} from "../sim/placement.js";
+import {resolveBelts} from "../sim/drive.js";
 
 /** Returns a list of problems (empty when the level is fine). */
 export const validateLevel = level => {
@@ -10,6 +11,12 @@ export const validateLevel = level => {
     if (!Array.isArray(level.parts)) return [...errors, 'Немає списку деталей'];
     const ids = new Set();
     for (const part of level.parts) {
+        if (part.type === 'belt' && !(level.parts.some(p => p.id === part.from) && level.parts.some(p => p.id === part.to))) {
+            errors.push(`Ремінь ${part.id} не надітий на деталі`);
+        }
+    }
+    const laid = resolveBelts(level.parts);
+    for (const part of laid) {
         if (!PARTS[part.type]) errors.push(`Невідома деталь: ${part.type}`);
         else if (!insideWorld(part)) errors.push(`Деталь ${part.id} за межами поля`);
         if (!part.id) errors.push(`Деталь без id: ${part.type}`);
@@ -20,7 +27,7 @@ export const validateLevel = level => {
         if (!PARTS[item.type]) errors.push(`Невідома деталь в інвентарі: ${item.type}`);
         if (!(item.count > 0)) errors.push(`Кількість має бути більшою за 0: ${item.type}`);
     }
-    const hasGoal = level.parts.some(p => p.type === 'basket' || (['button', 'lamp'].includes(p.type) && p.params?.goal));
-    if (!hasGoal) errors.push('Немає цілі (кошик, лампа або кнопка-ціль)');
+    const hasGoal = level.parts.some(p => p.type === 'basket' || (['button', 'lamp', 'bulb'].includes(p.type) && p.params?.goal));
+    if (!hasGoal) errors.push('Немає цілі (кошик, лампа, лампочка або кнопка-ціль)');
     return errors;
 };

@@ -26,9 +26,9 @@ export const isDynamicBody = body => !body.isStatic && !body.isSensor;
 export const isActiveBody = body => isDynamicBody(body) && !body.parent.plugin.inst?.state.frozen;
 
 /** A round dynamic part: the three ball types differ only in radius and material. */
-export const makeBall = (type, radius, options) => ({
+export const makeBall = (type, radius, options, extraTags = []) => ({
     type,
-    tags: ['ball', 'dynamic'],
+    tags: ['ball', 'dynamic', ...extraTags],
     dynamic: true,
     rotatable: false,
     defaults: {},

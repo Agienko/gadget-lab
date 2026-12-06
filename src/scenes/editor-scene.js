@@ -4,12 +4,12 @@ import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart} from "../sim/parts.js";
-import {ACCEPT_NAMES, PART_NAMES, PIPE_COLOR_NAMES} from "../i18n/uk.js";
+import {ACCEPT_NAMES, PART_NAMES, PIPE_COLOR_NAMES, BELT_HINTS} from "../i18n/uk.js";
 import {PIPE_COLORS} from "../parts/pipe/pipe.js";
 import {PIPE_LOOKS} from "../parts/pipe/pipe.view.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
-import {Dialog, panel, toast, UIButton, destroyDeep} from "../ui/widgets.js";
+import {Dialog, panel, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 import {LevelSelectScene} from "./level-select-scene.js";
 import {PlayScene} from "./play-scene.js";
@@ -21,13 +21,23 @@ const PALETTE = [
     {type: 'trampoline'}, {type: 'seesaw'}, {type: 'fan'},
     {type: 'conveyor'}, {type: 'spikes'}, {type: 'basket'},
     {type: 'button'}, {type: 'lamp'}, {type: 'star'},
-    {type: 'rope'}, {type: 'scissors'}, {type: 'pipe'}
+    {type: 'rope'}, {type: 'scissors'}, {type: 'pipe'},
+    {type: 'pulley'}, {type: 'hoist'}, {type: 'spring'},
+    {type: 'ramp'}, {type: 'ramp', params: {dir: -1}},
+    {type: 'battery'}, {type: 'wire', params: {len: 200}}, {type: 'wire', params: {len: 400}},
+    {type: 'switch'}, {type: 'pushButton'}, {type: 'bulb'}, {type: 'motor'}, {type: 'magnet'},
+    {type: 'gear', params: {r: 40}}, {type: 'gear', params: {r: 70}}, {type: 'rack'}, {type: 'belt'},
+    {type: 'paddleWheel'}, {type: 'conveyor', params: {driven: true}},
+    {type: 'winch'}, {type: 'gate'}, {type: 'drawbridge'}, {type: 'drawbridge', params: {dir: -1}}
 ];
 // Parts that make sense in the player's inventory.
-const INVENTORY_TYPES = PALETTE.filter(p => !['basket', 'star', 'spikes', 'lamp', 'button', 'wall'].includes(p.type));
+const INVENTORY_TYPES = PALETTE.filter(p => !['basket', 'star', 'spikes', 'lamp', 'button', 'wall', 'bulb', 'gate', 'drawbridge', 'winch'].includes(p.type));
 
-const SIZE_LABELS = {len: 'Довжина', w: 'Ширина', h: 'Висота'};
-const ACCEPT_CYCLE = ['ball', 'crate', 'balloon', 'any'];
+// Where the part grid and the properties of the selected part start in the panel.
+const GRID_Y = 84, PROPS_Y = 630;
+
+const SIZE_LABELS = {len: 'Довжина', w: 'Ширина', h: 'Висота', left: 'Ліва', right: 'Права'};
+const ACCEPT_CYCLE = ['ball', 'crate', 'balloon', 'metal', 'any'];
 const THEME_NAMES = Object.keys(THEMES);
 
 export const newLevel = () => ({
@@ -61,8 +71,10 @@ export class EditorScene extends Container {
         this.board.linksLayer.visible = true;
         this.addChild(this.board);
         this.board.events.on('select', () => this.#renderProps());
+        this.beltHint = {};
+        this.board.events.on('belt', step => stepToast(this, this.beltHint, BELT_HINTS[step], step === 'far' ? COLORS.red : COLORS.orange));
         this.board.events.on('changed', () => { delete this.level.solution; this.#sync(); });
-        this.board.events.on('link', ok => toast(this, ok ? "Зв'язок змінено" : 'Кнопка керує лише вентилятором, конвеєром або лампою', ok ? COLORS.green : COLORS.red));
+        this.board.events.on('link', ok => toast(this, ok ? "Зв'язок змінено" : 'Кнопка керує лише вентилятором, конвеєром, лампою, ножицями, пружиною або вимикачем', ok ? COLORS.green : COLORS.red));
 
         this.#topBar();
         this.#panel();
@@ -133,9 +145,9 @@ export class EditorScene extends Container {
         this.panelBox = p;
         this.tabsBox = p.addChild(new Container());
         this.gridBox = p.addChild(new Container());
-        this.gridBox.position.set(8, 84);
+        this.gridBox.position.set(8, GRID_Y);
         this.propsBox = p.addChild(new Container());
-        this.propsBox.position.set(0, 630);
+        this.propsBox.position.set(0, PROPS_Y);
         this.#renderTabs();
         this.#renderGrid();
         this.#renderProps();
@@ -158,39 +170,49 @@ export class EditorScene extends Container {
 
     #renderGrid() {
         this.gridBox.removeChildren().forEach(destroyDeep);
-        // Three columns centred in the panel; cells shrink a little so 7 rows of parts still fit.
-        const cell = 66, gap = 8;
-        const left = (PANEL_WIDTH - 16 - 3 * cell - 2 * gap) / 2;
-        const rows = n => Math.ceil(n / 3);
+        // Columns centred in the panel, small enough for every part to fit above the properties:
+        // five narrower ones once four would not fit.
+        const cols = PALETTE.length > 36 ? 5 : 4, cell = cols === 5 ? 44 : 54, gap = 6;
+        const left = (PANEL_WIDTH - 16 - cols * cell - (cols - 1) * gap) / 2;
+        const rows = n => Math.ceil(n / cols);
         if (this.tab === 'parts') {
             PALETTE.forEach((item, i) => {
                 const c = this.#cell(item, cell);
-                c.position.set(left + (i % 3) * (cell + gap), Math.floor(i / 3) * (cell + gap));
+                c.position.set(left + (i % cols) * (cell + gap), Math.floor(i / cols) * (cell + gap));
                 c.eventMode = 'static';
                 c.cursor = 'grab';
                 c.on('pointerdown', e => this.board.dragNew(item.type, item.params, e.global));
                 this.gridBox.addChild(c);
             });
-            const help = text('Тягни деталь на поле', {size: 20, color: COLORS.inkSoft, weight: '700'});
-            help.position.set(PANEL_WIDTH / 2 - 8, rows(PALETTE.length) * (cell + gap) + 8);
-            this.gridBox.addChild(help);
+            const helpY = rows(PALETTE.length) * (cell + gap) + 8;
+            if (helpY < PROPS_Y - GRID_Y - 24) {
+                const help = text('Тягни деталь на поле', {size: 20, color: COLORS.inkSoft, weight: '700'});
+                help.position.set(PANEL_WIDTH / 2 - 8, helpY);
+                this.gridBox.addChild(help);
+            }
         } else {
             const inv = this.level.inventory ?? (this.level.inventory = []);
+            // Row: the cell and its −/+ buttons; tighter when there are many rows.
+            const invRow = Math.min(cell + gap + 22, Math.floor((PROPS_Y - GRID_Y) / rows(INVENTORY_TYPES.length)));
             INVENTORY_TYPES.forEach((item, i) => {
                 const key = itemKey(item.type, item.params);
                 const entry = inv.find(e => itemKey(e.type, e.params) === key);
                 const c = this.#cell(item, cell, entry?.count ?? 0);
-                c.position.set(left + (i % 3) * (cell + gap), Math.floor(i / 3) * (cell + gap + 22));
-                const minus = new UIButton({icon: 'minus', width: 30, height: 26, iconSize: 16, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
-                const plus = new UIButton({icon: 'plus', width: 30, height: 26, iconSize: 16, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
-                minus.position.set(16, cell + 12);
-                plus.position.set(cell - 16, cell + 12);
+                c.position.set(left + (i % cols) * (cell + gap), Math.floor(i / cols) * invRow);
+                const bw = Math.min(25, cell / 2 - 1);
+                const minus = new UIButton({icon: 'minus', width: bw, height: 22, iconSize: 14, color: COLORS.red, dark: COLORS.redDark, onTap: () => this.#changeInventory(item, -1)});
+                const plus = new UIButton({icon: 'plus', width: bw, height: 22, iconSize: 14, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#changeInventory(item, 1)});
+                minus.position.set(bw / 2, cell + 11);
+                plus.position.set(cell - bw / 2, cell + 11);
                 c.addChild(minus, plus);
                 this.gridBox.addChild(c);
             });
-            const help = text('Що гравець зможе поставити', {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
-            help.position.set(PANEL_WIDTH / 2 - 8, rows(INVENTORY_TYPES.length) * (cell + gap + 22) + 40);
-            this.gridBox.addChild(help);
+            const helpY = rows(INVENTORY_TYPES.length) * invRow + 16;
+            if (helpY < PROPS_Y - GRID_Y - 24) {
+                const help = text('Що гравець зможе поставити', {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
+                help.position.set(PANEL_WIDTH / 2 - 8, helpY);
+                this.gridBox.addChild(help);
+            }
         }
     }
 
@@ -253,17 +275,28 @@ export class EditorScene extends Container {
             actions.push({icon: 'minus', label: SIZE_LABELS[key], onTap: () => set({[key]: Math.max(20, v - 20)})});
             actions.push({icon: 'plus', label: `${v}`, onTap: () => set({[key]: Math.min(1600, v + 20)})});
         }
-        if (spec.type === 'conveyor') actions.push({label: spec.params.dir > 0 ? 'Вправо →' : '← Вліво', onTap: () => set({dir: -spec.params.dir})});
-        if (['fan', 'conveyor', 'lamp'].includes(spec.type)) {
+        if (spec.type === 'drawbridge') actions.push({label: spec.params.dir > 0 ? 'Шарнір ←' : 'Шарнір →', onTap: () => set({dir: -spec.params.dir})});
+        if (spec.type === 'ramp') actions.push({label: spec.params.dir > 0 ? 'Стрибок →' : '← Стрибок', onTap: () => set({dir: -spec.params.dir})});
+        if (spec.type === 'spring') {
+            actions.push({label: spec.params.touch ? 'Від дотику' : 'Від кнопки', wide: true, color: spec.params.touch ? COLORS.green : COLORS.orange, onTap: () => set({touch: !spec.params.touch})});
+        }
+        if (spec.type === 'conveyor') {
+            actions.push({label: spec.params.driven ? 'Від приводу' : 'Свій мотор', wide: true, color: spec.params.driven ? COLORS.orange : COLORS.primary, onTap: () => set({driven: !spec.params.driven})});
+            if (!spec.params.driven) actions.push({label: spec.params.dir > 0 ? 'Вправо →' : '← Вліво', onTap: () => set({dir: -spec.params.dir})});
+        }
+        if (spec.type === 'belt') actions.push({label: spec.cross ? 'Навхрест ✕' : 'Прямий', wide: true, color: spec.cross ? COLORS.orange : COLORS.primary, onTap: () => this.board.toggleCross()});
+        if (spec.type === 'gear') actions.push({label: spec.params.r >= 70 ? 'Велика' : 'Мала', onTap: () => set({r: spec.params.r >= 70 ? 40 : 70})});
+        if (spec.type === 'motor') actions.push({label: spec.params.dir > 0 ? 'Крутить ↻' : 'Крутить ↺', onTap: () => set({dir: -spec.params.dir})});
+        if (['fan', 'conveyor', 'lamp', 'switch'].includes(spec.type) && !spec.params.driven) {
             actions.push({label: spec.params.on ? 'Увімкн.' : 'Вимкн.', color: spec.params.on ? COLORS.green : COLORS.grey, onTap: () => set({on: !spec.params.on})});
         }
-        if (['lamp', 'button'].includes(spec.type)) {
+        if (['lamp', 'button', 'bulb'].includes(spec.type)) {
             actions.push({label: spec.params.goal ? 'Ціль ✓' : 'Не ціль', color: spec.params.goal ? COLORS.green : COLORS.grey, onTap: () => set({goal: !spec.params.goal})});
         }
         if (spec.type === 'button') {
             actions.push({icon: 'link', label: "Зв'язок", color: COLORS.orange, onTap: () => {
                 this.board.startLink(spec.id);
-                toast(this, 'Тепер натисни на вентилятор, конвеєр, лампу або ножиці', COLORS.orange);
+                toast(this, 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину або вимикач', COLORS.orange);
             }});
         }
         if (spec.type === 'basket') {

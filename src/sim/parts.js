@@ -19,6 +19,8 @@ import {PARTS} from "../parts/index.js";
  *   collide(inst, own, other, pair, sim, phase)  phase: 'start' | 'active'
  *   toggle(inst, sim)       switched by a linked button
  *   goal(inst)              undefined → not a goal, otherwise true/false
+ *   electric                contacts, source, closed(inst), power(...): see src/sim/circuit.js
+ *   drive                   axles, ends, source(inst), spin(...): gears and belts, see src/sim/drive.js
  */
 
 export {PARTS};

@@ -25,7 +25,7 @@ npm run pack-assets  # pack assets-source/ into public/assets (for future real a
 | `src/scenes/` | Menu, level select, play, editor |
 | `src/levels/*.json` | Built-in levels, loaded in file-name order |
 | `src/audio/audio.js` | Synthesised sounds registered in @pixi/sound (aliases can be replaced with files) |
-| `scripts/` | Dev tools: `sim-level.js` (run a level headless), `search-solution.js` (find working placements) |
+| `scripts/` | Dev tools: `sim-level.js` (run a level headless), `search-solution.js` (find working placements), `trace.mjs` (print a part's path for a given solution) |
 
 Screen: fixed 1920×1080 landscape, scaled to fit. On phones in portrait an overlay asks to rotate.
 
@@ -47,5 +47,64 @@ Level format (all coordinates in board pixels, board is 1600×900, angles in deg
 }
 ```
 
-Goals: a `basket` (param `accept`: `ball`, `crate`, `balloon`, `any`), or a `lamp` / `button` with `"goal": true`.
-Buttons switch the parts listed in `params.links` (fan, conveyor, lamp). Stars are optional pickups for the 3-star rating.
+Goals: a `basket` (param `accept`: `ball`, `crate`, `balloon`, `metal`, `any`), or a `lamp` / `bulb` / `button` with `"goal": true`.
+Buttons switch the parts listed in `params.links` (fan, conveyor, lamp, scissors, spring, switch).
+A spring fires on touch, or only from a linked button with `"touch": false`. A ramp faces right; `"dir": -1` mirrors it.
+A hoist (`Блок з мотузкою`) takes the rope lengths `left` and `right`. Stars are optional pickups for the 3-star rating.
+
+### Electricity
+
+Current flows only around a closed loop: from the battery's `+` (right end) through the parts and back to its `−` (left end).
+`src/sim/circuit.js` solves it as a tiny resistor network (Kirchhoff's laws), re-solved only when a switch changes. So:
+an open loop gives nothing, two bulbs in a row both shine, and a wire straight from `+` to `−` (short circuit) leaves nothing else working.
+Parts connect where their copper contacts touch (within 22 px; a `wire` touches along its whole length, crossing wires do not join).
+Bulb, motor and magnet have two contacts: current goes in one and out of the other.
+In build mode the contacts show as dots: green = touching another part.
+
+| Part | Behaviour |
+|---|---|
+| `battery` | Source of current: `+` on the right, `−` on the left |
+| `wire` | Carries current, not solid, param `len` |
+| `switch` (`Вимикач`) | Flips on/off each time something hits its lever (or a linked button fires); param `on` |
+| `pushButton` (`Електрокнопка`) | Conducts only while something presses it |
+| `bulb` (`Лампочка`) | Shines with current; `"goal": true` makes it the level goal |
+| `motor` (`Електромотор`) | Its wheel spins with current and throws what touches it; `dir`: 1 / -1 |
+| `magnet` (`Електромагніт`) | With current pulls metal parts (the heavy ball) to its face |
+
+A basket with `accept: "metal"` takes only the heavy ball.
+
+### Gears and belts
+
+A motor with current turns other parts through gears and belts (`src/sim/drive.js`, also a tiny network, re-solved only when a motor's current changes).
+Every part that turns has an axle with a belt pulley: the motor, a gear, both rollers of a driven conveyor, a paddle wheel, a winch drum, a gate, a drawbridge hinge.
+
+- **Gears** turn each other when their teeth touch: the distance between the axles is the sum of the radii (±10 px).
+  The driven one turns the **other way**, and slower when it is bigger (`ω2 = −ω1 · r1 / r2`). The board turns gears at the start so their teeth fall into each other's gaps.
+  The motor has no teeth: it drives only through a belt. Its gearbox turns the belt slowly (`MOTOR_OMEGA`) while its rubber wheel spins fast.
+- A **toothed rack** slides along when a gear stands on its teeth (the gear's axle at its radius above the rack's rim line, ±10 px).
+  It moves at the gear's rim speed, the way the gear's bottom moves, and its ends push things. It stops once it runs out of teeth under the gear.
+  Gears only pass the turning on: to push things use a rack, a paddle wheel, a conveyor...
+- **Belts** are put on by tapping: tap the belt in the inventory, the axles light up, tap the first axle, then the second.
+  The belt lies exactly between them and follows when a part moves; stretched past its `max` it slips off (back to the inventory).
+  A belt turns the second axle the same way at the same speed; tap a placed belt and the orange ✕ button crosses it: then it turns the other way.
+- Gears in a ring that can not agree (three gears all touching) or two motors pulling against each other jam the whole train: it stops, the motor stalls, the gears tremble red.
+- In build mode orange arrows show which way every axle will turn (and a rack slide) once started (a red ring: jammed), green dots mark where gears mesh.
+
+A belt in a level file names what it is put on, its position follows from that:
+
+```json
+{"id": "b1", "type": "belt", "from": "motor", "to": "gear1", "toAxle": 0, "cross": true, "params": {"max": 500}}
+```
+
+`fromAxle` / `toAxle` pick the axle of a part with two (a driven conveyor: 0 left roller, 1 right roller). In the inventory a belt is `{"type": "belt", "params": {"max": 500}}`.
+
+| Part | Behaviour |
+|---|---|
+| `gear` (`Шестерня`) | `r`: 40 (small, 8 teeth) or 70 (big, 14 teeth) |
+| `rack` (`Зубчаста рейка`) | `len`; rotatable; slides when a gear meshes with its teeth, pushes with its ends |
+| `belt` (`Ремінь`) | Joins two axles, stretches up to `max`, `cross` to reverse; not solid |
+| `paddleWheel` (`Колесо з лопатками`) | Turns only when driven; its paddles bat away what they hit |
+| `conveyor` with `"driven": true` | No motor of its own: runs only while its rollers are turned; direction and speed come from them |
+| `winch` (`Лебідка`) | Turned clockwise winds the rope and lifts its pan; the other way lets it down to where it started; param `len` (rope) |
+| `gate` (`Ворота`) | While its pulley turns (either way) the door slides up and stays open; param `h` |
+| `drawbridge` (`Підйомний міст`) | Stands raised; while its pulley turns (either way) it comes down level and stays; `len`, `dir` 1 hinge left / -1 right |
