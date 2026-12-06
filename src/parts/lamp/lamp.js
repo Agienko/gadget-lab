@@ -3,6 +3,7 @@ import {rect} from "../shared/physics.js";
 export default {
     type: 'lamp',
     tags: ['lamp', 'static', 'powered'],
+    editor: {inventory: false, options: [{key: 'on', values: [true, false], colors: {true: 'green', false: 'grey'}}, {key: 'goal', values: [true, false], colors: {true: 'green', false: 'grey'}}]},
     dynamic: false,
     rotatable: false,
     defaults: {on: false, goal: true},

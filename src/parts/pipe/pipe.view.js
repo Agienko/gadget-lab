@@ -28,6 +28,8 @@ const drawRim = (g, look) => {
 
 export default {
     type: 'pipe',
+    /** Editor button colours for an option value (see views.js). */
+    optionLook: (key, value) => (key === 'color' ? PIPE_LOOKS[value] : null),
     build: (view, params) => {
         const look = PIPE_LOOKS[params.color % PIPE_LOOKS.length];
         view.art.addChild(make(drawPipe, look));

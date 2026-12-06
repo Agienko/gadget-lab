@@ -12,6 +12,7 @@ const dominoKick = (b, hitter, start) => {
 export default {
     type: 'domino',
     tags: ['domino', 'dynamic'],
+    sounds: {impact: 'knock'},
     dynamic: true,
     rotatable: true,
     defaults: {},

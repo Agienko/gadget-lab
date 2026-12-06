@@ -3,10 +3,9 @@ import {BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANE
 import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
-import {getPart} from "../sim/parts.js";
-import {ACCEPT_NAMES, PART_NAMES, PIPE_COLOR_NAMES, BELT_HINTS} from "../i18n/uk.js";
-import {PIPE_COLORS} from "../parts/pipe/pipe.js";
-import {PIPE_LOOKS} from "../parts/pipe/pipe.view.js";
+import {getPart, PARTS} from "../sim/parts.js";
+import {BELT_HINTS, EDITOR, optionLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
+import {PART_VIEWS} from "../parts/views.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
 import {Dialog, panel, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
@@ -14,36 +13,20 @@ import {audio} from "../audio/audio.js";
 import {LevelSelectScene} from "./level-select-scene.js";
 import {PlayScene} from "./play-scene.js";
 
-const PALETTE = [
-    {type: 'ball'}, {type: 'heavyBall'}, {type: 'bouncyBall'},
-    {type: 'crate'}, {type: 'domino'}, {type: 'balloon'},
-    {type: 'plank', params: {len: 260}}, {type: 'plank', params: {len: 420}}, {type: 'wall'},
-    {type: 'trampoline'}, {type: 'seesaw'}, {type: 'fan'},
-    {type: 'conveyor'}, {type: 'spikes'}, {type: 'basket'},
-    {type: 'button'}, {type: 'lamp'}, {type: 'star'},
-    {type: 'rope'}, {type: 'scissors'}, {type: 'pipe'},
-    {type: 'pulley'}, {type: 'hoist'}, {type: 'spring'},
-    {type: 'ramp'}, {type: 'ramp', params: {dir: -1}},
-    {type: 'battery'}, {type: 'wire', params: {len: 200}}, {type: 'wire', params: {len: 400}},
-    {type: 'switch'}, {type: 'pushButton'}, {type: 'bulb'}, {type: 'motor'}, {type: 'magnet'},
-    {type: 'gear', params: {r: 40}}, {type: 'gear', params: {r: 70}}, {type: 'rack'}, {type: 'belt'},
-    {type: 'paddleWheel'}, {type: 'conveyor', params: {driven: true}},
-    {type: 'winch'}, {type: 'gate'}, {type: 'drawbridge'}, {type: 'drawbridge', params: {dir: -1}}
-];
+// Every part with its variants, in registry order (src/parts/index.js); each part says how in its editor field.
+const PALETTE = Object.values(PARTS).flatMap(def => (def.editor?.palette ?? [{}]).map(v => ({type: def.type, ...v})));
 // Parts that make sense in the player's inventory.
-const INVENTORY_TYPES = PALETTE.filter(p => !['basket', 'star', 'spikes', 'lamp', 'button', 'wall', 'bulb', 'gate', 'drawbridge', 'winch'].includes(p.type));
+const INVENTORY_TYPES = PALETTE.filter(p => PARTS[p.type].editor?.inventory !== false);
 
 // Where the part grid and the properties of the selected part start in the panel.
 const GRID_Y = 84, PROPS_Y = 630;
 
-const SIZE_LABELS = {len: 'Довжина', w: 'Ширина', h: 'Висота', left: 'Ліва', right: 'Права'};
-const ACCEPT_CYCLE = ['ball', 'crate', 'balloon', 'metal', 'any'];
 const THEME_NAMES = Object.keys(THEMES);
 
 export const newLevel = () => ({
     id: `my-${Date.now().toString(36)}`,
-    name: 'Мій рівень',
-    goal: "Закинь м'яч у кошик.",
+    name: EDITOR.newName,
+    goal: EDITOR.newGoal,
     intro: '',
     hint: '',
     theme: 'lab',
@@ -74,7 +57,7 @@ export class EditorScene extends Container {
         this.beltHint = {};
         this.board.events.on('belt', step => stepToast(this, this.beltHint, BELT_HINTS[step], step === 'far' ? COLORS.red : COLORS.orange));
         this.board.events.on('changed', () => { delete this.level.solution; this.#sync(); });
-        this.board.events.on('link', ok => toast(this, ok ? "Зв'язок змінено" : 'Кнопка керує лише вентилятором, конвеєром, лампою, ножицями, пружиною або вимикачем', ok ? COLORS.green : COLORS.red));
+        this.board.events.on('link', ok => toast(this, ok ? EDITOR.linkChanged : EDITOR.linkWrong, ok ? COLORS.green : COLORS.red));
 
         this.#topBar();
         this.#panel();
@@ -109,18 +92,18 @@ export class EditorScene extends Container {
         this.title.cursor = 'text';
         this.title.on('pointertap', () => this.#rename());
         this.addChild(this.title);
-        this.subtitle = text('Редактор · натисни на назву, щоб змінити', {size: 24, color: 0xc7d2fe, weight: '700', align: 'left'});
+        this.subtitle = text(EDITOR.subtitle, {size: 24, color: 0xc7d2fe, weight: '700', align: 'left'});
         this.subtitle.position.set(162, 104);
         this.addChild(this.subtitle);
         this.#updateTitle();
 
         const buttons = [
-            {icon: 'text', label: 'Текст', onTap: () => this.#editTexts()},
-            {icon: 'palette', label: 'Тема', onTap: () => this.#cycleTheme()},
-            {icon: 'flask', label: 'Тест', color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#test()},
-            {icon: 'save', label: 'Зберегти', color: COLORS.blue, dark: COLORS.blueDark, onTap: () => this.#save()},
-            {icon: 'export', label: 'Експорт', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#export()},
-            {icon: 'import', label: 'Імпорт', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#import()}
+            {icon: 'text', label: EDITOR.text, onTap: () => this.#editTexts()},
+            {icon: 'palette', label: EDITOR.theme, onTap: () => this.#cycleTheme()},
+            {icon: 'flask', label: EDITOR.test, color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#test()},
+            {icon: 'save', label: EDITOR.save, color: COLORS.blue, dark: COLORS.blueDark, onTap: () => this.#save()},
+            {icon: 'export', label: EDITOR.export, color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#export()},
+            {icon: 'import', label: EDITOR.import, color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#import()}
         ];
         buttons.forEach((b, i) => {
             const btn = new UIButton({width: 150, height: 96, size: 22, iconSize: 34, ...b, label: ''});
@@ -155,7 +138,7 @@ export class EditorScene extends Container {
 
     #renderTabs() {
         this.tabsBox.removeChildren().forEach(destroyDeep);
-        [['parts', 'Деталі'], ['inventory', 'Гравцю']].forEach(([key, label], i) => {
+        [['parts', EDITOR.tabParts], ['inventory', EDITOR.tabInventory]].forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
                 label, width: 112, height: 56, size: 22,
@@ -186,7 +169,7 @@ export class EditorScene extends Container {
             });
             const helpY = rows(PALETTE.length) * (cell + gap) + 8;
             if (helpY < PROPS_Y - GRID_Y - 24) {
-                const help = text('Тягни деталь на поле', {size: 20, color: COLORS.inkSoft, weight: '700'});
+                const help = text(EDITOR.dragHelp, {size: 20, color: COLORS.inkSoft, weight: '700'});
                 help.position.set(PANEL_WIDTH / 2 - 8, helpY);
                 this.gridBox.addChild(help);
             }
@@ -209,7 +192,7 @@ export class EditorScene extends Container {
             });
             const helpY = rows(INVENTORY_TYPES.length) * invRow + 16;
             if (helpY < PROPS_Y - GRID_Y - 24) {
-                const help = text('Що гравець зможе поставити', {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
+                const help = text(EDITOR.inventoryHelp, {size: 20, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 20});
                 help.position.set(PANEL_WIDTH / 2 - 8, helpY);
                 this.gridBox.addChild(help);
             }
@@ -254,7 +237,7 @@ export class EditorScene extends Container {
         box.addChild(new Graphics().moveTo(20, 0).lineTo(PANEL_WIDTH - 20, 0).stroke({width: 2, color: 0xe2e8f0}));
         const spec = this.board.spec(this.board.selectedId);
         if (!spec) {
-            const t = text('Натисни на деталь на полі, щоб змінити її', {size: 22, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 40});
+            const t = text(EDITOR.selectHelp, {size: 22, color: COLORS.inkSoft, weight: '700', wrap: PANEL_WIDTH - 40});
             t.position.set(PANEL_WIDTH / 2, 70);
             box.addChild(t);
             return;
@@ -275,43 +258,11 @@ export class EditorScene extends Container {
             actions.push({icon: 'minus', label: SIZE_LABELS[key], onTap: () => set({[key]: Math.max(20, v - 20)})});
             actions.push({icon: 'plus', label: `${v}`, onTap: () => set({[key]: Math.min(1600, v + 20)})});
         }
-        if (spec.type === 'drawbridge') actions.push({label: spec.params.dir > 0 ? 'Шарнір ←' : 'Шарнір →', onTap: () => set({dir: -spec.params.dir})});
-        if (spec.type === 'ramp') actions.push({label: spec.params.dir > 0 ? 'Стрибок →' : '← Стрибок', onTap: () => set({dir: -spec.params.dir})});
-        if (spec.type === 'spring') {
-            actions.push({label: spec.params.touch ? 'Від дотику' : 'Від кнопки', wide: true, color: spec.params.touch ? COLORS.green : COLORS.orange, onTap: () => set({touch: !spec.params.touch})});
+        for (const option of def.editor?.options ?? []) {
+            const action = this.#optionAction(spec, option);
+            if (action) actions.push(action);
         }
-        if (spec.type === 'conveyor') {
-            actions.push({label: spec.params.driven ? 'Від приводу' : 'Свій мотор', wide: true, color: spec.params.driven ? COLORS.orange : COLORS.primary, onTap: () => set({driven: !spec.params.driven})});
-            if (!spec.params.driven) actions.push({label: spec.params.dir > 0 ? 'Вправо →' : '← Вліво', onTap: () => set({dir: -spec.params.dir})});
-        }
-        if (spec.type === 'belt') actions.push({label: spec.cross ? 'Навхрест ✕' : 'Прямий', wide: true, color: spec.cross ? COLORS.orange : COLORS.primary, onTap: () => this.board.toggleCross()});
-        if (spec.type === 'gear') actions.push({label: spec.params.r >= 70 ? 'Велика' : 'Мала', onTap: () => set({r: spec.params.r >= 70 ? 40 : 70})});
-        if (spec.type === 'motor') actions.push({label: spec.params.dir > 0 ? 'Крутить ↻' : 'Крутить ↺', onTap: () => set({dir: -spec.params.dir})});
-        if (['fan', 'conveyor', 'lamp', 'switch'].includes(spec.type) && !spec.params.driven) {
-            actions.push({label: spec.params.on ? 'Увімкн.' : 'Вимкн.', color: spec.params.on ? COLORS.green : COLORS.grey, onTap: () => set({on: !spec.params.on})});
-        }
-        if (['lamp', 'button', 'bulb'].includes(spec.type)) {
-            actions.push({label: spec.params.goal ? 'Ціль ✓' : 'Не ціль', color: spec.params.goal ? COLORS.green : COLORS.grey, onTap: () => set({goal: !spec.params.goal})});
-        }
-        if (spec.type === 'button') {
-            actions.push({icon: 'link', label: "Зв'язок", color: COLORS.orange, onTap: () => {
-                this.board.startLink(spec.id);
-                toast(this, 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину або вимикач', COLORS.orange);
-            }});
-        }
-        if (spec.type === 'basket') {
-            const next = ACCEPT_CYCLE[(ACCEPT_CYCLE.indexOf(spec.params.accept) + 1) % ACCEPT_CYCLE.length];
-            actions.push({label: `Для: ${ACCEPT_NAMES[spec.params.accept]}`, wide: true, onTap: () => set({accept: next})});
-        }
-        if (spec.type === 'pipe') {
-            const look = PIPE_LOOKS[spec.params.color];
-            actions.push({label: PIPE_COLOR_NAMES[spec.params.color], wide: true, color: look.fill, dark: look.dark, onTap: () => set({color: (spec.params.color + 1) % PIPE_COLORS})});
-        }
-        if (spec.type === 'seesaw') {
-            const labels = {'-1': 'Нахил ←', '0': 'Рівно', '1': 'Нахил →'};
-            actions.push({label: labels[spec.params.tilt], onTap: () => set({tilt: spec.params.tilt >= 1 ? -1 : spec.params.tilt + 1})});
-        }
-        actions.push({icon: 'trash', label: 'Видалити', color: COLORS.red, wide: true, onTap: () => this.board.deleteSelected()});
+        actions.push({icon: 'trash', label: EDITOR.delete, color: COLORS.red, wide: true, onTap: () => this.board.deleteSelected()});
 
         let col = 0, row = 0;
         for (const a of actions) {
@@ -326,8 +277,31 @@ export class EditorScene extends Container {
         }
     }
 
+    /** A button for one editor option of the selected part (src/sim/parts.js: editor.options). */
+    #optionAction(spec, option) {
+        const {key, action} = option;
+        if (option.when && !option.when(spec.params)) return null;
+        const value = action === 'cross' ? !!spec.cross : spec.params[key];
+        const color = COLORS[option.colors?.[String(value)] ?? option.color];
+        const look = PART_VIEWS[spec.type].optionLook?.(key, value);
+        const button = {
+            icon: option.icon, wide: option.wide,
+            label: optionLabel(spec.type, key ?? action, value),
+            color: look?.fill ?? color, dark: look?.dark
+        };
+        if (action === 'cross') return {...button, onTap: () => this.board.toggleCross()};
+        if (action === 'link') {
+            return {...button, onTap: () => {
+                this.board.startLink(spec.id);
+                toast(this, EDITOR.linkStart, COLORS.orange);
+            }};
+        }
+        const next = option.values[(option.values.indexOf(value) + 1) % option.values.length];
+        return {...button, onTap: () => this.board.updateSelectedParams({[key]: next})};
+    }
+
     #rename() {
-        const name = prompt('Назва рівня', this.level.name);
+        const name = prompt(EDITOR.promptName, this.level.name);
         if (name?.trim()) {
             this.level.name = name.trim().slice(0, 40);
             this.#updateTitle();
@@ -335,11 +309,11 @@ export class EditorScene extends Container {
     }
 
     #editTexts() {
-        const goal = prompt('Завдання (показується вгорі)', this.level.goal ?? '');
+        const goal = prompt(EDITOR.promptGoal, this.level.goal ?? '');
         if (goal !== null) this.level.goal = goal.trim();
-        const intro = prompt('Вступ (показується на початку, можна залишити порожнім)', this.level.intro ?? '');
+        const intro = prompt(EDITOR.promptIntro, this.level.intro ?? '');
         if (intro !== null) this.level.intro = intro.trim();
-        const hint = prompt('Підказка (кнопка «?»)', this.level.hint ?? '');
+        const hint = prompt(EDITOR.promptHint, this.level.hint ?? '');
         if (hint !== null) this.level.hint = hint.trim();
     }
 
@@ -353,7 +327,7 @@ export class EditorScene extends Container {
         const errors = validateLevel(this.#sync());
         if (errors.length) {
             audio.play('error');
-            this.addChild(new Dialog({title: 'Є проблеми', message: errors.slice(0, 4).join('\n'), buttons: [{label: 'Добре'}]}));
+            this.addChild(new Dialog({title: EDITOR.problems, message: errors.slice(0, 4).join('\n'), buttons: [{label: EDITOR.ok}]}));
             return false;
         }
         return true;
@@ -368,7 +342,7 @@ export class EditorScene extends Container {
         if (!this.#check()) return false;
         progress.saveCustom(this.level);
         audio.play('goal');
-        toast(this, this.level.solution ? 'Збережено' : 'Збережено. Пройди рівень у «Тесті», щоб записати розв\'язок', COLORS.green);
+        toast(this, this.level.solution ? EDITOR.saved : EDITOR.savedNoSolution, COLORS.green);
         return true;
     }
 
@@ -381,7 +355,7 @@ export class EditorScene extends Container {
         a.download = `${level.id}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        if (!level.solution) toast(this, 'Порада: пройди рівень у «Тесті» перед експортом', COLORS.orange);
+        if (!level.solution) toast(this, EDITOR.exportTip, COLORS.orange);
     }
 
     #import() {
@@ -400,7 +374,7 @@ export class EditorScene extends Container {
                 this.manager.go(EditorScene, {level});
             } catch (e) {
                 audio.play('error');
-                this.addChild(new Dialog({title: 'Не вдалося відкрити', message: String(e.message ?? e), buttons: [{label: 'Добре'}]}));
+                this.addChild(new Dialog({title: EDITOR.openFailed, message: String(e.message ?? e), buttons: [{label: EDITOR.ok}]}));
             }
         };
         input.click();
@@ -414,10 +388,10 @@ export class EditorScene extends Container {
         const leave = () => this.manager.go(LevelSelectScene, {tab: 'custom'});
         if (saved && JSON.stringify(savedLevel) === JSON.stringify(currentLevel)) return leave();
         this.addChild(new Dialog({
-            title: 'Зберегти рівень?',
+            title: EDITOR.askSave,
             buttons: [
-                {label: 'Ні', color: COLORS.grey, dark: COLORS.greyDark, onTap: leave},
-                {label: 'Так', color: COLORS.green, dark: COLORS.greenDark, onTap: () => { if (this.#save()) leave(); }}
+                {label: EDITOR.no, color: COLORS.grey, dark: COLORS.greyDark, onTap: leave},
+                {label: EDITOR.yes, color: COLORS.green, dark: COLORS.greenDark, onTap: () => { if (this.#save()) leave(); }}
             ]
         }));
     }

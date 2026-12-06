@@ -3,6 +3,7 @@ import {Bodies, isActiveBody} from "../shared/physics.js";
 export default {
     type: 'star',
     tags: ['star', 'static'],
+    editor: {inventory: false},
     dynamic: false,
     rotatable: false,
     defaults: {},

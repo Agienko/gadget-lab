@@ -7,6 +7,7 @@
  *   followBody       false when the view must not move/rotate with the body (seesaw)
  *   keepWhenRemoved  true when sync handles removal itself (balloon)
  *   iconExtraWidth   extra room for icons (fan blades)
+ *   optionLook(key, value)  optional: {fill, dark} for the editor button of an option value (pipe colours)
  * view.look is per-build scratch state for sync (reset on every build).
  */
 

@@ -15,6 +15,7 @@ const KEEP = 16;
 export default {
     type: 'gate',
     tags: ['gate', 'static'],
+    editor: {inventory: false},
     dynamic: false,
     rotatable: false,
     resizable: ['h'],

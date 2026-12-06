@@ -39,6 +39,7 @@ const makePan = (x, y) => {
 export default {
     type: 'winch',
     tags: ['winch'],
+    editor: {inventory: false},
     dynamic: true,
     rotatable: false,
     resizable: ['len'],

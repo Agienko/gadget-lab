@@ -1,0 +1,108 @@
+{
+  "id": "balloon",
+  "name": "Повітряна кулька",
+  "goal": "Натисни кнопку на стелі, щоб увімкнути вентилятор.",
+  "intro": "Повітряна кулька летить угору. Але праворуч дме вітер!",
+  "hint": "Вітер зносить кульку вліво. Постав її правіше від кнопки.",
+  "theme": "sky",
+  "parts": [
+    {
+      "id": "ceiling",
+      "type": "plank",
+      "x": 1000,
+      "y": 120,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "button",
+      "type": "button",
+      "x": 1000,
+      "y": 151,
+      "angle": 180,
+      "params": {
+        "links": [
+          "fan"
+        ]
+      }
+    },
+    {
+      "id": "fan",
+      "type": "fan",
+      "x": 280,
+      "y": 800,
+      "angle": -45,
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 330,
+      "y": 720,
+      "params": {
+        "w": 120,
+        "h": 20
+      }
+    },
+    {
+      "id": "ball",
+      "type": "bouncyBall",
+      "x": 330,
+      "y": 684
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1250,
+      "y": 840
+    },
+    {
+      "id": "wallR",
+      "type": "wall",
+      "x": 1360,
+      "y": 720,
+      "params": {
+        "w": 40,
+        "h": 360
+      }
+    },
+    {
+      "id": "wind",
+      "type": "fan",
+      "x": 1530,
+      "y": 350,
+      "angle": 180,
+      "params": {
+        "length": 1000
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 560,
+      "y": 665
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1020,
+      "y": 800
+    }
+  ],
+  "inventory": [
+    {
+      "type": "balloon",
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "balloon",
+      "x": 1220,
+      "y": 640
+    }
+  ]
+}

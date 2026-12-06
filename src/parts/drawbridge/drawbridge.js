@@ -26,6 +26,7 @@ const plankPose = (p, lift) => {
 export default {
     type: 'drawbridge',
     tags: ['drawbridge', 'static'],
+    editor: {inventory: false, palette: [{}, {params: {dir: -1}}], options: [{key: 'dir', values: [1, -1]}]},
     dynamic: false,
     rotatable: false,
     resizable: ['len'],

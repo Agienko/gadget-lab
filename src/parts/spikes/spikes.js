@@ -3,6 +3,7 @@ import {placeStatic, rect} from "../shared/physics.js";
 export default {
     type: 'spikes',
     tags: ['spikes', 'static'],
+    editor: {inventory: false},
     dynamic: false,
     rotatable: true,
     resizable: ['w'],

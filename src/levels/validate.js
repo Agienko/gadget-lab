@@ -27,7 +27,8 @@ export const validateLevel = level => {
         if (!PARTS[item.type]) errors.push(`Невідома деталь в інвентарі: ${item.type}`);
         if (!(item.count > 0)) errors.push(`Кількість має бути більшою за 0: ${item.type}`);
     }
-    const hasGoal = level.parts.some(p => p.type === 'basket' || (['button', 'lamp', 'bulb'].includes(p.type) && p.params?.goal));
+    // A basket is always a goal; a part with a goal param (lamp, bulb, button) only when it is set.
+    const hasGoal = level.parts.some(p => PARTS[p.type]?.tags.includes('goal') || (p.params?.goal && 'goal' in (PARTS[p.type]?.defaults ?? {})));
     if (!hasGoal) errors.push('Немає цілі (кошик, лампа, лампочка або кнопка-ціль)');
     return errors;
 };

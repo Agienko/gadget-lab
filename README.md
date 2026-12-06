@@ -22,6 +22,10 @@ npm run pack-assets  # pack assets-source/ into public/assets (for future real a
 | `src/sim/placement.js` | Overlap / board-bounds checks for placing parts |
 | `src/view/part-views.js` | How each part looks (PixiJS Graphics) |
 | `src/game/board.js` | Playing field: drag & drop, rotate, select, run/stop |
+| `src/game/belt-tool.js` | Putting a belt on (tap two axles) |
+| `src/game/board-overlays.js`, `board-fx.js` | Build-mode hints (contacts, turn arrows, links); sounds and effects while running |
+| `src/parts/<type>/` | One part: physics, look, sounds and editor options (format in `src/sim/parts.js`) |
+| `src/i18n/uk.js` | All Ukrainian texts: part names, editor option labels, editor texts |
 | `src/scenes/` | Menu, level select, play, editor |
 | `src/levels/*.json` | Built-in levels, loaded in file-name order |
 | `src/audio/audio.js` | Synthesised sounds registered in @pixi/sound (aliases can be replaced with files) |
@@ -33,14 +37,15 @@ Screen: fixed 1920×1080 landscape, scaled to fit. On phones in portrait an over
 
 1. In the game: **Мої рівні → Новий рівень**, build it in the editor.
 2. Set what the player gets on the **Гравцю** tab, press **Тест** and solve it (this records `solution`).
-3. **Експорт** downloads `<id>.json`. Rename it with a number prefix (e.g. `11-my-level.json`) and put it in `src/levels/`.
+3. **Експорт** downloads `<id>.json`. Prefix it with its number in the game (e.g. `38-my-level.json`) and put it in `src/levels/`.
+   The file name only sets the order; `id` stays the plain name (`my-level`): player progress is stored by it, so don't change it later.
 4. `npm run test:run` checks the level is valid, not solved without the player, and solved by its `solution`.
 
 Level format (all coordinates in board pixels, board is 1600×900, angles in degrees):
 
 ```json
 {
-  "id": "11-my-level", "name": "...", "goal": "...", "intro": "...", "hint": "...", "theme": "lab|garden|workshop|sky",
+  "id": "my-level", "name": "...", "goal": "...", "intro": "...", "hint": "...", "theme": "lab|garden|workshop|sky",
   "parts": [{"id": "ball", "type": "ball", "x": 200, "y": 200, "angle": 0, "params": {}}],
   "inventory": [{"type": "plank", "params": {"len": 260}, "count": 2}],
   "solution": [{"type": "plank", "x": 600, "y": 550, "angle": 25, "params": {"len": 260}}]

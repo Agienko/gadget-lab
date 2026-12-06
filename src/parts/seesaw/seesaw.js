@@ -6,6 +6,7 @@ export const SEESAW_LIMIT = rad(22);
 export default {
     type: 'seesaw',
     tags: ['seesaw'],
+    editor: {options: [{key: 'tilt', values: [-1, 0, 1]}]},
     dynamic: true,
     rotatable: false,
     defaults: {tilt: -1}, // -1: left end down, 1: right end down, 0: level

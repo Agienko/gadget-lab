@@ -9,6 +9,8 @@ export const BULB_PAD_X = 28, BULB_PAD_Y = 34;
 export default {
     type: 'bulb',
     tags: ['bulb', 'static', 'electric'],
+    sounds: {power: 'lamp'},
+    editor: {inventory: false, options: [{key: 'goal', values: [true, false], colors: {true: 'green', false: 'grey'}}]},
     dynamic: false,
     rotatable: true,
     defaults: {goal: false},

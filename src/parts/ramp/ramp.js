@@ -27,6 +27,7 @@ export const rampCurve = (dir = 1) => {
 export default {
     type: 'ramp',
     tags: ['ramp', 'static'],
+    editor: {palette: [{}, {params: {dir: -1}}], options: [{key: 'dir', values: [1, -1]}]},
     dynamic: false,
     rotatable: true,
     defaults: {dir: 1, power: 15},

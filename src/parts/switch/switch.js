@@ -17,6 +17,7 @@ const flip = (inst, sim) => {
 export default {
     type: 'switch',
     tags: ['switch', 'static', 'electric', 'powered'],
+    editor: {options: [{key: 'on', values: [true, false], colors: {true: 'green', false: 'grey'}}]},
     dynamic: false,
     rotatable: true,
     defaults: {on: false},

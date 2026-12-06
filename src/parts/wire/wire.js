@@ -9,6 +9,7 @@ export const WIRE_H = 10;
 export default {
     type: 'wire',
     tags: ['wire', 'static', 'electric'],
+    editor: {palette: [{params: {len: 200}}, {params: {len: 400}}]},
     dynamic: false,
     rotatable: true,
     resizable: ['len'],

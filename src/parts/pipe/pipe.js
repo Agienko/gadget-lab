@@ -36,6 +36,7 @@ const teleport = (from, to, body, sim) => {
 export default {
     type: 'pipe',
     tags: ['pipe', 'static'],
+    editor: {options: [{key: 'color', values: [...Array(PIPE_COLORS).keys()], wide: true}]},
     dynamic: false,
     rotatable: true,
     defaults: {color: 0},

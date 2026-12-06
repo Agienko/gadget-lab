@@ -3,6 +3,7 @@ import {rad, rect} from "../shared/physics.js";
 export default {
     type: 'wall',
     tags: ['wall', 'static'],
+    editor: {inventory: false},
     dynamic: false,
     rotatable: true,
     resizable: ['w', 'h'],

@@ -3,6 +3,7 @@ import {Body, dirOf, rad, rect, Vector} from "../shared/physics.js";
 export default {
     type: 'fan',
     tags: ['fan', 'static', 'powered'],
+    editor: {options: [{key: 'on', values: [true, false], colors: {true: 'green', false: 'grey'}}]},
     dynamic: false,
     rotatable: true,
     defaults: {on: true, length: 460},

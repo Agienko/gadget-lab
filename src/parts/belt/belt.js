@@ -14,6 +14,7 @@ export const BELT_R = PULLEY_R;
 export default {
     type: 'belt',
     tags: ['belt', 'static'],
+    editor: {options: [{action: 'cross', wide: true, colors: {true: 'orange', false: 'primary'}}]},
     dynamic: false,
     rotatable: false,
     defaults: {max: 500},

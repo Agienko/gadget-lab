@@ -18,6 +18,7 @@ const facePoint = spec => {
 export default {
     type: 'magnet',
     tags: ['magnet', 'static', 'electric'],
+    sounds: {power: 'zap'},
     dynamic: false,
     rotatable: true,
     defaults: {range: 280},

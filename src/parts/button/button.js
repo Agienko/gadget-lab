@@ -3,6 +3,7 @@ import {isActiveBody, placeStatic, rect} from "../shared/physics.js";
 export default {
     type: 'button',
     tags: ['button', 'static'],
+    editor: {inventory: false, options: [{key: 'goal', values: [true, false], colors: {true: 'green', false: 'grey'}}, {action: 'link', icon: 'link', color: 'orange'}]},
     dynamic: false,
     rotatable: true,
     defaults: {goal: false, links: []},

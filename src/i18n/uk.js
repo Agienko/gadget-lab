@@ -55,3 +55,60 @@ export const BELT_HINTS = {
     second: 'Тепер натисни на другий вал',
     far: 'Задалеко — ремінь так не розтягнеться'
 };
+
+/** Option labels: shared by every part that has the option. */
+const COMMON_OPTIONS = {
+    on: {true: 'Увімкн.', false: 'Вимкн.'},
+    goal: {true: 'Ціль ✓', false: 'Не ціль'},
+    link: "Зв'язок"
+};
+
+/** Labels of the editor option buttons (src/parts/<type>: editor.options), by part and value. */
+export const PART_OPTIONS = {
+    drawbridge: {dir: {1: 'Шарнір ←', '-1': 'Шарнір →'}},
+    ramp: {dir: {1: 'Стрибок →', '-1': '← Стрибок'}},
+    spring: {touch: {true: 'Від дотику', false: 'Від кнопки'}},
+    conveyor: {driven: {true: 'Від приводу', false: 'Свій мотор'}, dir: {1: 'Вправо →', '-1': '← Вліво'}},
+    belt: {cross: {true: 'Навхрест ✕', false: 'Прямий'}},
+    gear: {r: {40: 'Мала', 70: 'Велика'}},
+    motor: {dir: {1: 'Крутить ↻', '-1': 'Крутить ↺'}},
+    seesaw: {tilt: {'-1': 'Нахил ←', 0: 'Рівно', 1: 'Нахил →'}},
+    basket: {accept: Object.fromEntries(Object.entries(ACCEPT_NAMES).map(([k, v]) => [k, `Для: ${v}`]))},
+    pipe: {color: {...PIPE_COLOR_NAMES}}
+};
+
+export const optionLabel = (type, key, value) => {
+    const labels = PART_OPTIONS[type]?.[key] ?? COMMON_OPTIONS[key];
+    if (typeof labels === 'string') return labels;
+    return labels?.[String(value)] ?? String(value);
+};
+
+export const SIZE_LABELS = {len: 'Довжина', w: 'Ширина', h: 'Висота', left: 'Ліва', right: 'Права'};
+
+/** Level editor texts. */
+export const EDITOR = {
+    subtitle: 'Редактор · натисни на назву, щоб змінити',
+    test: 'Тест', save: 'Зберегти', export: 'Експорт', import: 'Імпорт', text: 'Текст', theme: 'Тема',
+    tabParts: 'Деталі', tabInventory: 'Гравцю',
+    dragHelp: 'Тягни деталь на поле',
+    inventoryHelp: 'Що гравець зможе поставити',
+    selectHelp: 'Натисни на деталь на полі, щоб змінити її',
+    delete: 'Видалити',
+    linkStart: 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину або вимикач',
+    linkChanged: "Зв'язок змінено",
+    linkWrong: 'Кнопка керує лише вентилятором, конвеєром, лампою, ножицями, пружиною або вимикачем',
+    newName: 'Мій рівень',
+    newGoal: "Закинь м'яч у кошик.",
+    promptName: 'Назва рівня',
+    promptGoal: 'Завдання (показується вгорі)',
+    promptIntro: 'Вступ (показується на початку, можна залишити порожнім)',
+    promptHint: 'Підказка (кнопка «?»)',
+    problems: 'Є проблеми',
+    ok: 'Добре',
+    saved: 'Збережено',
+    savedNoSolution: "Збережено. Пройди рівень у «Тесті», щоб записати розв'язок",
+    exportTip: 'Порада: пройди рівень у «Тесті» перед експортом',
+    openFailed: 'Не вдалося відкрити',
+    askSave: 'Зберегти рівень?',
+    yes: 'Так', no: 'Ні'
+};

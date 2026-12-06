@@ -1,0 +1,74 @@
+{
+  "id": "conveyor",
+  "name": "Конвеєр",
+  "goal": "Довези ящик до кошика.",
+  "intro": "Стрічка конвеєра везе все, що на неї потрапить. Поверни конвеєр, щоб змінити напрямок.",
+  "hint": "Ящик падає згори ліворуч — підстав під нього конвеєр.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 260,
+      "y": 90
+    },
+    {
+      "id": "belt",
+      "type": "conveyor",
+      "x": 900,
+      "y": 600
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1260,
+      "y": 840,
+      "params": {
+        "accept": "crate"
+      }
+    },
+    {
+      "id": "wallR",
+      "type": "wall",
+      "x": 1370,
+      "y": 720,
+      "params": {
+        "w": 40,
+        "h": 360
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 520,
+      "y": 250
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 880,
+      "y": 510
+    }
+  ],
+  "inventory": [
+    {
+      "type": "conveyor",
+      "count": 1
+    },
+    {
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "conveyor",
+      "x": 400,
+      "y": 350,
+      "angle": 0
+    }
+  ]
+}

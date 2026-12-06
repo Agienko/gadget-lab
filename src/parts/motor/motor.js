@@ -28,6 +28,8 @@ const LIFT = 0.7;
 export default {
     type: 'motor',
     tags: ['motor', 'static', 'electric'],
+    sounds: {power: 'zap'},
+    editor: {options: [{key: 'dir', values: [1, -1]}]},
     dynamic: false,
     rotatable: true,
     defaults: {dir: 1},

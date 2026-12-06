@@ -20,6 +20,14 @@ const DRIVE_SPEED = 5.1, MIN_SPEED = 2, MAX_SPEED = 12;
 export default {
     type: 'conveyor',
     tags: ['conveyor', 'static', 'powered'],
+    editor: {
+        palette: [{}, {params: {driven: true}}],
+        options: [
+            {key: 'driven', values: [true, false], wide: true, colors: {true: 'orange', false: 'primary'}},
+            {key: 'dir', values: [1, -1], when: p => !p.driven},
+            {key: 'on', values: [true, false], colors: {true: 'green', false: 'grey'}, when: p => !p.driven}
+        ]
+    },
     dynamic: false,
     rotatable: true,
     defaults: {on: true, dir: 1, speed: 5, driven: false},

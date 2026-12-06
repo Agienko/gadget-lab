@@ -2,7 +2,8 @@
  * Registry of part physics. Each part type lives in its own folder:
  *   src/parts/<type>/<type>.js       physics and behaviour (runs headless in tests)
  *   src/parts/<type>/<type>.view.js  how it looks (see views.js)
- * To add a part: create both files, list them here and in views.js, add its name to src/i18n/uk.js.
+ * To add a part: create both files, list them here and in views.js, add its name (and option labels,
+ * if it has editor options) to src/i18n/uk.js. Nothing else needs to know about it.
  * The definition format is described in src/sim/parts.js.
  */
 
@@ -45,6 +46,7 @@ import drawbridge from "./drawbridge/drawbridge.js";
 import rack from "./rack/rack.js";
 import magnet from "./magnet/magnet.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, belt, paddleWheel, winch, gate, drawbridge, rack];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, rack, belt, paddleWheel, winch, gate, drawbridge];
+// The order is also the order of the editor's part grid.
 
 export const PARTS = Object.fromEntries(LIST.map(def => [def.type, def]));

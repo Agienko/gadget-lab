@@ -1,0 +1,28 @@
+{
+  "id": "gate",
+  "name": "Ворота",
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "М'яч котиться до кошика, але дорогу закривають ворота. Зверху на воротах є вал: поки він крутиться, ворота піднімаються.",
+  "hint": "Надінь ремінь з вала мотора на вал зверху воріт.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 320, "y": 520},
+    {"id": "slope", "type": "plank", "x": 600, "y": 640, "angle": 12, "params": {"len": 700}},
+    {"id": "door", "type": "gate", "x": 800, "y": 582, "params": {"h": 180}},
+    {"id": "bat", "type": "battery", "x": 100, "y": 856},
+    {"id": "motor", "type": "motor", "x": 300, "y": 800},
+    {"id": "r1", "type": "wire", "x": 212, "y": 856, "params": {"len": 105}},
+    {"id": "r2", "type": "wire", "x": 338, "y": 868, "angle": 90, "params": {"len": 24}},
+    {"id": "r3", "type": "wire", "x": 187, "y": 880, "params": {"len": 301}},
+    {"id": "r4", "type": "wire", "x": 37, "y": 868, "angle": 90, "params": {"len": 24}},
+    {"id": "s1", "type": "star", "x": 900, "y": 650},
+    {"id": "s2", "type": "star", "x": 1000, "y": 740},
+    {"id": "basket", "type": "basket", "x": 1030, "y": 840}
+  ],
+  "inventory": [
+    {"type": "belt", "params": {"max": 600}, "count": 1}
+  ],
+  "solution": [
+    {"id": "b1", "type": "belt", "from": "motor", "to": "door", "params": {"max": 600}}
+  ]
+}

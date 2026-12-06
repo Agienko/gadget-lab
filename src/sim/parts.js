@@ -21,6 +21,15 @@ import {PARTS} from "../parts/index.js";
  *   goal(inst)              undefined → not a goal, otherwise true/false
  *   electric                contacts, source, closed(inst), power(...): see src/sim/circuit.js
  *   drive                   axles, ends, source(inst), spin(...): gears and belts, see src/sim/drive.js
+ *   sounds      optional: {impact} sound when it hits something (default 'hit'), {power} when current comes on
+ *   editor      optional, how the level editor offers the part:
+ *     palette     variants in the part grid, e.g. [{params: {len: 260}}, {params: {len: 420}}] (default [{}])
+ *     inventory   false: the player can not be given it (goals, walls...)
+ *     options     buttons for the selected part, in order. Each one is either
+ *                 {key, values, wide?, colors?, when?}: a tap sets params[key] to the next of values;
+ *                   labels come from PART_OPTIONS in src/i18n/uk.js, colors maps a value to a COLORS name,
+ *                   when(params) hides the button
+ *                 {action: 'link' | 'cross', ...}: a board action (link a button, cross a belt)
  */
 
 export {PARTS};

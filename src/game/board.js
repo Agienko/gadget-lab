@@ -4,13 +4,16 @@ import {GRID, ROTATE_SNAP_DEG, WORLD_HEIGHT, WORLD_WIDTH} from "../constants/con
 import {getPart, normalizeSpec} from "../sim/parts.js";
 import {canPlace, clampInside, findOverlaps, insideWorld} from "../sim/placement.js";
 import {Simulation} from "../sim/simulation.js";
-import {contactMarkers, isElectric} from "../sim/circuit.js";
-import {allAxles, axleAt, beltFits, beltGeometry, driveForecast, driveMarkers, gearing, gearPhases, isBelt, isDriven} from "../sim/drive.js";
+import {isElectric} from "../sim/circuit.js";
+import {beltFits, beltGeometry, gearing, gearPhases, isBelt, isDriven} from "../sim/drive.js";
 import {PartView} from "../view/part-views.js";
 import {Sender} from "../modules/sender/event-sender.js";
 import {COLORS, THEMES} from "../ui/theme.js";
-import {burst, destroyDeep, drawIcon} from "../ui/widgets.js";
+import {destroyDeep, drawIcon} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
+import {BeltTool} from "./belt-tool.js";
+import {drawContacts, drawLinks} from "./board-overlays.js";
+import {playSimEvent} from "./board-fx.js";
 
 const snap = v => Math.round(v / GRID) * GRID;
 const normDeg = a => ((Math.round(a) % 360) + 540) % 360 - 180;
@@ -25,43 +28,6 @@ const beltRefs = spec => {
     if (spec.toAxle) out.toAxle = spec.toAxle;
     if (spec.cross) out.cross = true;
     return out;
-};
-
-/** A curved arrow around an axle showing which way it will turn (red ring: jammed). */
-/** A straight arrow under a rack: the way it will slide. */
-const drawSlideArrow = (g, {x, y, rack: {ux, uy}, omega, jammed}) => {
-    if (jammed) {
-        g.moveTo(x - 10, y - 10).lineTo(x + 10, y + 10).moveTo(x - 10, y + 10).lineTo(x + 10, y - 10)
-            .stroke({width: 5, color: COLORS.red, cap: 'round'});
-        return;
-    }
-    const s = Math.sign(omega), L = 60;
-    const tip = {x: x + ux * L * s, y: y + uy * L * s};
-    g.moveTo(x - ux * L * s, y - uy * L * s).lineTo(tip.x - ux * 10 * s, tip.y - uy * 10 * s)
-        .stroke({width: 5, color: COLORS.orange, alpha: 0.9, cap: 'round'});
-    g.poly([tip.x, tip.y, tip.x - ux * 18 * s - uy * 11, tip.y - uy * 18 * s + ux * 11, tip.x - ux * 18 * s + uy * 11, tip.y - uy * 18 * s - ux * 11])
-        .fill({color: COLORS.orange, alpha: 0.95});
-};
-
-const drawTurnArrow = (g, f) => {
-    const {x, y, r, omega, jammed} = f;
-    if (f.rack) return drawSlideArrow(g, f);
-    if (jammed) {
-        g.moveTo(x + r, y).circle(x, y, r).stroke({width: 5, color: COLORS.red, alpha: 0.8});
-        g.moveTo(x - 8, y - r - 8).lineTo(x + 8, y - r + 8).moveTo(x - 8, y - r + 8).lineTo(x + 8, y - r - 8)
-            .stroke({width: 5, color: COLORS.red, cap: 'round'});
-        return;
-    }
-    const a0 = -Math.PI * 0.9, a1 = a0 + Math.PI * 1.3;
-    g.moveTo(x + Math.cos(a0) * r, y + Math.sin(a0) * r).arc(x, y, r, a0, a1).stroke({width: 5, color: COLORS.orange, alpha: 0.9, cap: 'round'});
-    // Arrowhead at the end it turns towards, pointing along the turn.
-    const end = omega > 0 ? a1 : a0;
-    const s = Math.sign(omega);
-    const tip = {x: x + Math.cos(end) * r, y: y + Math.sin(end) * r};
-    const t = {x: -Math.sin(end) * s, y: Math.cos(end) * s};
-    const n = {x: Math.cos(end), y: Math.sin(end)};
-    g.poly([tip.x + t.x * 12, tip.y + t.y * 12, tip.x - n.x * 9, tip.y - n.y * 9, tip.x + n.x * 9, tip.y + n.y * 9])
-        .fill({color: COLORS.orange, alpha: 0.95});
 };
 
 /**
@@ -91,7 +57,7 @@ export class Board extends Container {
         this.bg.eventMode = 'static';
         this.bg.on('pointerdown', e => {
             if (this.mode !== 'build') return;
-            if (this.beltPick) this.#beltTap(this.#toWorld(e.global));
+            if (this.belt.active) this.belt.tap(this.#toWorld(e.global));
             else this.select(null);
         });
         this.linksLayer = this.addChild(new Graphics());
@@ -102,7 +68,7 @@ export class Board extends Container {
         this.contactsLayer = this.addChild(new Graphics());
         // Putting a belt on: glowing axles and the belt being stretched.
         this.beltLayer = this.addChild(new Graphics());
-        this.beltPick = null;
+        this.belt = new BeltTool({board: this, layer: this.beltLayer, onPlace: b => this.#placeBelt(b)});
         // Overlays only show things: taps go through to the parts under them.
         this.contactsLayer.eventMode = 'none';
         this.beltLayer.eventMode = 'none';
@@ -267,7 +233,7 @@ export class Board extends Container {
             if (this.mode !== 'build') return;
             e.stopPropagation();
             const spec = this.spec(id);
-            if (this.beltPick) return this.#beltTap(this.#toWorld(e.global));
+            if (this.belt.active) return this.belt.tap(this.#toWorld(e.global));
             if (this.linkFrom) return this.#tryLink(spec);
             if (!this.#editable(spec)) return;
             this.select(id);
@@ -298,7 +264,10 @@ export class Board extends Container {
     /** Drag a new part out of the inventory (play) or palette (editor). */
     dragNew(type, params, global, item) {
         if (this.mode !== 'build') return;
-        if (getPart(type).drive?.belt) return this.#startBelt(params, item);
+        if (getPart(type).drive?.belt) {
+            this.select(null);
+            return this.belt.start(params, item);
+        }
         const p = this.#toWorld(global);
         const spec = {...normalizeSpec({id: this.#newId(type), type, x: snap(p.x), y: snap(p.y), params}), locked: false, item: item?.key};
         this.#addSpec(spec);
@@ -312,7 +281,7 @@ export class Board extends Container {
 
     #pointerMove(e) {
         if (this.rotating) return this.#rotateMove(e);
-        if (this.beltPick) return this.#drawBeltPick(this.#toWorld(e.global));
+        if (this.belt.active) return this.belt.draw(this.#toWorld(e.global));
         if (!this.drag) return;
         const spec = this.spec(this.drag.id);
         const p = this.#toWorld(e.global);
@@ -324,11 +293,27 @@ export class Board extends Container {
         spec.y = y;
         const view = this.views.get(spec.id);
         view.position.set(x, y);
-        view.tint = this.#valid(spec) ? 0xffffff : 0xff8080;
+        this.#previewMove(spec);
+        view.alpha = this.isOverPanel(e.global) ? 0.5 : 1;
+    }
+
+    /** While a part is dragged or turned: red when it can not stay there, belts and contacts follow. */
+    #previewMove(spec) {
+        this.views.get(spec.id).tint = this.#valid(spec) ? 0xffffff : 0xff8080;
         if (isDriven(spec.type)) this.#syncBelts();
         if (isElectric(spec.type) || isDriven(spec.type)) this.#refreshContacts();
-        if (this.isOverPanel(e.global)) view.alpha = 0.5;
-        else view.alpha = 1;
+    }
+
+    /**
+     * After any change to the parts in build mode: lay belts again (stretched ones slip off),
+     * redraw contacts and links, move the selection frame, tell listeners.
+     */
+    #afterEdit({changed = true} = {}) {
+        this.#syncBelts();
+        this.#dropLooseBelts();
+        this.#refreshLinks();
+        this.#showSelection();
+        if (changed) this.events.send('changed');
     }
 
     #valid(spec) {
@@ -356,7 +341,8 @@ export class Board extends Container {
             Object.assign(spec, clampInside(spec));
             view.applySpec(spec);
         }
-        if (!this.#valid(spec)) {
+        const valid = this.#valid(spec);
+        if (!valid) {
             audio.play('error');
             if (isNew) {
                 this.#returnToPanel(spec, item);
@@ -364,14 +350,10 @@ export class Board extends Container {
             }
             Object.assign(spec, start);
             view.applySpec(spec);
-            this.#syncBelts();
         } else if (moved) {
             audio.play('place');
-            this.events.send('changed');
         }
-        this.#dropLooseBelts();
-        this.#showSelection();
-        this.#refreshLinks();
+        this.#afterEdit({changed: valid && moved});
     }
 
     #returnToPanel(spec) {
@@ -464,11 +446,8 @@ export class Board extends Container {
         const snapped = normDeg(Math.round(deg / ROTATE_SNAP_DEG) * ROTATE_SNAP_DEG);
         if (snapped === spec.angle) return;
         spec.angle = snapped;
-        const view = this.views.get(spec.id);
-        view.applySpec(spec);
-        view.tint = this.#valid(spec) ? 0xffffff : 0xff8080;
-        if (isDriven(spec.type)) this.#syncBelts();
-        if (isElectric(spec.type) || isDriven(spec.type)) this.#refreshContacts();
+        this.views.get(spec.id).applySpec(spec);
+        this.#previewMove(spec);
         audio.play('rotate');
         this.#showSelection();
     }
@@ -483,11 +462,7 @@ export class Board extends Container {
         }
         view.tint = 0xffffff;
         this.rotating = null;
-        this.#syncBelts();
-        this.#dropLooseBelts();
-        this.#refreshLinks();
-        this.#showSelection();
-        this.events.send('changed');
+        this.#afterEdit();
     }
 
     rotateSelected(delta) {
@@ -501,12 +476,8 @@ export class Board extends Container {
             return;
         }
         this.views.get(spec.id).applySpec(spec);
-        this.#syncBelts();
-        this.#dropLooseBelts();
         audio.play('rotate');
-        this.#showSelection();
-        this.#refreshLinks();
-        this.events.send('changed');
+        this.#afterEdit();
     }
 
     #wheel(e) {
@@ -525,10 +496,8 @@ export class Board extends Container {
             return;
         }
         this.views.get(spec.id).applySpec(spec);
-        this.#showSelection();
-        this.#refreshLinks();
+        this.#afterEdit();
         this.events.send('select', spec);
-        this.events.send('changed');
     }
 
     /** Editor: next tapped powered part gets linked to this button. */
@@ -548,19 +517,12 @@ export class Board extends Container {
         links.has(target.id) ? links.delete(target.id) : links.add(target.id);
         button.params.links = [...links];
         audio.play('press');
-        this.#refreshLinks();
+        this.#afterEdit();
         this.events.send('link', true);
-        this.events.send('changed');
     }
 
     #refreshContacts() {
-        const g = this.contactsLayer.clear();
-        for (const m of [...contactMarkers(this.specs), ...driveMarkers(this.specs)]) {
-            g.circle(m.x, m.y, 9).fill({color: m.connected ? COLORS.green : 0xffffff, alpha: 0.9})
-                .stroke({width: 3, color: m.connected ? COLORS.greenDark : COLORS.grey});
-        }
-        // Which way things will turn once started.
-        for (const f of driveForecast(this.specs)) drawTurnArrow(g, f);
+        drawContacts(this.contactsLayer, this.specs);
         // Turn meshing gears so their teeth fall into each other's gaps, as they will when running.
         for (const [id, turn] of gearPhases(gearing(this.specs))) {
             const wheel = this.views.get(id)?.parts.wheel;
@@ -570,67 +532,20 @@ export class Board extends Container {
 
     #refreshLinks() {
         this.#refreshContacts();
-        const g = this.linksLayer.clear();
-        for (const s of this.specs) {
-            for (const id of s.params.links ?? []) {
-                const t = this.spec(id);
-                if (!t) continue;
-                const len = Math.hypot(t.x - s.x, t.y - s.y);
-                const n = Math.floor(len / 24);
-                for (let i = 0; i < n; i += 2) {
-                    const a = i / n, b = Math.min(1, (i + 1) / n);
-                    g.moveTo(s.x + (t.x - s.x) * a, s.y + (t.y - s.y) * a)
-                        .lineTo(s.x + (t.x - s.x) * b, s.y + (t.y - s.y) * b);
-                }
-                g.stroke({width: 5, color: COLORS.orange, alpha: 0.75, cap: 'round'});
-                g.circle(t.x, t.y, 10).fill({color: COLORS.orange, alpha: 0.8});
-            }
-        }
+        drawLinks(this.linksLayer, this.specs);
     }
 
     // ---------- belts ----------
 
-    #startBelt(params, item) {
-        this.select(null);
-        this.beltPick = {params: params ?? {}, item, from: null};
-        this.#drawBeltPick();
-        audio.play('pick');
-        this.events.send('belt', 'first');
-    }
-
     cancelBelt() {
-        if (!this.beltPick) return;
-        this.beltPick = null;
-        this.beltLayer.clear();
-        this.events.send('belt', null);
+        this.belt.cancel();
     }
 
-    /** A tap while putting a belt on: first axle, then second; a tap off any axle cancels. */
-    #beltTap(p) {
-        const pick = this.beltPick;
-        const axle = axleAt(this.specs, p, pick.from?.id);
-        if (!axle) {
-            audio.play('click');
-            this.cancelBelt();
-            return;
-        }
-        if (!pick.from) {
-            pick.from = axle;
-            audio.play('press');
-            this.#drawBeltPick(axle);
-            this.events.send('belt', 'second');
-            return;
-        }
-        const len = Math.hypot(axle.x - pick.from.x, axle.y - pick.from.y);
-        if (!beltFits(len, pick.params)) {
-            audio.play('error');
-            this.events.send('belt', 'far');
-            return;
-        }
-        const {item} = pick;
+    /** The belt tool picked two axles: put the belt on them. */
+    #placeBelt({params, item, from, to}) {
         const spec = {
-            ...normalizeSpec({id: this.#newId('belt'), type: 'belt', params: pick.params}),
-            from: pick.from.id, fromAxle: pick.from.index, to: axle.id, toAxle: axle.index, cross: false,
+            ...normalizeSpec({id: this.#newId('belt'), type: 'belt', params}),
+            from: from.id, fromAxle: from.index, to: to.id, toAxle: to.index, cross: false,
             locked: false, item: item?.key
         };
         Object.assign(spec, beltGeometry(spec, this.specs));
@@ -639,29 +554,8 @@ export class Board extends Container {
             item.count--;
             this.events.send('inventory', this.inventory);
         }
-        this.cancelBelt();
-        audio.play('place');
         this.select(spec.id);
-        this.#refreshLinks();
-        this.events.send('changed');
-    }
-
-    #drawBeltPick(pointer) {
-        const g = this.beltLayer.clear();
-        const pick = this.beltPick;
-        if (!pick) return;
-        for (const a of allAxles(this.specs)) {
-            if (a.id === pick.from?.id) continue;
-            g.circle(a.x, a.y, 34).fill({color: COLORS.primary, alpha: 0.18}).stroke({width: 5, color: COLORS.primary});
-        }
-        if (!pick.from) return;
-        const {x, y} = pick.from;
-        g.circle(x, y, 34).fill({color: COLORS.green, alpha: 0.3}).stroke({width: 5, color: COLORS.greenDark});
-        if (pointer) {
-            const target = axleAt(this.specs, pointer, pick.from.id) ?? pointer;
-            const ok = beltFits(Math.hypot(target.x - x, target.y - y), pick.params);
-            g.moveTo(x, y).lineTo(target.x, target.y).stroke({width: 8, color: ok ? COLORS.green : COLORS.red, alpha: 0.75, cap: 'round'});
-        }
+        this.#afterEdit();
     }
 
     /** Lay every belt between its axles again (after a part moved or turned). */
@@ -691,9 +585,8 @@ export class Board extends Container {
         spec.cross = !spec.cross;
         this.views.get(spec.id).applySpec(spec);
         audio.play('rotate');
-        this.#refreshLinks();
+        this.#afterEdit();
         this.events.send('select', spec);
-        this.events.send('changed');
     }
 
     overlapsOf(spec) {
@@ -710,7 +603,7 @@ export class Board extends Container {
         this.mode = 'run';
         this.linksLayer.visible = false;
         this.contactsLayer.visible = false;
-        this.sim = new Simulation(this.specs, {onEvent: (name, payload) => this.#simEvent(name, payload)});
+        this.sim = new Simulation(this.specs, {onEvent: (name, payload) => playSimEvent(this, name, payload)});
     }
 
     stop() {
@@ -733,69 +626,6 @@ export class Board extends Container {
         for (const [id, view] of this.views) {
             const inst = this.sim?.get(id);
             if (inst) view.sync(inst, dt);
-        }
-    }
-
-    #simEvent(name, p) {
-        const view = p?.inst ? this.views.get(p.inst.id) : null;
-        switch (name) {
-            case 'impact': {
-                const tags = p.inst?.def.tags ?? [];
-                audio.impact(p.speed, tags.includes('domino') || tags.includes('crate') ? 'knock' : 'hit');
-                break;
-            }
-            case 'star':
-                audio.play('star');
-                burst(this.fxLayer, view.x, view.y, COLORS.yellow, 14, 80);
-                gsap.to(view.scale, {x: 1.8, y: 1.8, duration: 0.3});
-                gsap.to(view, {alpha: 0, duration: 0.3});
-                break;
-            case 'pop':
-                audio.play('pop');
-                burst(this.fxLayer, p.inst.body.position.x, p.inst.body.position.y, 0xec4899, 16, 60);
-                break;
-            case 'teleport': {
-                audio.play('teleport');
-                const out = this.views.get(p.to.id);
-                burst(this.fxLayer, view.x, view.y, 0x93c5fd, 10, 50);
-                burst(this.fxLayer, out.x, out.y, 0x93c5fd, 12, 70);
-                break;
-            }
-            case 'snip':
-                audio.play('snip');
-                burst(this.fxLayer, p.x, p.y, 0xc08a4a, 10, 50);
-                break;
-            case 'bounce':
-                audio.play('bounce', 0.8);
-                view?.bounce();
-                break;
-            case 'spring':
-                audio.play('spring');
-                break;
-            case 'press':
-                audio.play('press');
-                break;
-            case 'lamp':
-                audio.play('lamp');
-                break;
-            case 'switch':
-                audio.play('switch');
-                break;
-            case 'power':
-                if (!p.on) break;
-                if (p.inst.def.type === 'bulb') audio.play('lamp');
-                else if (['motor', 'magnet'].includes(p.inst.def.type)) audio.play('zap');
-                break;
-            case 'goal':
-                audio.play('goal');
-                burst(this.fxLayer, view.x, view.y - 40, COLORS.green, 16, 90);
-                break;
-            case 'win': {
-                const total = this.totalStars();
-                const rating = Math.max(1, 3 - (total - p.stars));
-                this.events.send('win', {rating, stars: p.stars, total});
-                break;
-            }
         }
     }
 

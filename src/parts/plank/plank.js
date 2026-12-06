@@ -3,6 +3,7 @@ import {rad, rect} from "../shared/physics.js";
 export default {
     type: 'plank',
     tags: ['plank', 'static'],
+    editor: {palette: [{params: {len: 260}}, {params: {len: 420}}]},
     dynamic: false,
     rotatable: true,
     resizable: ['len'],

@@ -25,6 +25,7 @@ const normalOf = spec => {
 export default {
     type: 'spring',
     tags: ['spring', 'static', 'powered'],
+    editor: {options: [{key: 'touch', values: [true, false], wide: true, colors: {true: 'green', false: 'orange'}}]},
     dynamic: false,
     rotatable: true,
     defaults: {power: 22, touch: true},

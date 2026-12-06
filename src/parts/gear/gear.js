@@ -12,6 +12,7 @@ export const TOOTH = 6;
 export default {
     type: 'gear',
     tags: ['gear', 'static'],
+    editor: {palette: [{params: {r: 40}}, {params: {r: 70}}], options: [{key: 'r', values: [40, 70]}]},
     dynamic: false,
     rotatable: false,
     defaults: {r: 40},

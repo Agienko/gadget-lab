@@ -1,5 +1,19 @@
 import {Storage} from "../modules/storage/storage.js";
 import {STORAGE_KEY} from "../constants/constants.js";
+import {BUILTIN_LEVELS} from "../levels/index.js";
+
+/**
+ * Built-in level ids used to carry the file's number ("01a-serpentine"); now they are just the name
+ * ("serpentine"), so inserting a level no longer changes them. Moves old progress keys over.
+ */
+const migrateIds = (map, ids) => {
+    for (const key of Object.keys(map)) {
+        const id = key.replace(/^\d+[a-z]?-/, '');
+        if (id === key || !ids.has(id)) continue;
+        map[id] = typeof map[key] === 'number' ? Math.max(map[id] ?? 0, map[key]) : (map[id] || map[key]);
+        delete map[key];
+    }
+};
 
 /** Player progress, settings and the player's own levels (localStorage). */
 class Progress {
@@ -12,6 +26,9 @@ class Progress {
             seenIntro: {},
             ...this.store.get('data')
         };
+        const ids = new Set(BUILTIN_LEVELS.map(l => l.id));
+        migrateIds(this.data.stars, ids);
+        migrateIds(this.data.seenIntro, ids);
     }
 
     #save() {

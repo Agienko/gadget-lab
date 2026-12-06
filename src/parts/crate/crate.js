@@ -3,6 +3,7 @@ import {rad, rect} from "../shared/physics.js";
 export default {
     type: 'crate',
     tags: ['crate', 'dynamic'],
+    sounds: {impact: 'knock'},
     dynamic: true,
     rotatable: true,
     defaults: {},

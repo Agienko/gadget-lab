@@ -1,0 +1,23 @@
+{
+  "id": "pipe",
+  "name": "Чарівна труба",
+  "goal": "Доправ м'яч у кошик за стіною.",
+  "intro": "М'яч, що впав у трубу, вилітає з іншої труби того ж кольору.",
+  "hint": "Постав другу синю трубу над кошиком отвором донизу.",
+  "theme": "lab",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 160, "y": 180},
+    {"id": "ramp", "type": "plank", "x": 260, "y": 280, "angle": 22, "params": {"len": 320}},
+    {"id": "pipeIn", "type": "pipe", "x": 580, "y": 845},
+    {"id": "wall", "type": "wall", "x": 1050, "y": 570, "params": {"w": 40, "h": 640}},
+    {"id": "basket", "type": "basket", "x": 1350, "y": 840},
+    {"id": "s1", "type": "star", "x": 510, "y": 470},
+    {"id": "s2", "type": "star", "x": 1350, "y": 700}
+  ],
+  "inventory": [
+    {"type": "pipe", "count": 1}
+  ],
+  "solution": [
+    {"type": "pipe", "x": 1350, "y": 560, "angle": 180}
+  ]
+}

@@ -4,6 +4,7 @@ import {Body, isActiveBody, placeStatic, rect, Vector} from "../shared/physics.j
 export default {
     type: 'basket',
     tags: ['basket', 'static', 'goal'],
+    editor: {inventory: false, options: [{key: 'accept', values: ['ball', 'crate', 'balloon', 'metal', 'any'], wide: true}]},
     dynamic: false,
     rotatable: false,
     defaults: {accept: 'ball'},
