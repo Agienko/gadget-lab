@@ -8,6 +8,7 @@ import {SceneManager} from "./scenes/scene-manager.js";
 import {MenuScene} from "./scenes/menu-scene.js";
 import {audio} from "./audio/audio.js";
 import {COLORS} from "./ui/theme.js";
+import {enableAutoFullscreen} from "./ui/fullscreen/fullscreen.js";
 
 gsap.registerPlugin(PixiPlugin);
 PixiPlugin.registerPIXI(PIXI);
@@ -27,6 +28,7 @@ export const app = new Application();
     app.stage.eventMode = 'static';
     app.stage.hitArea = new Rectangle(-10000, -10000, 20000, 20000);
     new Resizer(app);
+    enableAutoFullscreen();
 
     // Image/atlas assets packed by `npm run pack-assets` (not used by the code-drawn art yet).
     await Assets.init({

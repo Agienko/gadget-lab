@@ -1,0 +1,321 @@
+/* Pseudo fullscreen for iPhone (see fullscreen-ios.js) */
+
+/* The document must scroll while the game itself stays put. */
+html.fs-emulate,
+body.fs-emulate {
+  position: static;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+html.fs-emulate::-webkit-scrollbar,
+body.fs-emulate::-webkit-scrollbar {
+  display: none;
+}
+
+body.fs-emulate > canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* Transparent "long" layer the player drags the page up by. */
+.fs-scrollup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 32760;
+  width: 100%;
+  height: 2000vh;
+  touch-action: pan-y;
+}
+
+.fs-notify {
+  position: fixed;
+  inset: 0;
+  z-index: 32765;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(58, 47, 134, 0.78), rgba(20, 24, 66, 0.9));
+  touch-action: pan-x pan-y;
+  transition: opacity 0.35s ease;
+  font-family: "Nunito", "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+}
+
+.fs-scrollup.fs-touched,
+.fs-notify.fs-touched {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Card ---------- */
+
+.fs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 290px;
+  padding: 26px 20px 22px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 8px 0 #dfe5f2, 0 18px 40px rgba(0, 0, 0, 0.35);
+  color: #1f2547;
+  text-align: center;
+  pointer-events: none;
+  animation: fs-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.fs-title {
+  margin-top: 18px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #4b3fc4;
+}
+
+.fs-sub {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5b6386;
+}
+
+.fs-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 4px 0 #c22d2d;
+  color: #fff;
+  font: 800 20px/44px system-ui, sans-serif;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.fs-close:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c22d2d;
+}
+
+/* Decorative gears, a nod to the machines in the game */
+.fs-gear {
+  position: absolute;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 22%, transparent 23%),
+    repeating-conic-gradient(var(--c) 0 18deg, transparent 18deg 36deg);
+  -webkit-mask: radial-gradient(circle, #000 0 69%, transparent 70%);
+  mask: radial-gradient(circle, #000 0 69%, transparent 70%);
+}
+
+.fs-gear::after {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 26%, var(--c) 27%);
+}
+
+.fs-gear-a {
+  --c: #facc15;
+  top: -18px;
+  left: -18px;
+  width: 52px;
+  height: 52px;
+  animation: fs-spin 4s linear infinite;
+}
+
+.fs-gear-b {
+  --c: #f59e0b;
+  top: 26px;
+  left: -24px;
+  width: 34px;
+  height: 34px;
+  animation: fs-spin 4s linear infinite reverse;
+}
+
+/* ---------- Phone with a finger pulling along the arrow ---------- */
+
+.fs-phone {
+  position: relative;
+  width: 92px;
+  height: 150px;
+  border: 6px solid #6c5ce7;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #eef6ff, #d9eafc);
+  box-shadow: 0 5px 0 #4b3fc4;
+}
+
+/* speaker / island at the device top */
+.fs-phone::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 24px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4b3fc4;
+  transform: translateX(-50%);
+}
+
+.fs-arrow {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-top: 7px solid #22c55e;
+  border-left: 7px solid #22c55e;
+  border-radius: 4px 0 0 0;
+  transform: translateY(6px) rotate(45deg);
+  animation: fs-arrow-y 1.8s ease-in-out infinite;
+}
+
+.fs-dots {
+  position: absolute;
+  top: 50px;
+  bottom: 40px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateX(-50%);
+}
+
+.fs-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  opacity: 0.35;
+  animation: fs-dot 1.8s ease-in-out infinite;
+}
+
+/* the dot nearest the finger lights first, the wave runs towards the arrow */
+.fs-dots i:nth-child(1) { animation-delay: 0.45s; }
+.fs-dots i:nth-child(2) { animation-delay: 0.3s; }
+.fs-dots i:nth-child(3) { animation-delay: 0.15s; }
+
+.fs-hand::before {
+  content: '👆';
+}
+
+.fs-hand {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  margin-left: -10px;
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+  animation: fs-hand-y 1.8s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+@keyframes fs-pop {
+  from { transform: var(--fs-turn, rotate(0)) scale(0.6); opacity: 0; }
+  to { transform: var(--fs-turn, rotate(0)) scale(1); opacity: 1; }
+}
+
+@keyframes fs-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fs-dot {
+  0%, 100% { opacity: 0.35; background: #94a3b8; }
+  40% { opacity: 1; background: #facc15; }
+}
+
+@keyframes fs-arrow-y {
+  0%, 100% { transform: translateY(6px) rotate(45deg); }
+  50% { transform: translateY(-2px) rotate(45deg); }
+}
+
+@keyframes fs-hand-y {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(-72px); opacity: 1; }
+  85%, 100% { transform: translateY(-72px); opacity: 0; }
+}
+
+/* ---------- Portrait: the stage is rotated 90° (see Resizer), so is the card.
+   Content "left" becomes screen "up", so the phone lies on its side with its top
+   on the left and the finger pulls to the left. ---------- */
+@media (orientation: portrait) and (pointer: coarse) {
+  .fs-card {
+    --fs-turn: rotate(90deg);
+  }
+
+  .fs-phone {
+    width: 150px;
+    height: 92px;
+  }
+
+  .fs-phone::before {
+    top: 50%;
+    left: 5px;
+    width: 6px;
+    height: 24px;
+    transform: translateY(-50%);
+  }
+
+  .fs-arrow {
+    top: 50%;
+    left: 20px;
+    margin: -11px 0 0;
+    transform: translateX(6px) rotate(-45deg);
+    animation-name: fs-arrow-x;
+  }
+
+  .fs-dots {
+    top: 50%;
+    bottom: auto;
+    left: 50px;
+    right: 40px;
+    flex-direction: row;
+    transform: translateY(-50%);
+  }
+
+  .fs-hand {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: -6px;
+    margin: -24px 0 0;
+    animation-name: fs-hand-x;
+  }
+
+  .fs-hand::before {
+    content: '👈';
+  }
+
+  @keyframes fs-arrow-x {
+    0%, 100% { transform: translateX(6px) rotate(-45deg); }
+    50% { transform: translateX(-2px) rotate(-45deg); }
+  }
+
+  @keyframes fs-hand-x {
+    0% { transform: translateX(0); opacity: 0; }
+    12% { transform: translateX(0); opacity: 1; }
+    70% { transform: translateX(-72px); opacity: 1; }
+    85%, 100% { transform: translateX(-72px); opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-gear,
+  .fs-arrow,
+  .fs-dots i,
+  .fs-hand { animation: none; }
+  .fs-dots i { opacity: 1; }
+}

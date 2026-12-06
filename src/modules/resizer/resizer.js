@@ -18,7 +18,7 @@ export class Resizer {
         this.scale = 1;
         this.rotated = false;
         this.portrait = matchMedia(Resizer.PORTRAIT_QUERY);
-        this.hint = document.getElementById('rotate');
+        this.hint = Resizer.#createHint();
 
         const update = () => this.update();
         (window.visualViewport ?? window).addEventListener('resize', update);
@@ -58,6 +58,15 @@ export class Resizer {
             if (rotated) this.#showHint();
         }
         this.app.render();
+    }
+
+    /** Built here, not in index.html, so it never flashes before the CSS loads. */
+    static #createHint() {
+        const hint = document.createElement('div');
+        hint.id = 'rotate';
+        hint.innerHTML = '<div class="phone"></div><p>Поклади телефон набік</p>';
+        document.body.appendChild(hint);
+        return hint;
     }
 
     /** Brief "lay the device on its side" hint; it never blocks the game. */
