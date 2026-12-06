@@ -2,8 +2,11 @@ import {DESIGN_HEIGHT, DESIGN_WIDTH} from "../../constants/constants.js";
 
 /**
  * Fixed landscape design (1920×1080) scaled to fit ("contain") and centred.
- * The game is never rotated: on touch devices in portrait a CSS overlay asks
- * to turn the device (see #rotate in style.css) and the game is paused.
+ *
+ * On touch devices held in portrait (often with rotation lock on) the stage is
+ * turned 90° clockwise, so the game fills the screen once the device is laid on
+ * its side with the top to the left. All input goes through toLocal(), so
+ * pointer coordinates follow the rotation without extra code.
  */
 export class Resizer {
     static PORTRAIT_QUERY = '(orientation: portrait) and (pointer: coarse)';
@@ -13,16 +16,15 @@ export class Resizer {
         this.width = DESIGN_WIDTH;
         this.height = DESIGN_HEIGHT;
         this.scale = 1;
+        this.rotated = false;
+        this.portrait = matchMedia(Resizer.PORTRAIT_QUERY);
+        this.hint = document.getElementById('rotate');
 
         const update = () => this.update();
         (window.visualViewport ?? window).addEventListener('resize', update);
         window.addEventListener('resize', update);
         window.addEventListener('orientationchange', () => setTimeout(update, 100));
-
-        const portrait = matchMedia(Resizer.PORTRAIT_QUERY);
-        const onOrientation = () => portrait.matches ? app.ticker.stop() : app.ticker.start();
-        portrait.addEventListener('change', onOrientation);
-        onOrientation();
+        this.portrait.addEventListener('change', update);
 
         this.update();
     }
@@ -30,11 +32,44 @@ export class Resizer {
     update() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const scale = Math.min(w / this.width, h / this.height);
-        this.scale = scale;
+        const rotated = this.portrait.matches;
+        const stage = this.app.stage;
         this.app.renderer.resize(w, h);
-        this.app.stage.scale.set(scale);
-        this.app.stage.position.set(Math.round((w - this.width * scale) / 2), Math.round((h - this.height * scale) / 2));
+
+        if (rotated) {
+            // Design x runs down the screen, design y runs right-to-left.
+            const scale = Math.min(h / this.width, w / this.height);
+            const ox = (w - this.height * scale) / 2;
+            const oy = (h - this.width * scale) / 2;
+            stage.rotation = Math.PI / 2;
+            stage.scale.set(scale);
+            stage.position.set(Math.round(ox + this.height * scale), Math.round(oy));
+            this.scale = scale;
+        } else {
+            const scale = Math.min(w / this.width, h / this.height);
+            stage.rotation = 0;
+            stage.scale.set(scale);
+            stage.position.set(Math.round((w - this.width * scale) / 2), Math.round((h - this.height * scale) / 2));
+            this.scale = scale;
+        }
+
+        if (rotated !== this.rotated) {
+            this.rotated = rotated;
+            if (rotated) this.#showHint();
+        }
         this.app.render();
+    }
+
+    /** Brief "lay the device on its side" hint; it never blocks the game. */
+    #showHint() {
+        if (!this.hint) return;
+        clearTimeout(this.hintTimer);
+        this.hint.classList.add('show');
+        const hide = () => {
+            this.hint.classList.remove('show');
+            this.hint.removeEventListener('pointerdown', hide);
+        };
+        this.hint.addEventListener('pointerdown', hide);
+        this.hintTimer = setTimeout(hide, 2500);
     }
 }

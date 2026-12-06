@@ -175,9 +175,10 @@ export class MenuScene extends Container {
     /** The part of the demo container actually visible in the window (the stage is letterboxed, so it can exceed the design size). */
     #visibleRect() {
         const {width, height} = this.manager.app.renderer.screen;
-        const tl = this.demo.toLocal({x: 0, y: 0});
-        const br = this.demo.toLocal({x: width, y: height});
-        return {left: tl.x, top: tl.y, right: br.x, bottom: br.y};
+        // The stage may be rotated (portrait phones), so take the bounds of all four corners.
+        const pts = [[0, 0], [width, 0], [0, height], [width, height]].map(([x, y]) => this.demo.toLocal({x, y}));
+        const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+        return {left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys)};
     }
 
     #removeDemo(id, fade = false) {
