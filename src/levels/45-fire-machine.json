@@ -1,0 +1,178 @@
+{
+  "id": "fire-machine",
+  "name": "Вогняна машина",
+  "difficulty": 4,
+  "goal": "Опусти залізну кулю в кошик.",
+  "intro": "Кнопка запалить свічку, свічка — ракету, а ракета понесе вогонь далі!",
+  "hint": "Постав місток для м'яча до кнопки. Ракету — хвостом до лівої свічки, носом праворуч.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 1500,
+      "y": 470
+    },
+    {
+      "id": "ramp",
+      "type": "plank",
+      "x": 1400,
+      "y": 560,
+      "angle": -20,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "id": "ledge",
+      "type": "wall",
+      "x": 1100,
+      "y": 680,
+      "params": {
+        "w": 160,
+        "h": 20
+      }
+    },
+    {
+      "id": "stop",
+      "type": "wall",
+      "x": 1030,
+      "y": 620,
+      "params": {
+        "w": 20,
+        "h": 100
+      }
+    },
+    {
+      "id": "press",
+      "type": "button",
+      "x": 1100,
+      "y": 650,
+      "params": {
+        "links": [
+          "fuse"
+        ]
+      }
+    },
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 330,
+      "y": 190,
+      "params": {
+        "w": 60,
+        "h": 20
+      }
+    },
+    {
+      "id": "fuse",
+      "type": "candle",
+      "x": 330,
+      "y": 130,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "wick",
+      "type": "candle",
+      "x": 940,
+      "y": 340,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "rope",
+      "type": "rope",
+      "x": 930,
+      "y": 230,
+      "params": {
+        "len": 380
+      }
+    },
+    {
+      "id": "heavy",
+      "type": "heavyBall",
+      "x": 930,
+      "y": 440
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 720,
+      "y": 660,
+      "angle": -20,
+      "params": {
+        "len": 600
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 360,
+      "y": 840,
+      "params": {
+        "accept": "metal"
+      }
+    },
+    {
+      "id": "wallL",
+      "type": "wall",
+      "x": 250,
+      "y": 760,
+      "params": {
+        "w": 30,
+        "h": 280
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 700,
+      "y": 200
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1220,
+      "y": 580
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 160
+      },
+      "count": 1
+    },
+    {
+      "type": "rocket",
+      "params": {
+        "touch": false
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 1240,
+      "y": 640,
+      "angle": 0,
+      "params": {
+        "len": 160
+      }
+    },
+    {
+      "type": "rocket",
+      "x": 380,
+      "y": 90,
+      "angle": 0,
+      "params": {
+        "touch": false
+      }
+    }
+  ]
+}

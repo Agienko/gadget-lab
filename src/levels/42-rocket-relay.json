@@ -1,0 +1,155 @@
+{
+  "id": "rocket-relay",
+  "name": "Ракетна естафета",
+  "difficulty": 3,
+  "goal": "Збий ящик з полиці в кошик.",
+  "intro": "Ця ракета не боїться поштовхів: її запалює тільки кнопка. Хай твоя ракета натисне на неї!",
+  "hint": "Постав ракету там, де котиться м'яч, і наведи круто вгору до кнопки біля стіни. Дошку під полицею нахили до кошика.",
+  "theme": "sky",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 150,
+      "y": 270
+    },
+    {
+      "id": "slide",
+      "type": "plank",
+      "x": 290,
+      "y": 420,
+      "angle": 30,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "roof",
+      "type": "wall",
+      "x": 1300,
+      "y": 60,
+      "params": {
+        "w": 600,
+        "h": 40
+      }
+    },
+    {
+      "id": "nest",
+      "type": "wall",
+      "x": 1490,
+      "y": 560,
+      "params": {
+        "w": 220,
+        "h": 30
+      }
+    },
+    {
+      "id": "lip",
+      "type": "wall",
+      "x": 1395,
+      "y": 520,
+      "params": {
+        "w": 30,
+        "h": 50
+      }
+    },
+    {
+      "id": "button",
+      "type": "button",
+      "x": 1510,
+      "y": 525,
+      "params": {
+        "links": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "r1",
+      "type": "rocket",
+      "x": 640,
+      "y": 175,
+      "angle": 0,
+      "params": {
+        "touch": false
+      }
+    },
+    {
+      "id": "ledge",
+      "type": "wall",
+      "x": 1000,
+      "y": 320,
+      "params": {
+        "w": 140,
+        "h": 30
+      }
+    },
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 1000,
+      "y": 265
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1490,
+      "y": 840,
+      "params": {
+        "accept": "crate"
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 960,
+      "y": 650
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1240,
+      "y": 520
+    },
+    {
+      "id": "curb",
+      "type": "wall",
+      "x": 1060,
+      "y": 870,
+      "params": {
+        "w": 40,
+        "h": 60
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "rocket",
+      "count": 1
+    },
+    {
+      "type": "plank",
+      "params": {
+        "len": 360
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "rocket",
+      "x": 780,
+      "y": 850,
+      "angle": -60
+    },
+    {
+      "type": "plank",
+      "x": 1240,
+      "y": 700,
+      "angle": 30,
+      "params": {
+        "len": 360
+      }
+    }
+  ]
+}

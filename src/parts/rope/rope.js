@@ -1,5 +1,9 @@
 import Matter from 'matter-js';
 import {Constraint, isDynamicBody, rad, rect, Vector} from "../shared/physics.js";
+import {toSegment} from "../shared/fire.js";
+
+/** Steps a flame has to lick a rope before it burns through. */
+export const BURN_STEPS = 30;
 
 const {Composite, Query} = Matter;
 
@@ -43,8 +47,8 @@ const tieUp = (inst, sim) => {
     Composite.add(sim.world, tie);
 };
 
-/** Cut the rope at a point (scissors). */
-export const cutRope = (inst, sim, at) => {
+/** Cut the rope at a point (scissors; a flame burns it: event 'burn'). */
+export const cutRope = (inst, sim, at, event = 'snip') => {
     const {tie} = inst.state;
     if (!tie || inst.state.cut) return;
     const {hook} = ropeEnds(inst.spec);
@@ -52,7 +56,7 @@ export const cutRope = (inst, sim, at) => {
     inst.state.tie = null;
     Composite.remove(sim.world, tie);
     inst.constraints = inst.constraints.filter(c => c !== tie);
-    sim.emit('snip', {inst, x: at.x, y: at.y});
+    sim.emit(event, {inst, x: at.x, y: at.y});
 };
 
 export default {
@@ -67,7 +71,7 @@ export default {
         // Only an outline for placement checks: the rope itself is a constraint
         // made in tieUp(), and nothing bumps into it.
         const body = rect(spec.x, spec.y, 12, spec.params.len, {isStatic: true, isSensor: true, angle: rad(spec.angle ?? 0)});
-        return {body, bodies: [body], state: {tied: false, tie: null, cut: null, slack: 0}};
+        return {body, bodies: [body], state: {tied: false, tie: null, cut: null, slack: 0, burn: 0}};
     },
     step: (inst, sim) => {
         if (!inst.state.tied) tieUp(inst, sim);
@@ -78,5 +82,13 @@ export default {
         const dist = Vector.magnitude(Vector.sub(end, hook));
         tie.stiffness = dist >= tie.length - 0.5 ? 1 : 0;
         inst.state.slack = Math.max(0, tie.length - dist);
+        // A flame touching the rope burns it through after a moment.
+        let hot = null;
+        for (const f of sim.flames) {
+            const near = toSegment(f, hook, end);
+            if (near.dist <= f.r) { hot = near.at; break; }
+        }
+        inst.state.burn = hot ? inst.state.burn + 1 : 0;
+        if (hot && inst.state.burn >= BURN_STEPS) cutRope(inst, sim, hot, 'burn');
     }
 };

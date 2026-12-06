@@ -34,6 +34,9 @@ export class Simulation {
         for (const spec of resolveBelts(specs)) this.#add(spec);
         this.circuit = new Circuit([...this.instances.values()]);
         this.drive = new Drive([...this.instances.values()]);
+        this.flames = [];
+        this.lights = [];
+        this.#noPerpetualMotion();
 
         Events.on(this.engine, 'collisionStart', e => this.#onCollisions(e.pairs, 'start'));
         Events.on(this.engine, 'collisionActive', e => this.#onCollisions(e.pairs, 'active'));
@@ -47,6 +50,31 @@ export class Simulation {
             Bodies.rectangle(-t / 2, WORLD_HEIGHT / 2 - 400, t, WORLD_HEIGHT + 800, opts),
             Bodies.rectangle(WORLD_WIDTH + t / 2, WORLD_HEIGHT / 2 - 400, t, WORLD_HEIGHT + 800, opts)
         ]);
+    }
+
+    /**
+     * A motor fed by a generator that the same motor turns would run for ever:
+     * such a motor gets current but does not drive its belt (see motor.js).
+     */
+    #noPerpetualMotion() {
+        const all = [...this.instances.values()];
+        const generators = all.filter(i => i.def.electric?.source?.active && i.def.drive);
+        for (const m of all.filter(i => i.spec.type === 'motor')) {
+            m.state.selfFed = generators.some(g =>
+                g.state.circuitGroup === m.state.circuitGroup && g.state.train === m.state.train);
+        }
+    }
+
+    /** Flames and lights of this moment (src/parts/shared/fire.js). */
+    #collectFireAndLight() {
+        this.flames = [];
+        this.lights = [];
+        for (const inst of this.instances.values()) {
+            if (inst.removed) continue;
+            for (const f of inst.def.flames?.(inst) ?? []) this.flames.push({...f, inst});
+            const light = inst.def.light?.(inst);
+            if (light) this.lights.push({...light, inst});
+        }
     }
 
     #add(spec) {
@@ -109,6 +137,7 @@ export class Simulation {
     step() {
         this.circuit.update(this);
         this.drive.update(this);
+        this.#collectFireAndLight();
         for (const inst of this.instances.values()) {
             if (!inst.removed) inst.def.step?.(inst, this);
         }

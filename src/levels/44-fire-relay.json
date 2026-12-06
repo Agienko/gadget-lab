@@ -1,0 +1,151 @@
+{
+  "id": "fire-relay",
+  "name": "Вогняна естафета",
+  "difficulty": 1,
+  "goal": "Перепали мотузку з м'ячем, щоб він упав у кошик.",
+  "intro": "Свічка запалює сусідню свічку, якщо стоїть упритул. Так вогонь біжить уздовж полиці!",
+  "hint": "Твої свічки ще не горять. Постав обидві ліворуч від вогника, впритул одна до одної.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 580,
+      "y": 355,
+      "params": {
+        "w": 300,
+        "h": 30
+      }
+    },
+    {
+      "id": "fire",
+      "type": "candle",
+      "x": 600,
+      "y": 290,
+      "params": {
+        "lit": true
+      }
+    },
+    {
+      "id": "c1",
+      "type": "candle",
+      "x": 560,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "c2",
+      "type": "candle",
+      "x": 440,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "c3",
+      "type": "candle",
+      "x": 680,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "c4",
+      "type": "candle",
+      "x": 720,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "ropeBall",
+      "type": "rope",
+      "x": 430,
+      "y": 230,
+      "params": {
+        "len": 340
+      }
+    },
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 430,
+      "y": 420
+    },
+    {
+      "id": "ropeCrate",
+      "type": "rope",
+      "x": 730,
+      "y": 230,
+      "params": {
+        "len": 340
+      }
+    },
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 730,
+      "y": 430
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 330,
+      "y": 640,
+      "angle": -20,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 90,
+      "y": 840
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 430,
+      "y": 520
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 300,
+      "y": 580
+    }
+  ],
+  "inventory": [
+    {
+      "type": "candle",
+      "params": {
+        "lit": false
+      },
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "candle",
+      "x": 520,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "type": "candle",
+      "x": 480,
+      "y": 290,
+      "params": {
+        "lit": false
+      }
+    }
+  ]
+}

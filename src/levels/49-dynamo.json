@@ -1,0 +1,25 @@
+{
+  "id": "dynamo",
+  "name": "Генератор",
+  "difficulty": 1,
+  "goal": "Засвіти лампочку.",
+  "intro": "Генератор — це мотор навпаки: його крутять, а він дає струм! Паровий двигун уже крутиться.",
+  "hint": "Натисни на ремінь, потім на колесо парового двигуна, а тоді — на вал генератора.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "engine", "type": "steamEngine", "x": 300, "y": 810},
+    {"id": "candle", "type": "candle", "x": 270, "y": 850},
+    {"id": "gen", "type": "generator", "x": 760, "y": 845},
+    {"id": "bulb", "type": "bulb", "x": 1100, "y": 841, "params": {"goal": true}},
+    {"id": "w1", "type": "wire", "x": 935, "y": 885, "params": {"len": 290}},
+    {"id": "w2", "type": "wire", "x": 1140, "y": 775, "angle": 90, "params": {"len": 190}},
+    {"id": "w3", "type": "wire", "x": 925, "y": 680, "params": {"len": 430}},
+    {"id": "w4", "type": "wire", "x": 710, "y": 785, "angle": 90, "params": {"len": 210}}
+  ],
+  "inventory": [
+    {"type": "belt", "params": {"max": 600}, "count": 1}
+  ],
+  "solution": [
+    {"id": "b1", "type": "belt", "from": "engine", "to": "gen", "params": {"max": 600}}
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "steam-lift",
+  "name": "Паровий ліфт",
+  "difficulty": 4,
+  "goal": "Підніми ящик до кнопки.",
+  "intro": "Тепер ремінь не надітий! Розпали двигун і вибери, яку лебідку він має крутити.",
+  "hint": "Свічку — під котел. Ремінь — з колеса двигуна на барабан тієї лебідки, де лежить ящик.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "engine", "type": "steamEngine", "x": 800, "y": 810},
+    {"id": "liftL", "type": "winch", "x": 560, "y": 564, "params": {"len": 500}},
+    {"id": "liftR", "type": "winch", "x": 1150, "y": 564, "params": {"len": 500}},
+    {"id": "crate", "type": "crate", "x": 1175, "y": 815},
+    {"id": "s1", "type": "star", "x": 1175, "y": 640},
+    {"id": "s2", "type": "star", "x": 1175, "y": 500},
+    {"id": "goal", "type": "button", "x": 1180, "y": 380, "angle": 180, "params": {"goal": true}}
+  ],
+  "inventory": [
+    {"type": "candle", "count": 1},
+    {"type": "belt", "params": {"max": 600}, "count": 1}
+  ],
+  "solution": [
+    {"id": "sol0", "type": "candle", "x": 770, "y": 850},
+    {"id": "sol1", "type": "belt", "from": "engine", "to": "liftR", "params": {"max": 600}}
+  ]
+}

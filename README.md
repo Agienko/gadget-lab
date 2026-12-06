@@ -29,7 +29,7 @@ npm run pack-assets  # pack assets-source/ into public/assets (for future real a
 | `src/scenes/` | Menu, level select, play, editor |
 | `src/levels/*.json` | Built-in levels, loaded in file-name order |
 | `src/audio/audio.js` | Synthesised sounds registered in @pixi/sound (aliases can be replaced with files) |
-| `scripts/` | Dev tools: `sim-level.js` (run a level headless), `search-solution.js` (find working placements), `trace.mjs` (print a part's path for a given solution), `rate-levels.js` (rate level difficulty 1–5 gears; `--write` stores it in the level JSON — run after adding or changing a level) |
+| `scripts/` | Dev tools: `check-level.js` (all the level tests for one file), `sim-level.js` (run a level headless), `search-solution.js` (find working placements), `trace.mjs` (print a part's path for a given solution), `rate-levels.js` (rate level difficulty 1–5 gears; `--write` stores it in the level JSON — run after adding or changing a level) |
 
 Screen: fixed 1920×1080 landscape, scaled to fit. On phones in portrait an overlay asks to rotate.
 
@@ -39,7 +39,7 @@ Screen: fixed 1920×1080 landscape, scaled to fit. On phones in portrait an over
 2. Set what the player gets on the **Гравцю** tab, press **Тест** and solve it (this records `solution`).
 3. **Експорт** downloads `<id>.json`. Prefix it with its number in the game (e.g. `38-my-level.json`) and put it in `src/levels/`.
    The file name only sets the order; `id` stays the plain name (`my-level`): player progress is stored by it, so don't change it later.
-4. `npm run test:run` checks the level is valid, not solved without the player, and solved by its `solution`.
+4. `node scripts/check-level.js src/levels/38-my-level.json` checks just this level; `npm run test:run` checks every level is valid, not solved without the player, and solved by its `solution`.
 
 Level format (all coordinates in board pixels, board is 1600×900, angles in degrees):
 
@@ -53,7 +53,7 @@ Level format (all coordinates in board pixels, board is 1600×900, angles in deg
 ```
 
 Goals: a `basket` (param `accept`: `ball`, `crate`, `balloon`, `metal`, `any`), or a `lamp` / `bulb` / `button` with `"goal": true`.
-Buttons switch the parts listed in `params.links` (fan, conveyor, lamp, scissors, spring, switch).
+Buttons switch the parts listed in `params.links` (fan, conveyor, lamp, scissors, spring, switch, candle, rocket).
 A spring fires on touch, or only from a linked button with `"touch": false`. A ramp faces right; `"dir": -1` mirrors it.
 A hoist (`Блок з мотузкою`) takes the rope lengths `left` and `right`. Stars are optional pickups for the 3-star rating.
 
@@ -77,6 +77,28 @@ In build mode the contacts show as dots: green = touching another part.
 | `magnet` (`Електромагніт`) | With current pulls metal parts (the heavy ball) to its face |
 
 A basket with `accept: "metal"` takes only the heavy ball.
+| `generator` (`Генератор`) | A source of current like a battery (`+` right, `−` left), but only while a belt turns its axle |
+| `solarPanel` (`Сонячна панель`) | A source of current while a shining bulb or a lamp that is on is close in front of its face (bulb 420 px, lamp 480 px) and nothing solid casts a shadow on it. A bulb on the panel's own wires does not count |
+
+### Magnets
+
+| Part | Behaviour |
+|---|---|
+| `barMagnet` (`Магніт`) | A permanent magnet; its face (down at angle 0) is `pole` `N` (red) or `S` (blue). Pulls iron (heavy ball) with either pole; a magnet ball of the other colour is pulled, of the same colour pushed away. Acts only in front of its face, within 260 px, stronger the closer |
+| `magnetBall` (`Магнітна кулька`) | A ball (counts as `ball` for baskets and pipes) that is a magnet: `pole` `N` red or `S` blue. The electromagnet pulls it too |
+
+### Fire, steam and jets
+
+Flames: a lit candle, and the exhaust of a flying rocket. A flame burns through a rope it touches (after ¼ s),
+lights an unlit candle or a rocket's fuse next to it, pops a balloon and heats a steam engine's boiler.
+
+| Part | Behaviour |
+|---|---|
+| `candle` (`Свічка`) | Burns (`lit: true`) or waits (`lit: false`) until a flame touches its wick or a linked button lights it |
+| `rocket` (`Ракета`) | Waits on its pad until lit: by a flame at its tail, a linked button or (`touch: true`) anything that bumps it. Then it flies nose first (local +x) for 1¼ s keeping its direction, its exhaust is a flame; after that it falls |
+| `steamEngine` (`Паровий двигун`) | A flame under the boiler (between the legs) makes it boil after 1¼ s; then its flywheel turns like a motor's pulley (put a belt on it). Without the flame it cools down and stops. `dir`: 1 / -1 |
+
+A motor fed by a generator that the same motor turns does not drive its belt (no perpetual motion).
 
 ### Gears and belts
 

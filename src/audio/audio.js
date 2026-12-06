@@ -126,6 +126,17 @@ const SFX = {
         {t: 0, d: 0.03, f: 0, wave: 'noise', vol: 0.4},
         {t: 0.02, d: 0.25, f: NOTE('A5'), vol: 0.35}
     ], 0.3),
+    fire: () => render([
+        {t: 0, d: 0.5, f: 0, wave: 'noise', vol: 0.45, lowpass: 0.08, decay: 1.2, attack: 0.05},
+        {t: 0.05, d: 0.03, f: 0, wave: 'noise', vol: 0.35, lowpass: 0.6, decay: 4},
+        {t: 0.21, d: 0.03, f: 0, wave: 'noise', vol: 0.3, lowpass: 0.6, decay: 4}
+    ], 0.52),
+    whoosh: () => render([
+        {t: 0, d: 0.9, f: 0, wave: 'noise', vol: 0.55, lowpass: 0.15, decay: 1, attack: 0.08},
+        {t: 0, d: 0.7, f: 90, f2: 260, wave: 'triangle', vol: 0.25, vib: 40, decay: 1}
+    ], 0.92),
+    steam: () => render([0, 0.22, 0.44].map(t => ({t, d: 0.18, f: 0, wave: 'noise', vol: 0.4, lowpass: 0.3, decay: 1.5, attack: 0.02}))
+        .concat([{t: 0.5, d: 0.5, f: NOTE('A5'), f2: NOTE('C6'), wave: 'triangle', vol: 0.2, decay: 1.5}]), 1),
     lamp: () => render([{t: 0, d: 0.4, f: 300, f2: 1100, wave: 'triangle', vol: 0.3, decay: 1}], 0.42),
     goal: () => render([
         {t: 0, d: 0.18, f: NOTE('G5'), wave: 'triangle', vol: 0.35},

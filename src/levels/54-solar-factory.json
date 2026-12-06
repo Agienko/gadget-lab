@@ -1,0 +1,293 @@
+{
+  "id": "solar-factory",
+  "name": "Сонячна фабрика",
+  "difficulty": 5,
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "Довга машина! Свічка звільняє м'яч, м'яч вмикає лампу, лампа живить панель, а мотор відчиняє ворота.",
+  "hint": "Свічку — на поличку під мотузку. Панель — праворуч під лампою на дроти. Ремені: з мотора на малу шестерню і з великої шестерні на ворота.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "post",
+      "type": "wall",
+      "x": 50,
+      "y": 160,
+      "params": {
+        "w": 40,
+        "h": 80
+      }
+    },
+    {
+      "id": "rope",
+      "type": "rope",
+      "x": 200,
+      "y": 160,
+      "angle": -90,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 330,
+      "y": 155
+    },
+    {
+      "id": "chute",
+      "type": "plank",
+      "x": 400,
+      "y": 213,
+      "angle": 10,
+      "params": {
+        "len": 250
+      }
+    },
+    {
+      "id": "candleShelf",
+      "type": "wall",
+      "x": 170,
+      "y": 270,
+      "params": {
+        "w": 180,
+        "h": 30
+      }
+    },
+    {
+      "id": "stopper",
+      "type": "wall",
+      "x": 650,
+      "y": 380,
+      "params": {
+        "w": 20,
+        "h": 200
+      }
+    },
+    {
+      "id": "cup",
+      "type": "wall",
+      "x": 525,
+      "y": 520,
+      "params": {
+        "w": 20,
+        "h": 80
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 590,
+      "y": 540,
+      "params": {
+        "links": [
+          "lamp"
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "lamp",
+      "x": 300,
+      "y": 560,
+      "params": {
+        "on": false,
+        "goal": false
+      }
+    },
+    {
+      "id": "lampShelf",
+      "type": "wall",
+      "x": 300,
+      "y": 627,
+      "params": {
+        "w": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 760,
+      "y": 820
+    },
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 760,
+      "y": 888,
+      "params": {
+        "w": 100,
+        "h": 24
+      }
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "x": 621,
+      "y": 876,
+      "angle": 0,
+      "params": {
+        "len": 206
+      }
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "x": 829,
+      "y": 876,
+      "angle": 0,
+      "params": {
+        "len": 66
+      }
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "x": 860,
+      "y": 788,
+      "angle": 90,
+      "params": {
+        "len": 176
+      }
+    },
+    {
+      "id": "w4",
+      "type": "wire",
+      "x": 645,
+      "y": 700,
+      "angle": 180,
+      "params": {
+        "len": 430
+      }
+    },
+    {
+      "id": "w5",
+      "type": "wire",
+      "x": 430,
+      "y": 788,
+      "angle": 90,
+      "params": {
+        "len": 176
+      }
+    },
+    {
+      "id": "gearA",
+      "type": "gear",
+      "x": 1080,
+      "y": 720,
+      "params": {
+        "r": 40
+      }
+    },
+    {
+      "id": "gearB",
+      "type": "gear",
+      "x": 1150,
+      "y": 635,
+      "params": {
+        "r": 70
+      }
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 1210,
+      "y": 480,
+      "angle": 12,
+      "params": {
+        "len": 560
+      }
+    },
+    {
+      "id": "door",
+      "type": "gate",
+      "x": 1250,
+      "y": 380,
+      "params": {
+        "h": 180
+      }
+    },
+    {
+      "id": "ball2",
+      "type": "ball",
+      "x": 1020,
+      "y": 395
+    },
+    {
+      "id": "backstop",
+      "type": "wall",
+      "x": 1575,
+      "y": 640,
+      "params": {
+        "w": 30,
+        "h": 260
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 1400,
+      "y": 440
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 560,
+      "y": 300
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1480,
+      "y": 840
+    }
+  ],
+  "inventory": [
+    {
+      "type": "candle",
+      "count": 1
+    },
+    {
+      "type": "solarPanel",
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 400
+      },
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "candle",
+      "x": 170,
+      "y": 200
+    },
+    {
+      "type": "solarPanel",
+      "x": 480,
+      "y": 850,
+      "angle": 0
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "motor",
+      "to": "gearA",
+      "params": {
+        "max": 400
+      }
+    },
+    {
+      "id": "b2",
+      "type": "belt",
+      "from": "gearB",
+      "to": "door",
+      "params": {
+        "max": 400
+      }
+    }
+  ]
+}

@@ -1,4 +1,8 @@
 import {Bodies, placeStatic, rect} from "../shared/physics.js";
+import {toWorld} from "../shared/fire.js";
+
+/** How far a shining bulb lights a solar panel. */
+export const BULB_LIGHT = 420;
 
 /** A goal bulb counts once it has shone this many steps in a row (the player sees it light up first). */
 export const BULB_GOAL_STEPS = 36;
@@ -19,6 +23,7 @@ export default {
         load: true,
         contacts: () => [{a: {x: -BULB_PAD_X, y: BULB_PAD_Y}, pole: 0}, {a: {x: BULB_PAD_X, y: BULB_PAD_Y}, pole: 1}]
     },
+    light: inst => (inst.state.powered ? {...toWorld(inst.spec, {x: 0, y: -17}), range: BULB_LIGHT} : null),
     create: spec => {
         const {x, y} = spec;
         const base = rect(x, y + 26, 34, 34, {isStatic: true, chamfer: {radius: 4}});

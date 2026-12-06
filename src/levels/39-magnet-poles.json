@@ -1,0 +1,26 @@
+{
+  "id": "magnet-poles",
+  "name": "Червоний і синій",
+  "difficulty": 3,
+  "goal": "Закоти червону кульку в кошик.",
+  "intro": "Кулька теж магніт! Однакові кольори відштовхуються, різні — притягуються.",
+  "hint": "Червоний магніт — зліва від кульки, червоним боком до неї: він штовхне її в тунель. Дошкою під тунелем поверни кульку до кошика.",
+  "theme": "lab",
+  "parts": [
+    {"id": "red", "type": "magnetBall", "x": 420, "y": 281, "params": {"pole": "N"}},
+    {"id": "shelf", "type": "wall", "x": 490, "y": 385, "params": {"w": 680, "h": 150}},
+    {"id": "roof", "type": "wall", "x": 660, "y": 145, "params": {"w": 340, "h": 190}},
+    {"id": "s1", "type": "star", "x": 660, "y": 276},
+    {"id": "s2", "type": "star", "x": 700, "y": 690},
+    {"id": "basket", "type": "basket", "x": 560, "y": 840}
+  ],
+  "inventory": [
+    {"type": "barMagnet", "params": {"pole": "N"}, "count": 1},
+    {"type": "barMagnet", "params": {"pole": "S"}, "count": 1},
+    {"type": "plank", "params": {"len": 420}, "count": 1}
+  ],
+  "solution": [
+    {"type": "barMagnet", "x": 320, "y": 200, "angle": -90, "params": {"pole": "N"}},
+    {"type": "plank", "x": 820, "y": 620, "angle": -30, "params": {"len": 420}}
+  ]
+}

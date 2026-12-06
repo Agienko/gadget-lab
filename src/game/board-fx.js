@@ -4,7 +4,7 @@ import {burst} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
 
 /** Sounds named by simulation events that need nothing but the sound. */
-const PLAIN_SOUNDS = {spring: 'spring', press: 'press', lamp: 'lamp', switch: 'switch'};
+const PLAIN_SOUNDS = {spring: 'spring', press: 'press', lamp: 'lamp', switch: 'switch', steam: 'steam'};
 
 /**
  * Sound and effects for one simulation event while the machine runs.
@@ -35,6 +35,18 @@ export const playSimEvent = (board, name, p) => {
             burst(fx, out.x, out.y, 0x93c5fd, 12, 70);
             break;
         }
+        case 'ignite':
+            audio.play('whoosh');
+            burst(fx, p.inst.body.position.x, p.inst.body.position.y, 0xf97316, 12, 50);
+            break;
+        case 'light':
+            audio.play('fire', 0.7);
+            burst(fx, view.x, view.y - 40, 0xfbbf24, 8, 30);
+            break;
+        case 'burn':
+            audio.play('fire');
+            burst(fx, p.x, p.y, 0xf97316, 12, 50);
+            break;
         case 'snip':
             audio.play('snip');
             burst(fx, p.x, p.y, 0xc08a4a, 10, 50);

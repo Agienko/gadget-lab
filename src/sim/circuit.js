@@ -20,7 +20,8 @@ import {getPart, normalizeSpec, rad} from "./parts.js";
  *
  * electric:
  *   contacts(params)      → [{a: {x, y}, b?: {x, y}, pole?}]   (b: segment end)
- *   source                {plus, minus}: battery poles
+ *   source                {plus, minus, active?}: poles of a source of current; active(inst) for
+ *                         sources that work only sometimes (generator turning, solar panel in light)
  *   load                  true for parts that use current (two poles: 0 and 1)
  *   closed(inst)          for switches: whether poles 0 and 1 are joined
  *   power(inst, on, sim)  called when the part gets or loses current (optional)
@@ -136,7 +137,11 @@ const solveLinear = (G, rhs) => {
  * Current through every electric part for a layout and the switch states.
  * closedOf(id) → whether a switch-like part is closed. Returns Map id → current.
  */
-export const solveCurrents = (wired, defs, closedOf) => {
+export const solveCurrents = (wired, defs, closedOf, activeOf = () => true) => {
+    const on = id => {
+        const source = defs.get(id).electric.source;
+        return Boolean(source) && (!source.active || activeOf(id));
+    };
     const index = new Map();
     const poleCount = new Map();
     for (const part of wired.parts) {
@@ -157,6 +162,7 @@ export const solveCurrents = (wired, defs, closedOf) => {
         const e = defs.get(part.id).electric;
         const a = index.get(node(part.id, 0)), b = index.get(node(part.id, 1));
         if (e.source) {
+            if (!on(part.id)) continue;
             const plus = index.get(node(part.id, e.source.plus)), minus = index.get(node(part.id, e.source.minus));
             conduct(plus, minus, 1 / BATTERY_R);
             rhs[plus] += BATTERY_V / BATTERY_R;
@@ -175,6 +181,7 @@ export const solveCurrents = (wired, defs, closedOf) => {
     for (const part of wired.parts) {
         const e = defs.get(part.id).electric;
         if (e.source) {
+            if (!on(part.id)) continue;
             const plus = index.get(node(part.id, e.source.plus)), minus = index.get(node(part.id, e.source.minus));
             currents.set(part.id, Math.abs(BATTERY_V - (v[plus] - v[minus])) / BATTERY_R);
         } else if (poleCount.get(part.id) === 1) {
@@ -198,18 +205,27 @@ export class Circuit {
         this.defs = new Map(this.parts.map(inst => [inst.id, inst.def]));
         this.wired = wiring(this.parts.map(inst => inst.spec));
         this.switches = this.parts.filter(inst => inst.def.electric.closed);
+        this.sources = this.parts.filter(inst => inst.def.electric.source?.active);
         this.key = null;
         for (const inst of this.parts) inst.state.powered = false;
+        // Parts joined by contacts form one network (a solar panel is not lit by a bulb it feeds itself).
+        const group = new Map(this.parts.map(inst => [inst.id, inst.id]));
+        const root = id => (group.get(id) === id ? id : root(group.get(id)));
+        for (const [a, b] of this.wired.links) group.set(root(a.split('#')[0]), root(b.split('#')[0]));
+        for (const inst of this.parts) inst.state.circuitGroup = root(inst.id);
     }
 
     update(sim) {
         if (!this.parts.length) return;
         // Re-solve only when a switch changed (everything electric stays in place).
-        const key = this.switches.map(inst => (inst.def.electric.closed(inst) ? 1 : 0)).join('');
+        const key = this.switches.map(inst => (inst.def.electric.closed(inst) ? 1 : 0)).join('') + '|' +
+            this.sources.map(inst => (!inst.removed && inst.def.electric.source.active(inst) ? 1 : 0)).join('');
         if (key === this.key) return;
         this.key = key;
-        const byId = new Map(this.switches.map(inst => [inst.id, inst]));
-        const currents = solveCurrents(this.wired, this.defs, id => byId.get(id).def.electric.closed(byId.get(id)));
+        const byId = new Map(this.parts.map(inst => [inst.id, inst]));
+        const currents = solveCurrents(this.wired, this.defs,
+            id => byId.get(id).def.electric.closed(byId.get(id)),
+            id => !byId.get(id).removed && byId.get(id).def.electric.source.active(byId.get(id)));
         for (const inst of this.parts) {
             inst.state.current = currents.get(inst.id);
             const on = inst.state.current > CURRENT_ON && !inst.removed;

@@ -1,5 +1,6 @@
 import {GRAVITY_SCALE} from "../../constants/constants.js";
 import {Bodies, Body} from "../shared/physics.js";
+import {flameAt} from "../shared/fire.js";
 
 export default {
     type: 'balloon',
@@ -14,9 +15,16 @@ export default {
         });
         return {body, bodies: [body], state: {popped: false}};
     },
-    step: (inst) => {
+    step: (inst, sim) => {
         if (inst.state.popped) return;
         const b = inst.body;
+        // Fire pops a balloon.
+        if (flameAt(sim, b.position, 34, inst)) {
+            inst.state.popped = true;
+            sim.emit('pop', {inst});
+            sim.removeInstance(inst);
+            return;
+        }
         Body.applyForce(b, b.position, {x: 0, y: -b.mass * GRAVITY_SCALE * 1.8});
     },
     after: (inst, sim) => {

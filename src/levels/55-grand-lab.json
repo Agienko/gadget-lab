@@ -1,0 +1,255 @@
+{
+  "id": "grand-lab",
+  "name": "Велика лабораторія",
+  "difficulty": 5,
+  "goal": "Запусти ракету до кнопки під стелею.",
+  "intro": "Усе разом: магніт, вогонь, пара, генератор, світло і ракета. Одна кулька запускає цілий ланцюжок!",
+  "hint": "Червоний магніт обличчям угору під краєм дошки відштовхне червону кульку на полицю з кнопкою. Ремінь — від колеса парового двигуна до генератора. Сонячну панель — на дроти біля мотора.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "mball",
+      "type": "magnetBall",
+      "x": 90,
+      "y": 100,
+      "params": {
+        "pole": "N"
+      }
+    },
+    {
+      "id": "slide",
+      "type": "plank",
+      "x": 230,
+      "y": 200,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "ledge",
+      "type": "wall",
+      "x": 640,
+      "y": 390,
+      "params": {
+        "w": 220,
+        "h": 20
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 640,
+      "y": 360,
+      "params": {
+        "links": [
+          "candle"
+        ]
+      }
+    },
+    {
+      "id": "engine",
+      "type": "steamEngine",
+      "x": 300,
+      "y": 810
+    },
+    {
+      "id": "candle",
+      "type": "candle",
+      "x": 270,
+      "y": 850,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "gen",
+      "type": "generator",
+      "x": 620,
+      "y": 845
+    },
+    {
+      "id": "pillar",
+      "type": "wall",
+      "x": 800,
+      "y": 760,
+      "params": {
+        "w": 40,
+        "h": 280
+      }
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 800,
+      "y": 577
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "x": 715,
+      "y": 750,
+      "angle": -67.6,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "x": 705,
+      "y": 750,
+      "angle": 131.6,
+      "params": {
+        "len": 370
+      }
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "x": 1132,
+      "y": 887,
+      "angle": 0.7,
+      "params": {
+        "len": 160
+      }
+    },
+    {
+      "id": "w4",
+      "type": "wire",
+      "x": 948,
+      "y": 793,
+      "angle": -90.0,
+      "params": {
+        "len": 186
+      }
+    },
+    {
+      "id": "w5",
+      "type": "wire",
+      "x": 1118,
+      "y": 700,
+      "angle": 0.0,
+      "params": {
+        "len": 340
+      }
+    },
+    {
+      "id": "w6",
+      "type": "wire",
+      "x": 1288,
+      "y": 794,
+      "angle": 90.0,
+      "params": {
+        "len": 188
+      }
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 1250,
+      "y": 844
+    },
+    {
+      "id": "conv",
+      "type": "conveyor",
+      "x": 1300,
+      "y": 560,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "vbelt",
+      "type": "belt",
+      "from": "motor",
+      "to": "conv",
+      "params": {
+        "max": 500
+      }
+    },
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 1200,
+      "y": 510
+    },
+    {
+      "id": "rocket",
+      "type": "rocket",
+      "x": 1550,
+      "y": 800,
+      "angle": -90
+    },
+    {
+      "id": "goalBtn",
+      "type": "button",
+      "x": 1550,
+      "y": 100,
+      "angle": 180,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 480,
+      "y": 330
+    }
+  ],
+  "inventory": [
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "N"
+      },
+      "count": 1
+    },
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "S"
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 500
+      },
+      "count": 1
+    },
+    {
+      "type": "solarPanel",
+      "params": {},
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "barMagnet",
+      "x": 440,
+      "y": 480,
+      "angle": 180,
+      "params": {
+        "pole": "N"
+      }
+    },
+    {
+      "type": "belt",
+      "from": "engine",
+      "to": "gen",
+      "params": {
+        "max": 500
+      }
+    },
+    {
+      "type": "solarPanel",
+      "x": 1000,
+      "y": 860,
+      "angle": 0,
+      "params": {}
+    }
+  ]
+}

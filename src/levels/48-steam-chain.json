@@ -1,0 +1,120 @@
+{
+  "id": "steam-chain",
+  "name": "Парова машина",
+  "difficulty": 2,
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "Свічка під котлом ще не горить — її запалить кнопка. А колесо з лопатками підкине м'яч до кошика!",
+  "hint": "Дошку — під край полиці, похило вліво, щоб м'яч скотився на кнопку. Ремінь — з колеса двигуна на колесо з лопатками.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ballA",
+      "type": "ball",
+      "x": 120,
+      "y": 140
+    },
+    {
+      "id": "shelf",
+      "type": "plank",
+      "x": 220,
+      "y": 250,
+      "angle": 25,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 120,
+      "y": 880,
+      "params": {
+        "links": [
+          "fire"
+        ]
+      }
+    },
+    {
+      "id": "engine",
+      "type": "steamEngine",
+      "x": 520,
+      "y": 810
+    },
+    {
+      "id": "fire",
+      "type": "candle",
+      "x": 490,
+      "y": 850,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "wheel",
+      "type": "paddleWheel",
+      "x": 850,
+      "y": 600
+    },
+    {
+      "id": "ballB",
+      "type": "ball",
+      "x": 800,
+      "y": 560
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 300,
+      "y": 500
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1130,
+      "y": 290
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1500,
+      "y": 840
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 300
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 500
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "sol0",
+      "type": "plank",
+      "x": 390,
+      "y": 490,
+      "angle": -30,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "sol1",
+      "type": "belt",
+      "from": "engine",
+      "to": "wheel",
+      "params": {
+        "max": 500
+      }
+    }
+  ]
+}

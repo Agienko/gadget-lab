@@ -36,7 +36,14 @@ export const PART_NAMES = {
     winch: 'Лебідка',
     gate: 'Ворота',
     drawbridge: 'Підйомний міст',
-    rack: 'Зубчаста рейка'
+    rack: 'Зубчаста рейка',
+    magnetBall: 'Магнітна кулька',
+    barMagnet: 'Магніт',
+    rocket: 'Ракета',
+    candle: 'Свічка',
+    steamEngine: 'Паровий двигун',
+    generator: 'Генератор',
+    solarPanel: 'Сонячна панель'
 };
 
 export const PIPE_COLOR_NAMES = ['Синя труба', 'Зелена труба', 'Помаранчева труба', 'Фіолетова труба'];
@@ -74,7 +81,12 @@ export const PART_OPTIONS = {
     motor: {dir: {1: 'Крутить ↻', '-1': 'Крутить ↺'}},
     seesaw: {tilt: {'-1': 'Нахил ←', 0: 'Рівно', 1: 'Нахил →'}},
     basket: {accept: Object.fromEntries(Object.entries(ACCEPT_NAMES).map(([k, v]) => [k, `Для: ${v}`]))},
-    pipe: {color: {...PIPE_COLOR_NAMES}}
+    pipe: {color: {...PIPE_COLOR_NAMES}},
+    barMagnet: {pole: {N: 'Червоний N', S: 'Синій S'}},
+    magnetBall: {pole: {N: 'Червона N', S: 'Синя S'}},
+    rocket: {touch: {true: 'Від дотику', false: 'Від вогню'}},
+    candle: {lit: {true: 'Горить', false: 'Не горить'}},
+    steamEngine: {dir: {1: 'Крутить ↻', '-1': 'Крутить ↺'}}
 };
 
 export const optionLabel = (type, key, value) => {
@@ -94,9 +106,9 @@ export const EDITOR = {
     inventoryHelp: 'Що гравець зможе поставити',
     selectHelp: 'Натисни на деталь на полі, щоб змінити її',
     delete: 'Видалити',
-    linkStart: 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину або вимикач',
+    linkStart: 'Тепер натисни на вентилятор, конвеєр, лампу, ножиці, пружину, вимикач, свічку або ракету',
     linkChanged: "Зв'язок змінено",
-    linkWrong: 'Кнопка керує лише вентилятором, конвеєром, лампою, ножицями, пружиною або вимикачем',
+    linkWrong: 'Кнопка керує лише вентилятором, конвеєром, лампою, ножицями, пружиною, вимикачем, свічкою або ракетою',
     newName: 'Мій рівень',
     newGoal: "Закинь м'яч у кошик.",
     promptName: 'Назва рівня',

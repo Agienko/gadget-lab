@@ -45,8 +45,15 @@ import gate from "./gate/gate.js";
 import drawbridge from "./drawbridge/drawbridge.js";
 import rack from "./rack/rack.js";
 import magnet from "./magnet/magnet.js";
+import magnetBall from "./magnetBall/magnetBall.js";
+import barMagnet from "./barMagnet/barMagnet.js";
+import rocket from "./rocket/rocket.js";
+import candle from "./candle/candle.js";
+import steamEngine from "./steamEngine/steamEngine.js";
+import generator from "./generator/generator.js";
+import solarPanel from "./solarPanel/solarPanel.js";
 
-const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, rack, belt, paddleWheel, winch, gate, drawbridge];
+const LIST = [ball, heavyBall, bouncyBall, crate, domino, balloon, plank, wall, trampoline, seesaw, fan, conveyor, spikes, basket, button, lamp, star, rope, scissors, pipe, pulley, hoist, spring, ramp, battery, wire, switchPart, pushButton, bulb, motor, magnet, gear, rack, belt, paddleWheel, winch, gate, drawbridge, magnetBall, barMagnet, rocket, candle, steamEngine, generator, solarPanel];
 // The order is also the order of the editor's part grid.
 
 export const PARTS = Object.fromEntries(LIST.map(def => [def.type, def]));

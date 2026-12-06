@@ -29,6 +29,7 @@ import {solveCurrents, wiring} from "./circuit.js";
  *   rack(params)      → {half, pitchY}  a toothed rack: teeth along local x within ±half, rim line at y pitchY
  *   source(inst)      → ω the part drives with right now (0 when it does not drive)
  *   spin(inst, ω, sim)  called when the part's ω changes (optional)
+ *   forecast(spec, specs) → state guessed from the layout for the build-mode arrows (optional)
  */
 
 export const MESH_SNAP = 10;
@@ -256,13 +257,15 @@ export const driveForecast = specs => {
     const all = specs.map(normalizeSpec);
     const wired = wiring(all);
     const defs = new Map(all.map(s => [s.id, getPart(s.type)]));
-    const currents = solveCurrents(wired, defs, id => Boolean(all.find(s => s.id === id).params.on));
+    // Generators and solar panels give nothing before the machine runs.
+    const currents = solveCurrents(wired, defs, id => Boolean(all.find(s => s.id === id).params.on), () => false);
     const gear = gearing(all);
     const byId = new Map(all.map(s => [s.id, s]));
     const solved = solveDrive(gear, id => {
         const spec = byId.get(id);
         const source = defs.get(id).drive.source;
-        return source ? source({spec, state: {powered: (currents.get(id) ?? 0) > 0.2}}) : 0;
+        const forecast = defs.get(id).drive.forecast?.(spec, all) ?? {};
+        return source ? source({spec, state: {powered: (currents.get(id) ?? 0) > 0.2, ...forecast}}) : 0;
     });
     const out = [];
     for (const shaft of gear.shafts) {
@@ -291,7 +294,12 @@ export class Drive {
             const rack = this.byId.get(l.b);
             rack.state.range ??= [l.lx - l.half, l.lx + l.half];
         }
+        // Shafts joined by gears and belts form one train.
+        const train = new Map(this.parts.map(inst => [inst.id, inst.id]));
+        const root = id => (train.get(id) === id ? id : root(train.get(id)));
+        for (const l of this.wired.links) if (train.has(l.a) && train.has(l.b)) train.set(root(l.a), root(l.b));
         for (const inst of this.parts) {
+            inst.state.train = root(inst.id);
             inst.state.omega = 0;
             inst.state.jammed = false;
             inst.state.turn = phases.get(inst.id) ?? 0;

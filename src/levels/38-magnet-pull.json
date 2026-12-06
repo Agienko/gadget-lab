@@ -1,0 +1,24 @@
+{
+  "id": "magnet-pull",
+  "name": "Магніт притягує",
+  "difficulty": 2,
+  "goal": "Закоти м'ячик у кошик.",
+  "intro": "Магніт притягує залізо: важку залізну кулю. А звичайний м'ячик — ні!",
+  "hint": "Повісь магніт просто над залізною кулею. Він підніме її, і м'ячик прокотиться знизу.",
+  "theme": "lab",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 110, "y": 130},
+    {"id": "ramp", "type": "plank", "x": 387, "y": 306, "angle": 25, "params": {"len": 640}},
+    {"id": "rise", "type": "plank", "x": 730, "y": 420, "angle": -20, "params": {"len": 120}},
+    {"id": "iron", "type": "heavyBall", "x": 677, "y": 386},
+    {"id": "s1", "type": "star", "x": 740, "y": 330},
+    {"id": "s2", "type": "star", "x": 870, "y": 560},
+    {"id": "basket", "type": "basket", "x": 950, "y": 840}
+  ],
+  "inventory": [
+    {"type": "barMagnet", "params": {"pole": "N"}, "count": 1}
+  ],
+  "solution": [
+    {"type": "barMagnet", "x": 700, "y": 220, "angle": 0, "params": {"pole": "N"}}
+  ]
+}

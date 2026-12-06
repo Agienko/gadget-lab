@@ -37,7 +37,8 @@ export default {
         const face = facePoint(inst.spec);
         const range = inst.spec.params.range;
         for (const body of sim.dynamicBodies()) {
-            if (!body.plugin.inst?.def.tags.includes('metal')) continue;
+            const tags = body.plugin.inst?.def.tags ?? [];
+            if (!tags.includes('metal') && !tags.includes('magnetic')) continue;
             const dx = face.x - body.position.x, dy = face.y - body.position.y;
             const dist = Math.hypot(dx, dy);
             if (dist >= range || dist < 1) continue;

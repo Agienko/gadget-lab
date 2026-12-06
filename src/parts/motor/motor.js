@@ -40,7 +40,8 @@ export default {
     },
     drive: {
         axles: () => [{x: 0, y: WHEEL_Y}],
-        source: inst => (inst.state.powered ? inst.spec.params.dir * MOTOR_OMEGA : 0)
+        // A motor fed by a generator it turns itself would run for ever: it does not drive then.
+        source: inst => (inst.state.powered && !inst.state.selfFed ? inst.spec.params.dir * MOTOR_OMEGA : 0)
     },
     create: spec => {
         const a = rad(spec.angle ?? 0);

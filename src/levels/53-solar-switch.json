@@ -1,0 +1,223 @@
+{
+  "id": "solar-switch",
+  "name": "Світло вмикає м'яч",
+  "difficulty": 5,
+  "goal": "Довези м'яч до кошика.",
+  "intro": "Лампа поки вимкнена — без світла панель не дає струму. Нехай м'яч натисне кнопку!",
+  "hint": "Дошкою з'єднай дві полички, щоб м'яч докотився до кнопки. Панель — під лампу на дроти, ремінь — з мотора на конвеєр.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 80,
+      "y": 150
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 200,
+      "y": 250,
+      "angle": 20,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 800,
+      "y": 375,
+      "angle": 5,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 1010,
+      "y": 400,
+      "params": {
+        "links": [
+          "lamp"
+        ]
+      }
+    },
+    {
+      "id": "stop",
+      "type": "wall",
+      "x": 1075,
+      "y": 360,
+      "params": {
+        "w": 20,
+        "h": 80
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "lamp",
+      "x": 200,
+      "y": 600,
+      "params": {
+        "on": false,
+        "goal": false
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 200,
+      "y": 667,
+      "params": {
+        "w": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 700,
+      "y": 820
+    },
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 700,
+      "y": 888,
+      "params": {
+        "w": 100,
+        "h": 24
+      }
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "x": 563,
+      "y": 876,
+      "angle": 0,
+      "params": {
+        "len": 206
+      }
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "x": 769,
+      "y": 876,
+      "angle": 0,
+      "params": {
+        "len": 66
+      }
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "x": 800,
+      "y": 788,
+      "angle": 90,
+      "params": {
+        "len": 176
+      }
+    },
+    {
+      "id": "w4",
+      "type": "wire",
+      "x": 585,
+      "y": 700,
+      "angle": 180,
+      "params": {
+        "len": 430
+      }
+    },
+    {
+      "id": "w5",
+      "type": "wire",
+      "x": 370,
+      "y": 788,
+      "angle": 90,
+      "params": {
+        "len": 176
+      }
+    },
+    {
+      "id": "conv",
+      "type": "conveyor",
+      "x": 1150,
+      "y": 600,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "ball2",
+      "type": "ball",
+      "x": 1030,
+      "y": 545
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 550,
+      "y": 290
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1360,
+      "y": 640
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1420,
+      "y": 840
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 300
+      },
+      "count": 1
+    },
+    {
+      "type": "solarPanel",
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 500
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 510,
+      "y": 340,
+      "angle": 0,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "type": "solarPanel",
+      "x": 420,
+      "y": 850,
+      "angle": 0
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "motor",
+      "to": "conv",
+      "params": {
+        "max": 500
+      }
+    }
+  ]
+}
