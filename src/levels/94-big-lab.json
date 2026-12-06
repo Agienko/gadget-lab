@@ -1,0 +1,449 @@
+{
+  "id": "big-lab",
+  "name": "Велика лабораторія",
+  "difficulty": 5,
+  "goal": "Закинь м'ячі в усі три кошики.",
+  "intro": "Тут працює все, що ти вже знаєш: магніт, доміно, п'єзокнопка, свічка, повітряна кулька, сонячна панель, шестерні й ремені. Збери один довгий ланцюжок — і м'ячі самі потраплять у всі три кошики.",
+  "hint": "Почни зверху: дошка має довести стрибучий м'ячик до доміно. Доміно впаде на п'єзокнопку, іскра підпалить шнур до свічки, а свічка перепалить мотузку кульки. Вентилятор підштовхне кульку до кнопки — засвітяться лампочки, і сонячна панель увімкне мотор. Далі ремені: стрілки покажуть, куди крутиться кожна шестерня. А магніт допоможе магнітній кульці скотитися з дошки.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "basket1",
+      "type": "basket",
+      "x": 1200,
+      "y": 840
+    },
+    {
+      "id": "ramp2",
+      "type": "ramp",
+      "x": 340,
+      "y": 310
+    },
+    {
+      "id": "plank2",
+      "type": "plank",
+      "x": 1200,
+      "y": 210
+    },
+    {
+      "id": "domino2",
+      "type": "domino",
+      "x": 1320,
+      "y": 140
+    },
+    {
+      "id": "pushButton1",
+      "type": "pushButton",
+      "x": 1510,
+      "y": 20,
+      "angle": -180
+    },
+    {
+      "id": "bouncyBall2",
+      "type": "bouncyBall",
+      "x": 60,
+      "y": 230
+    },
+    {
+      "id": "ramp3",
+      "type": "ramp",
+      "x": 130,
+      "y": 310,
+      "params": {
+        "dir": -1
+      }
+    },
+    {
+      "id": "piezo1",
+      "type": "piezo",
+      "x": 1510,
+      "y": 840
+    },
+    {
+      "id": "balloon2",
+      "type": "balloon",
+      "x": 1560,
+      "y": 360
+    },
+    {
+      "id": "hook4",
+      "type": "hook",
+      "x": 1370,
+      "y": 830
+    },
+    {
+      "id": "candle8",
+      "type": "candle",
+      "x": 1410,
+      "y": 800,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "rope1",
+      "type": "rope",
+      "from": "balloon2",
+      "to": "hook4"
+    },
+    {
+      "id": "bulb1",
+      "type": "bulb",
+      "x": 420,
+      "y": 50,
+      "angle": -180
+    },
+    {
+      "id": "battery3",
+      "type": "battery",
+      "x": 1200,
+      "y": 30
+    },
+    {
+      "id": "bulb2",
+      "type": "bulb",
+      "x": 1050,
+      "y": 50,
+      "angle": -180
+    },
+    {
+      "id": "wire3",
+      "type": "wire",
+      "from": "bulb2",
+      "to": "pushButton1",
+      "fromPole": 1,
+      "toPole": 1
+    },
+    {
+      "id": "solarPanel1",
+      "type": "solarPanel",
+      "x": 570,
+      "y": 240,
+      "angle": -30
+    },
+    {
+      "id": "motor1",
+      "type": "motor",
+      "x": 610,
+      "y": 350
+    },
+    {
+      "id": "wire2",
+      "type": "wire",
+      "from": "solarPanel1",
+      "to": "motor1",
+      "fromPole": 1
+    },
+    {
+      "id": "wire7",
+      "type": "wire",
+      "from": "solarPanel1",
+      "to": "motor1",
+      "toPole": 1
+    },
+    {
+      "id": "basket2",
+      "type": "basket",
+      "x": 790,
+      "y": 840
+    },
+    {
+      "id": "conveyor3",
+      "type": "conveyor",
+      "x": 200,
+      "y": 450,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "gear4",
+      "type": "gear",
+      "x": 720,
+      "y": 420
+    },
+    {
+      "id": "gear5",
+      "type": "gear",
+      "x": 800,
+      "y": 420
+    },
+    {
+      "id": "pipe3",
+      "type": "pipe",
+      "x": 430,
+      "y": 530
+    },
+    {
+      "id": "bouncyBall4",
+      "type": "bouncyBall",
+      "x": 70,
+      "y": 400
+    },
+    {
+      "id": "pipe5",
+      "type": "pipe",
+      "x": 1200,
+      "y": 320,
+      "angle": -180
+    },
+    {
+      "id": "hook6",
+      "type": "hook",
+      "x": 1200,
+      "y": 250
+    },
+    {
+      "id": "ball8",
+      "type": "ball",
+      "x": 1200,
+      "y": 600
+    },
+    {
+      "id": "rope10",
+      "type": "rope",
+      "from": "hook6",
+      "to": "ball8"
+    },
+    {
+      "id": "plank4",
+      "type": "plank",
+      "x": 600,
+      "y": 640
+    },
+    {
+      "id": "rack5",
+      "type": "rack",
+      "x": 570,
+      "y": 610,
+      "params": {
+        "len": 120
+      }
+    },
+    {
+      "id": "ball6",
+      "type": "ball",
+      "x": 680,
+      "y": 600
+    },
+    {
+      "id": "gear7",
+      "type": "gear",
+      "x": 600,
+      "y": 560
+    },
+    {
+      "id": "crate9",
+      "type": "crate",
+      "x": 1000,
+      "y": 860
+    },
+    {
+      "id": "crate10",
+      "type": "crate",
+      "x": 1000,
+      "y": 780
+    },
+    {
+      "id": "crate17",
+      "type": "crate",
+      "x": 1000,
+      "y": 700
+    },
+    {
+      "id": "gear1",
+      "type": "gear",
+      "x": 900,
+      "y": 370,
+      "params": {
+        "r": 70
+      }
+    },
+    {
+      "id": "star3",
+      "type": "star",
+      "x": 940,
+      "y": 150
+    },
+    {
+      "id": "star4",
+      "type": "star",
+      "x": 790,
+      "y": 640
+    },
+    {
+      "id": "basket6",
+      "type": "basket",
+      "x": 130,
+      "y": 830
+    },
+    {
+      "id": "plank7",
+      "type": "plank",
+      "x": 330,
+      "y": 760
+    },
+    {
+      "id": "magnetBall8",
+      "type": "magnetBall",
+      "x": 340,
+      "y": 710
+    },
+    {
+      "id": "crate3",
+      "type": "crate",
+      "x": 260,
+      "y": 850
+    },
+    {
+      "id": "crate4",
+      "type": "crate",
+      "x": 350,
+      "y": 850
+    },
+    {
+      "id": "wall1",
+      "type": "wall",
+      "x": 1060,
+      "y": 340,
+      "params": {
+        "w": 140
+      }
+    },
+    {
+      "id": "wall2",
+      "type": "wall",
+      "x": 720,
+      "y": 490,
+      "params": {
+        "w": 160,
+        "h": 20
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 1
+    },
+    {
+      "type": "scissors",
+      "count": 1
+    },
+    {
+      "type": "fuse",
+      "count": 1
+    },
+    {
+      "type": "fan",
+      "count": 1
+    },
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "N"
+      },
+      "count": 1
+    },
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "S"
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "count": 3
+    },
+    {
+      "type": "wire",
+      "count": 3
+    }
+  ],
+  "solution": [
+    {
+      "id": "p1",
+      "type": "plank",
+      "x": 920,
+      "y": 210,
+      "angle": 0,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "id": "p2",
+      "type": "scissors",
+      "x": 1170,
+      "y": 510,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "type": "fan",
+      "x": 1320,
+      "y": 340,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "type": "fuse",
+      "from": "piezo1",
+      "to": "candle8"
+    },
+    {
+      "id": "p5",
+      "type": "wire",
+      "from": "pushButton1",
+      "to": "battery3"
+    },
+    {
+      "id": "p6",
+      "type": "wire",
+      "from": "battery3",
+      "to": "bulb1",
+      "fromPole": 1
+    },
+    {
+      "id": "p7",
+      "type": "wire",
+      "from": "bulb1",
+      "to": "bulb2",
+      "fromPole": 1
+    },
+    {
+      "id": "p11",
+      "type": "barMagnet",
+      "x": 430,
+      "y": 680,
+      "angle": 75,
+      "params": {
+        "pole": "N"
+      }
+    },
+    {
+      "id": "p13",
+      "type": "belt",
+      "from": "gear4",
+      "to": "conveyor3",
+      "toAxle": 1,
+      "cross": true
+    },
+    {
+      "id": "p15",
+      "type": "belt",
+      "from": "motor1",
+      "to": "gear5"
+    },
+    {
+      "id": "p16",
+      "type": "belt",
+      "from": "gear1",
+      "to": "gear7"
+    }
+  ]
+}

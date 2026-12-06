@@ -75,5 +75,25 @@
       },
       "count": 1
     }
+  ],
+  "solution": [
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 410,
+      "y": 820
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor",
+      "toPole": 1
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "to": "motor"
+    }
   ]
 }
