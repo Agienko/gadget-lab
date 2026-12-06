@@ -1,6 +1,8 @@
 import {Graphics} from "pixi.js";
+import {BUCKET_W} from "../bucket/bucket.js";
+import {drawBucket} from "../bucket/bucket.view.js";
 import {make, STEEL, STEEL_DARK, STEEL_LIGHT} from "../shared/draw.js";
-import {BEAM_H, HOIST_SPAN, HOIST_WHEEL_R, hoistLocal, PAN_BRIDLE, PAN_FLOOR_H, PAN_LIP_H, PAN_W} from "./hoist.js";
+import {BEAM_H, HOIST_SPAN, HOIST_WHEEL_R, hoistBuckets, hoistLocal, PAN_BRIDLE, PAN_FLOOR_H, PAN_LIP_H, PAN_W} from "./hoist.js";
 
 const ROPE = 0xc08a4a, ROPE_DARK = 0x7c4a1e;
 const R = HOIST_WHEEL_R;
@@ -27,6 +29,15 @@ const drawPan = g => {
     g.roundRect(-PAN_W / 2, -PAN_LIP_H, 10, PAN_LIP_H, 4).fill(0x22c55e).stroke({width: 3, color: 0x15803d});
     g.roundRect(PAN_W / 2 - 10, -PAN_LIP_H, 10, PAN_LIP_H, 4).fill(0x22c55e).stroke({width: 3, color: 0x15803d});
     g.circle(0, -PAN_BRIDLE, 5).fill(STEEL_DARK);
+};
+
+const drawBucketEnd = g => {
+    drawBucket(g);
+    const handleX = BUCKET_W / 2 - 6;
+    g.moveTo(-handleX, -42).quadraticCurveTo(-handleX / 2, -PAN_BRIDLE, 0, -PAN_BRIDLE)
+        .quadraticCurveTo(handleX / 2, -PAN_BRIDLE, handleX, -42)
+        .stroke({width: 3, color: STEEL_DARK, alpha: 0.65});
+    g.circle(0, -PAN_BRIDLE, 4).fill(STEEL_DARK);
 };
 
 /** Rope over both wheels down to the two tie points. */
@@ -60,8 +71,9 @@ export default {
             w.position.set(a.x, a.y);
             return w;
         });
-        view.parts.pans = lay.pans.map(p => {
-            const pan = view.art.addChild(make(drawPan));
+        const buckets = hoistBuckets(params);
+        view.parts.pans = lay.pans.map((p, i) => {
+            const pan = view.art.addChild(make(buckets[i] ? drawBucketEnd : drawPan));
             pan.position.set(p.x, p.y);
             return pan;
         });

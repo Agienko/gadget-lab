@@ -1,5 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {Simulation} from '../src/sim/simulation.js';
+import {bucketLoad} from '../src/parts/bucket/bucket.js';
+import {Body} from '../src/parts/shared/physics.js';
 
 const run = (specs, seconds) => {
     const sim = new Simulation(specs);
@@ -8,6 +10,30 @@ const run = (specs, seconds) => {
 };
 
 describe('new parts', () => {
+    it('bucket: holds a ball and a crate and loses their load when they leave', () => {
+        const sim = run([
+            {id: 'bucket', type: 'bucket', x: 800, y: 845},
+            {id: 'ball', type: 'ball', x: 755, y: 745},
+            {id: 'crate', type: 'crate', x: 825, y: 690},
+            {id: 'outside', type: 'heavyBall', x: 950, y: 745}
+        ], 3);
+        const bucket = sim.get('bucket').body;
+        const ball = sim.get('ball').body;
+        const crate = sim.get('crate').body;
+        expect(bucketLoad(bucket, sim.dynamicBodies())).toBeCloseTo(ball.mass + crate.mass);
+
+        Body.setPosition(crate, {x: 825, y: 700});
+        expect(bucketLoad(bucket, sim.dynamicBodies())).toBeCloseTo(ball.mass);
+        sim.removeInstance(sim.get('ball'));
+        sim.addPart({id: 'pulley', type: 'pulley', x: 800, y: 845});
+        expect(bucketLoad(bucket, sim.dynamicBodies())).toBe(0);
+    });
+
+    it('hoist: swapping in an empty bucket does not tip the rope', () => {
+        const sim = run([{id: 'h', type: 'hoist', x: 800, y: 500, params: {bucketSide: 'left'}}], 5);
+        expect(Math.abs(sim.get('h').state.turn)).toBeLessThan(1);
+    });
+
     it('hoist: the loaded pan goes down and the other one goes up', () => {
         const sim = run([
             {id: 'h', type: 'hoist', x: 800, y: 500, params: {left: 250, right: 250}},
