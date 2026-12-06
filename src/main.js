@@ -10,6 +10,8 @@ import {audio} from "./audio/audio.js";
 import {COLORS} from "./ui/theme.js";
 import {enableAutoFullscreen} from "./ui/fullscreen/fullscreen.js";
 
+document.addEventListener('contextmenu', event => event.preventDefault());
+
 gsap.registerPlugin(PixiPlugin);
 PixiPlugin.registerPIXI(PIXI);
 

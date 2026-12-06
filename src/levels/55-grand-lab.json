@@ -8,6 +8,16 @@
   "theme": "lab",
   "parts": [
     {
+      "id": "cord",
+      "type": "fuse",
+      "x": 506,
+      "y": 580,
+      "angle": 127,
+      "params": {
+        "len": 629
+      }
+    },
+    {
       "id": "mball",
       "type": "magnetBall",
       "x": 90,
@@ -38,13 +48,11 @@
     },
     {
       "id": "btn",
-      "type": "button",
+      "type": "piezo",
       "x": 640,
       "y": 360,
       "params": {
-        "links": [
-          "candle"
-        ]
+        "side": 1
       }
     },
     {

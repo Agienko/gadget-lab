@@ -28,9 +28,6 @@ const drawFrame = g => {
     const hot = Math.PI * 0.75 + Math.PI * 1.5 * BOIL / HEAT_MAX;
     g.moveTo(GAUGE.x + Math.cos(hot) * 11, GAUGE.y + Math.sin(hot) * 11)
         .arc(GAUGE.x, GAUGE.y, 11, hot, Math.PI * 2.25).stroke({width: 3, color: 0xef4444});
-    // Steam cylinder joining the boiler to the wheel.
-    g.roundRect(CYL.x - 14, CYL.y - 14, 32, 28, 6).fill(STEEL).stroke({width: 3, color: STEEL_DARK});
-    g.roundRect(CYL.x - 10, CYL.y - 10, 24, 5, 2).fill(STEEL_LIGHT);
 };
 
 const drawWheel = g => {
@@ -51,6 +48,9 @@ export default {
         view.parts.wheel = view.art.addChild(make(drawWheel));
         view.parts.wheel.position.set(WHEEL.x, WHEEL.y);
         view.parts.rod = view.art.addChild(new Graphics());
+        view.art.addChild(new Graphics()
+            .roundRect(CYL.x - 14, CYL.y - 14, 32, 28, 6).fill(STEEL).stroke({width: 3, color: STEEL_DARK})
+            .roundRect(CYL.x - 10, CYL.y - 10, 24, 5, 2).fill(STEEL_LIGHT));
         view.parts.needle = view.art.addChild(new Graphics().moveTo(0, 0).lineTo(10, 0).stroke({width: 3, color: 0x0f172a, cap: 'round'}));
         view.parts.needle.position.set(GAUGE.x, GAUGE.y);
         view.parts.needle.rotation = Math.PI * 0.75;

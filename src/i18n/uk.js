@@ -41,6 +41,8 @@ export const PART_NAMES = {
     barMagnet: 'Магніт',
     rocket: 'Ракета',
     candle: 'Свічка',
+    fuse: 'Бікфордів шнур',
+    piezo: "П'єзокнопка",
     steamEngine: 'Паровий двигун',
     generator: 'Генератор',
     solarPanel: 'Сонячна панель'
@@ -82,6 +84,7 @@ const COMMON_OPTIONS = {
 export const PART_OPTIONS = {
     drawbridge: {dir: {1: 'Шарнір ←', '-1': 'Шарнір →'}},
     ramp: {dir: {1: 'Стрибок →', '-1': '← Стрибок'}},
+    piezo: {side: {1: 'Іскра →', '-1': '← Іскра'}},
     spring: {touch: {true: 'Від дотику', false: 'Від кнопки'}},
     conveyor: {driven: {true: 'Від приводу', false: 'Свій мотор'}, dir: {1: 'Вправо →', '-1': '← Вліво'}},
     belt: {cross: {true: 'Навхрест ✕', false: 'Прямий'}},

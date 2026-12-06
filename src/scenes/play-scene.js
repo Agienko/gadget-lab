@@ -110,22 +110,36 @@ export class PlayScene extends Container {
             t.position.set(PANEL_WIDTH / 2, 80);
             this.invList.addChild(t);
         }
+        const compact = items.length > 5;
         const h = Math.min(140, (PANEL_HEIGHT - 260) / Math.max(1, items.length));
+        const cardHeight = h - (compact ? 8 : 12);
+        const cardWidth = PANEL_WIDTH - 28;
+        const labelX = cardWidth - (compact ? 76 : 56);
+        const nameWidth = 2 * (cardWidth - labelX - 10);
         items.forEach((item, i) => {
             const card = new Container();
             card.position.set(14, i * h);
             const empty = item.count <= 0;
-            card.addChild(new Graphics().roundRect(0, 0, PANEL_WIDTH - 28, h - 12, 20)
+            card.addChild(new Graphics().roundRect(0, 0, cardWidth, cardHeight, compact ? 14 : 20)
                 .fill(empty ? 0xf1f5f9 : 0xeef2ff).stroke({width: 3, color: empty ? 0xe2e8f0 : 0xc7d2fe}));
-            const icon = partIcon(item.type, item.params, Math.min(90, h - 30));
-            icon.position.set(62, (h - 12) / 2);
+            const icon = partIcon(item.type, item.params, Math.min(compact ? 48 : 90, cardHeight - 18));
+            icon.position.set(compact ? 36 : 62, cardHeight / 2);
+            if (compact) {
+                const bounds = icon.getLocalBounds();
+                icon.scale.set(Math.min(icon.scale.x, 48 / bounds.width, (cardHeight - 10) / bounds.height));
+                icon.position.set(36 - (bounds.x + bounds.width / 2) * icon.scale.x,
+                    cardHeight / 2 - (bounds.y + bounds.height / 2) * icon.scale.y);
+            }
             icon.alpha = empty ? 0.35 : 1;
             card.addChild(icon);
-            const count = text(`×${item.count}`, {size: 38, color: empty ? COLORS.grey : COLORS.primaryDark});
-            count.position.set(PANEL_WIDTH - 72, (h - 12) / 2 - 12);
+            const count = text(`×${item.count}`, {size: compact ? 24 : 38, color: empty ? COLORS.grey : COLORS.primaryDark});
+            count.position.set(labelX, cardHeight / 2 - (compact ? 11 : 22));
             card.addChild(count);
-            const name = text(PART_NAMES[item.type], {size: 18, color: COLORS.inkSoft, weight: '700'});
-            name.position.set(PANEL_WIDTH - 72, (h - 12) / 2 + 24);
+            const name = text(PART_NAMES[item.type], {
+                size: compact ? 16 : 18, color: COLORS.inkSoft, weight: '700', wrap: compact ? 0 : nameWidth
+            });
+            if (name.width > nameWidth) name.scale.set(nameWidth / name.width);
+            name.position.set(labelX, cardHeight / 2 + (compact ? 15 : 25));
             card.addChild(name);
             card.eventMode = 'static';
             card.cursor = empty ? 'default' : 'grab';

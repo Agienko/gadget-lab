@@ -135,3 +135,47 @@ describe('solar panel', () => {
         expect(sim.get('sp').state.lit).toBe(false);
     });
 });
+
+describe('fuse cord', () => {
+    it('a candle lights a fuse, the fire runs along it and lights a candle at the far end', () => {
+        const parts = [
+            {id: 'c1', type: 'candle', x: 300, y: 600},
+            {id: 'f', type: 'fuse', x: 460, y: 560, params: {len: 300}},
+            {id: 'c2', type: 'candle', x: 650, y: 600, params: {lit: false}}
+        ];
+        const early = run(parts, 1);
+        expect(early.get('f').state.burnt).toBeTruthy();
+        expect(early.get('c2').state.lit).toBe(false);
+        const late = run(parts, 3);
+        expect(late.get('f').state.burnt).toEqual({lo: 0, hi: late.get('f').state.path.total});
+        expect(late.get('c2').state.lit).toBe(true);
+    });
+
+    it('a fuse nobody lights stays whole', () => {
+        const sim = run([{id: 'f', type: 'fuse', x: 460, y: 560}, {id: 'c', type: 'candle', x: 900, y: 600}], 2);
+        expect(sim.get('f').state.burnt).toBe(null);
+    });
+});
+
+describe('piezo button', () => {
+    it('a ball pressing it makes a spark that lights a fuse at its post; resting on it, no more sparks', () => {
+        const parts = [
+            {id: 'p', type: 'piezo', x: 500, y: 600},
+            {id: 'f', type: 'fuse', x: 670, y: 566, params: {len: 200}}
+        ];
+        expect(run(parts, 1).get('f').state.burnt).toBe(null);
+        const sim = run([...parts, {id: 'b', type: 'ball', x: 490, y: 450}], 3);
+        expect(sim.get('p').state.clicks).toBeGreaterThanOrEqual(1);
+        expect(sim.get('p').state.spark).toBe(0);
+        expect(sim.get('f').state.burnt).toBeTruthy();
+    });
+
+    it('sparks on the left with side -1', () => {
+        const sim = run([
+            {id: 'p', type: 'piezo', x: 500, y: 600, params: {side: -1}},
+            {id: 'f', type: 'fuse', x: 330, y: 566, params: {len: 200}},
+            {id: 'b', type: 'ball', x: 510, y: 450}
+        ], 2);
+        expect(sim.get('f').state.burnt).toBeTruthy();
+    });
+});
