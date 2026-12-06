@@ -1,6 +1,7 @@
 import {WORLD_HEIGHT} from "../../constants/constants.js";
 import {rad, rect, Vector} from "../shared/physics.js";
 import {toSegment} from "../shared/fire.js";
+import {ropeLine} from "../rope/rope.js";
 
 /** How fast the fire runs along the cord: px per physics step (1/120 s), 240 px a second. */
 export const FUSE_SPEED = 2;
@@ -18,11 +19,11 @@ const FLOOR_GAP = FUSE_H;
 
 /** How close to a fire point a tap must be to put a cord on it. */
 export const FIRE_PICK = 40;
-/** Length of the cord drawn as an inventory icon (it hangs on nothing there). */
-const ICON_LEN = 120;
+/** Default length of the old, freely placed cord and of the inventory preview. */
+const DEFAULT_LEN = 240;
 
 /** Length of a cord laid between its two points (src/sim/links.js sets spec.len). */
-const lenOf = spec => spec.len ?? ICON_LEN;
+const lenOf = spec => spec.len ?? spec.params?.len ?? DEFAULT_LEN;
 
 /** How low the middle of a cord of this length hangs (longer cords sag more). */
 export const fuseSag = len => 12 + len * 0.12;
@@ -35,28 +36,38 @@ export const fuseEnds = spec => {
     return {a: Vector.sub(mid, half), b: Vector.add(mid, half)};
 };
 
-/** How low the middle of the cord hangs below the line between its ends, never through the floor. */
-const sagOf = (spec, a, b) => {
-    const sag = fuseSag(lenOf(spec));
-    if (!Number.isFinite(spec.y)) return sag;
-    return Math.max(0, Math.min(sag, WORLD_HEIGHT - FLOOR_GAP - Math.max(a.y, b.y)));
-};
-
 /**
  * The cord as it hangs between its ends, sagging straight down on the board whatever
- * its angle (a parabola): pts in board coordinates, cum[i] = length along the cord up to
- * pts[i], total = its whole length. The simulation and the view use the same curve.
+ * its angle (a parabola). Distances are measured along the cord in its starting pose
+ * so a moving endpoint doesn't stretch or shrink the already burnt section.
  */
-export const fusePath = spec => {
-    const {a, b} = fuseEnds(spec);
-    const sag = sagOf(spec, a, b);
+const pathBetween = (a, b, length) => {
+    const span = Math.hypot(b.x - a.x, b.y - a.y);
+    const sag = Math.max(0, Math.min(fuseSag(span), WORLD_HEIGHT - FLOOR_GAP - Math.max(a.y, b.y)));
     const pts = [], cum = [0];
     for (let i = 0; i <= PIECES; i++) {
         const t = i / PIECES;
         pts.push({x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + 4 * sag * t * (1 - t)});
         if (i) cum.push(cum[i - 1] + Vector.magnitude(Vector.sub(pts[i], pts[i - 1])));
     }
-    return {pts, cum, total: cum[PIECES]};
+    const total = cum[PIECES];
+    if (length === undefined) return {pts, cum, total};
+    return {
+        pts,
+        cum: cum.map((d, i) => (total > 0 ? d / total : i / PIECES) * length),
+        total: length
+    };
+};
+
+export const fusePath = spec => {
+    const {a, b} = fuseEnds(spec);
+    return pathBetween(a, b);
+};
+
+const ropePoint = (inst, fallback) => {
+    if (inst?.spec.type !== 'rope' || !inst.state.tie) return fallback;
+    const {hook, end} = ropeLine(inst);
+    return {x: (hook.x + end.x) / 2, y: (hook.y + end.y) / 2};
 };
 
 /** The point of a path at a distance d along it. */
@@ -82,9 +93,10 @@ export const fuseTips = inst => {
 const touch = (path, f) => {
     let best = null;
     for (let i = 1; i < path.pts.length; i++) {
-        const {dist, at} = toSegment(f, path.pts[i - 1], path.pts[i]);
+        const {dist, at, t} = toSegment(f, path.pts[i - 1], path.pts[i]);
         if (dist > f.r + CATCH_REACH || (best && dist >= best.dist)) continue;
-        best = {dist, at, d: path.cum[i - 1] + Vector.magnitude(Vector.sub(at, path.pts[i - 1]))};
+        const start = path.cum[i - 1];
+        best = {dist, at, d: start + (path.cum[i] - start) * t};
     }
     return best;
 };
@@ -106,9 +118,10 @@ export default {
     tags: ['fuse', 'static', 'fire'],
     sounds: {light: 'fire'},
     dynamic: false,
-    rotatable: false,
+    rotatable: true,
+    resizable: ['len'],
     defaults: {max: 700},
-    size: (p, spec) => ({w: Math.max(lenOf(spec ?? {}), 40), h: 24}),
+    size: (p, spec) => ({w: lenOf(spec ?? {params: p}), h: 24}),
     // The points are the other parts' def.firePoints (candle wick, piezo spark, rocket tail, rope).
     link: {pointsFrom: 'firePoints', keys: ['fromPoint', 'toPoint'], fits: (len, p) => len <= p.max, pick: FIRE_PICK,
         exclusive: false, sag: fuseSag},
@@ -117,6 +130,16 @@ export default {
         // Only an outline for placement and taps: a sensor, so it touches nothing.
         const body = rect(spec.x, spec.y, Math.max(1, lenOf(spec)), FUSE_H, {isStatic: true, isSensor: true, angle: rad(spec.angle ?? 0)});
         return {body, bodies: [body], state: {path: fusePath(spec), burnt: null, endLo: 0, endHi: 0}};
+    },
+    after: (inst, sim) => {
+        const {from, to} = inst.spec;
+        if (from === undefined) return;
+        const {path} = inst.state;
+        const first = path.pts[0], last = path.pts[PIECES];
+        const a = ropePoint(sim.get(from), first);
+        const b = ropePoint(sim.get(to), last);
+        if (a.x === first.x && a.y === first.y && b.x === last.x && b.y === last.y) return;
+        inst.state.path = pathBetween(a, b, path.total);
     },
     step: (inst, sim) => {
         const s = inst.state, total = s.path.total;

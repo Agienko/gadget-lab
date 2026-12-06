@@ -255,7 +255,7 @@ export class Board extends Container {
     /** Drag a new part out of the inventory (play) or palette (editor). */
     dragNew(type, params, global, item) {
         if (this.mode !== 'build') return;
-        if (getPart(type).link) {
+        if (isLinked({type, params})) {
             this.select(null);
             return this.linker.start(type, params, item);
         }
@@ -283,7 +283,8 @@ export class Board extends Container {
         spec.x = x;
         spec.y = y;
         const view = this.views.get(spec.id);
-        view.position.set(x, y);
+        if (spec.type === 'fuse') view.applySpec(spec);
+        else view.position.set(x, y);
         this.#previewMove(spec);
         view.alpha = this.isOverPanel(e.global) ? 0.5 : 1;
     }
@@ -291,7 +292,7 @@ export class Board extends Container {
     /** While a part is dragged or turned: red when it can not stay there, belts, wires and contacts follow. */
     #previewMove(spec) {
         this.views.get(spec.id).tint = this.#valid(spec) ? 0xffffff : 0xff8080;
-        if (isDriven(spec.type) || isElectric(spec.type)) this.#syncLinked();
+        if (isDriven(spec.type) || isElectric(spec.type) || getPart(spec.type).firePoints) this.#syncLinked();
         if (isElectric(spec.type) || isDriven(spec.type)) this.#refreshContacts();
     }
 
@@ -348,6 +349,7 @@ export class Board extends Container {
     }
 
     #returnToPanel(spec) {
+        if (!this.spec(spec.id)) return;
         if (spec.item) {
             const inv = this.inventory.find(i => i.key === spec.item);
             if (inv) inv.count++;
@@ -429,7 +431,7 @@ export class Board extends Container {
             g.roundRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 14).stroke({width: 4, color: COLORS.primary, alpha: 0.9});
         }
         const r = h / 2 + 62;
-        this.rotHandle.visible = def.rotatable;
+        this.rotHandle.visible = def.rotatable && !isLinked(spec);
         this.rotHandle.position.set(spec.x + Math.sin(a) * r, spec.y - Math.cos(a) * r);
         const corner = Math.max(w, h) / 2;
         this.delBtn.position.set(
@@ -473,7 +475,7 @@ export class Board extends Container {
 
     rotateSelected(delta) {
         const spec = this.spec(this.selectedId);
-        if (!spec || this.mode !== 'build' || !getPart(spec.type).rotatable || !this.#editable(spec)) return;
+        if (!spec || this.mode !== 'build' || !getPart(spec.type).rotatable || isLinked(spec) || !this.#editable(spec)) return;
         const prev = spec.angle;
         spec.angle = normDeg(spec.angle + delta);
         if (!this.#valid(spec)) {

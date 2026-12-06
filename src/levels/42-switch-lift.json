@@ -1,0 +1,142 @@
+{
+  "id": "switch-lift",
+  "name": "Ліфт із вимикачем",
+  "difficulty": 2,
+  "goal": "Підніми ящик до кнопки.",
+  "intro": "Мотор запрацює, коли м'яч клацне вимикач.",
+  "hint": "Дошкою спрямуй м'яч на вимикач, а ремінь натягни з мотора на барабан лебідки.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 120,
+      "y": 120
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 250,
+      "y": 220,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 420,
+      "y": 875
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 880,
+      "y": 800
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 1120,
+      "y": 870
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "bat",
+      "to": "motor"
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "from": "motor",
+      "fromPole": 1,
+      "to": "sw"
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "from": "sw",
+      "to": "bat",
+      "params": {
+        "max": 900
+      },
+      "fromPole": 1,
+      "toPole": 1
+    },
+    {
+      "id": "lift",
+      "type": "winch",
+      "x": 1300,
+      "y": 564,
+      "params": {
+        "len": 500
+      }
+    },
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 1325,
+      "y": 815
+    },
+    {
+      "id": "goal",
+      "type": "button",
+      "x": 1330,
+      "y": 380,
+      "angle": 180,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 770,
+      "y": 560
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1325,
+      "y": 560
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 420
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 700
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 480,
+      "y": 520,
+      "angle": 25,
+      "params": {
+        "len": 420
+      }
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "motor",
+      "to": "lift",
+      "params": {
+        "max": 700
+      }
+    }
+  ]
+}

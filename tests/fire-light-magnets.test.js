@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {Simulation} from '../src/sim/simulation.js';
 import {linkFits, linkPoints, resolveLinks} from '../src/sim/links.js';
+import {validateLevel} from '../src/levels/validate.js';
+import {ropeLine} from '../src/parts/rope/rope.js';
 
 const run = (specs, seconds) => {
     const sim = new Simulation(specs);
@@ -169,6 +171,38 @@ describe('fuse cord', () => {
         expect(linkFits(far.find(s => s.id === 'f'))).toBe(false);
     });
 
+    it('keeps freely placed fuses from old levels and solutions', () => {
+        const source = {id: 'c', type: 'candle', x: 300, y: 600};
+        const target = {id: 'r', type: 'rocket', x: 588, y: 574, params: {touch: false}};
+        const goal = {id: 'goal', type: 'basket', x: 1200, y: 800};
+        const fuse = {id: 'f', type: 'fuse', x: 420, y: 574};
+        const level = {id: 'old', name: 'Old', parts: [source, target, goal]};
+        expect(validateLevel({...level, parts: [...level.parts, fuse]})).toEqual([]);
+        expect(validateLevel({...level, solution: [fuse]})).toEqual([]);
+        const sim = run([...level.parts, fuse], 3);
+        expect(sim.get('f').state.path.pts[0].x).toBe(300);
+        expect(sim.get('r').state.frozen).toBe(false);
+    });
+
+    it('rejects invalid endpoints and overlong cords in levels and solutions', () => {
+        const parts = [
+            {id: 'c', type: 'candle', x: 100, y: 600},
+            {id: 'r', type: 'rocket', x: 900, y: 574, params: {touch: false}},
+            {id: 'goal', type: 'basket', x: 1200, y: 800}
+        ];
+        const level = {id: 'cords', name: 'Cords', parts};
+        for (const [fuse, error] of [
+            [cord('f', 'c', 'r', {toPoint: 1}), 'некоректні точки кріплення'],
+            [cord('f', 'c', 'goal'), 'некоректні точки кріплення'],
+            [cord('f', 'c', 'r'), 'не дістає до точок кріплення']
+        ]) {
+            const layout = [...parts, fuse];
+            expect(validateLevel({...level, parts: layout})[0]).toContain(error);
+            expect(validateLevel({...level, solution: [fuse]})[0]).toContain(error);
+            expect(run(layout, 5).get('f')).toBeUndefined();
+        }
+    });
+
     it('a candle lights a fuse, the fire runs along it and lights a candle at the far end', () => {
         const parts = [
             {id: 'c1', type: 'candle', x: 300, y: 600},
@@ -213,6 +247,25 @@ describe('fuse cord', () => {
         ], 4);
         expect(sim.get('rope').state.cut).toBeTruthy();
         expect(sim.get('ball').body.position.y).toBeGreaterThan(600);
+    });
+
+    it('follows a swinging rope until the fire reaches it', () => {
+        const sim = run([
+            {id: 'c', type: 'candle', x: 200, y: 480},
+            {id: 'rope', type: 'rope', x: 750, y: 400, angle: -90, params: {len: 300}},
+            {id: 'ball', type: 'ball', x: 900, y: 400},
+            cord('f', 'c', 'rope')
+        ], 1.5);
+        const rope = sim.get('rope'), fuse = sim.get('f');
+        const {hook, end} = ropeLine(rope);
+        const tip = fuse.state.path.pts.at(-1);
+        expect(tip.x).not.toBeCloseTo(750);
+        expect(tip.x).toBeCloseTo((hook.x + end.x) / 2);
+        expect(tip.y).toBeCloseTo((hook.y + end.y) / 2);
+        expect(rope.state.cut).toBeNull();
+        sim.runUntilWin(5);
+        expect(rope.state.cut).toBeTruthy();
+        expect(fuse.state.burnt.hi).toBe(fuse.state.path.total);
     });
 
     it('a cord lights a rocket at its tail', () => {

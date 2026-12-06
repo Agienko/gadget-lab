@@ -1,9 +1,16 @@
-import {PARTS} from "../sim/parts.js";
+import {getPart, PARTS} from "../sim/parts.js";
 import {insideWorld} from "../sim/placement.js";
-import {isLinked, resolveLinks} from "../sim/links.js";
-import {getPart} from "../sim/parts.js";
+import {isLinked, linkFits, linkGeometry} from "../sim/links.js";
 
 const LINK_NAMES = {wire: 'Дріт', fuse: 'Шнур', belt: 'Ремінь'};
+
+const linkError = (part, specs) => {
+    const name = LINK_NAMES[part.type] ?? 'З’єднання';
+    const geometry = linkGeometry(part, specs);
+    if (!geometry) return `${name} ${part.id} має некоректні точки кріплення`;
+    if (!linkFits({...part, ...geometry})) return `${name} ${part.id} не дістає до точок кріплення`;
+    return null;
+};
 
 /** Points that hold more than one part of an exclusive link type (two wires on one contact): ['bat#0', ...]. */
 export const crowdedPoints = specs => {
@@ -28,19 +35,25 @@ export const validateLevel = level => {
     if (!level.name) errors.push('Немає назви');
     if (!Array.isArray(level.parts)) return [...errors, 'Немає списку деталей'];
     const ids = new Set();
+    const known = level.parts.filter(part => PARTS[part.type]);
     for (const part of level.parts) {
-        if (PARTS[part.type] && isLinked(part) && !(level.parts.some(p => p.id === part.from) && level.parts.some(p => p.id === part.to))) {
-            errors.push(`${LINK_NAMES[part.type] ?? 'Ремінь'} ${part.id} не під'єднаний до деталей`);
-        }
-    }
-    for (const point of crowdedPoints(level.parts)) errors.push(`На контакті ${point} більше одного дроту`);
-    const laid = resolveLinks(level.parts);
-    for (const part of laid) {
         if (!PARTS[part.type]) errors.push(`Невідома деталь: ${part.type}`);
-        else if (!insideWorld(part)) errors.push(`Деталь ${part.id} за межами поля`);
+        else if (isLinked(part)) {
+            const error = linkError(part, known);
+            if (error) errors.push(error);
+        } else if (!insideWorld(part)) errors.push(`Деталь ${part.id} за межами поля`);
         if (!part.id) errors.push(`Деталь без id: ${part.type}`);
         if (ids.has(part.id)) errors.push(`Повторюється id: ${part.id}`);
         ids.add(part.id);
+    }
+    for (const point of crowdedPoints(level.parts)) errors.push(`На контакті ${point} більше одного дроту`);
+    if (Array.isArray(level.solution)) {
+        const solution = level.solution.map((part, i) => ({id: `sol${i}`, ...part})).filter(part => PARTS[part.type]);
+        const all = [...known, ...solution];
+        for (const part of solution.filter(isLinked)) {
+            const error = linkError(part, all);
+            if (error) errors.push(`Розв’язок — ${error}`);
+        }
     }
     for (const item of level.inventory ?? []) {
         if (!PARTS[item.type]) errors.push(`Невідома деталь в інвентарі: ${item.type}`);

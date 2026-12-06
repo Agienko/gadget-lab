@@ -17,7 +17,10 @@ import {getPart, normalizeSpec} from "./parts.js";
  *   exclusive         true: a point holds one such part at most (one wire per contact)
  */
 
-export const isLinked = spec => Boolean(getPart(spec.type).link);
+export const isLinked = spec => Boolean(getPart(spec.type).link) &&
+    // Older fuses were placed at x/y and their inventory variants used params.len.
+    !(spec.type === 'fuse' && spec.from === undefined && spec.to === undefined &&
+        ((Number.isFinite(spec.x) && Number.isFinite(spec.y)) || Number.isFinite(spec.params?.len)));
 
 const linkOf = spec => getPart(spec.type).link;
 
@@ -68,8 +71,16 @@ export const linkPointAt = (type, specs, p, except = null, options = {}) => {
 export const linkEnds = (spec, byId) => {
     const link = linkOf(spec);
     const [fromKey, toKey] = link.keys;
-    const a = byId.get(spec.from) && pointsOn(link, byId.get(spec.from))[spec[fromKey] ?? 0];
-    const b = byId.get(spec.to) && pointsOn(link, byId.get(spec.to))[spec[toKey] ?? 0];
+    const from = byId.get(spec.from), to = byId.get(spec.to);
+    const fromIndex = spec[fromKey] ?? 0, toIndex = spec[toKey] ?? 0;
+    if (!from || !to || (from === to && fromIndex === toIndex)) return null;
+    const pointAt = (part, index) => {
+        if (!Number.isInteger(index)) return null;
+        const point = pointsOn(link, part)[index];
+        return point && Number.isFinite(point.x) && Number.isFinite(point.y) ? point : null;
+    };
+    const a = pointAt(from, fromIndex);
+    const b = pointAt(to, toIndex);
     return a && b ? [a, b] : null;
 };
 
@@ -87,7 +98,7 @@ export const linkGeometry = (spec, specs) => {
 
 export const linkFits = spec => linkOf(spec).fits(spec.len ?? 0, normalizeSpec(spec).params);
 
-/** Copies of the specs with every belt and wire laid between its points (those whose part is missing are dropped). */
+/** Copies of the specs with links laid between their points (missing endpoints are dropped). */
 export const resolveLinks = specs => specs.flatMap(s => {
     if (!isLinked(s)) return [s];
     const g = linkGeometry(s, specs);

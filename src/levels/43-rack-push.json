@@ -1,0 +1,119 @@
+{
+  "id": "rack-push",
+  "name": "Рейка-штовхач",
+  "difficulty": 2,
+  "goal": "Скинь ящик у кошик.",
+  "intro": "Рейка може зіштовхнути ящик з полиці. Зачепи її шестернею.",
+  "hint": "Постав шестерню на рейку й натягни ремінь з мотора на шестерню. Рейка їде не туди? Спробуй іншу кількість шестерень.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 840,
+      "y": 856
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 1040,
+      "y": 800
+    },
+    {
+      "id": "r1",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor",
+      "toPole": 1
+    },
+    {
+      "id": "r2",
+      "type": "wire",
+      "from": "bat",
+      "to": "motor"
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 700,
+      "y": 520,
+      "params": {
+        "w": 500,
+        "h": 40
+      }
+    },
+    {
+      "id": "rack",
+      "type": "rack",
+      "x": 750,
+      "y": 484,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "crate",
+      "type": "crate",
+      "x": 540,
+      "y": 460
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 200,
+      "y": 840,
+      "params": {
+        "accept": "crate"
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 300,
+      "y": 500
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 205,
+      "y": 640
+    }
+  ],
+  "inventory": [
+    {
+      "type": "gear",
+      "params": {
+        "r": 40
+      },
+      "count": 2
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 600
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "g1",
+      "type": "gear",
+      "x": 640,
+      "y": 434,
+      "params": {
+        "r": 40
+      }
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "motor",
+      "to": "g1",
+      "params": {
+        "max": 600
+      }
+    }
+  ]
+}

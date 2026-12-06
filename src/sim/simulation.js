@@ -3,7 +3,7 @@ import {GRAVITY_SCALE, PHYSICS_STEP_MS, WORLD_HEIGHT, WORLD_WIDTH} from "../cons
 import {instantiate} from "./parts.js";
 import {Circuit} from "./circuit.js";
 import {Drive} from "./drive.js";
-import {resolveLinks} from "./links.js";
+import {isLinked, linkFits, resolveLinks} from "./links.js";
 
 const {Engine, Composite, Events, Bodies, Body} = Matter;
 
@@ -31,8 +31,9 @@ export class Simulation {
         this.accumulator = 0;
 
         this.#addBounds();
-        // Belts and wires are laid between the points they are put on.
-        for (const spec of resolveLinks(specs)) this.#add(spec);
+        for (const spec of resolveLinks(specs)) {
+            if (!isLinked(spec) || linkFits(spec)) this.#add(spec);
+        }
         this.circuit = new Circuit([...this.instances.values()]);
         this.drive = new Drive([...this.instances.values()]);
         this.flames = [];

@@ -1,0 +1,125 @@
+{
+  "id": "bridge-wires",
+  "name": "Міст на дротах",
+  "difficulty": 3,
+  "goal": "Закинь м'яч у кошик.",
+  "intro": "Цього разу мотор без дротів. Під'єднай його до батареї, а тоді надінь ремінь на міст.",
+  "hint": "Два дроти: з кожного контакту батареї на мотор. Потім ремінь з вала мотора на вал моста. Встигни до м'яча!",
+  "theme": "garden",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 1520,
+      "y": 200
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 1400,
+      "y": 370,
+      "angle": -30,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "ledgeL",
+      "type": "plank",
+      "x": 1150,
+      "y": 498,
+      "angle": -5,
+      "params": {
+        "len": 302
+      }
+    },
+    {
+      "id": "bridge",
+      "type": "drawbridge",
+      "x": 870,
+      "y": 509,
+      "params": {
+        "len": 260,
+        "dir": -1
+      }
+    },
+    {
+      "id": "ledgeR",
+      "type": "plank",
+      "x": 594,
+      "y": 537,
+      "angle": -10,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 1450,
+      "y": 856
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 1250,
+      "y": 800
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 870,
+      "y": 440
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 600,
+      "y": 470
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 350,
+      "y": 840
+    }
+  ],
+  "inventory": [
+    {
+      "type": "wire",
+      "count": 2
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 450
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "bat",
+      "to": "motor"
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor",
+      "toPole": 1
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "motor",
+      "to": "bridge",
+      "params": {
+        "max": 450
+      }
+    }
+  ]
+}

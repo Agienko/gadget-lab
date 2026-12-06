@@ -4,6 +4,7 @@ import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart, PARTS} from "../sim/parts.js";
+import {isLinked} from "../sim/links.js";
 import {ATTACH_HINTS, EDITOR, optionLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
 import {PART_VIEWS} from "../parts/views.js";
 import {partIcon} from "../view/part-views.js";
@@ -250,12 +251,13 @@ export class EditorScene extends Container {
 
         const actions = [];
         const set = patch => this.board.updateSelectedParams(patch);
-        if (def.rotatable) {
+        const linked = isLinked(spec);
+        if (def.rotatable && !linked) {
             actions.push({icon: 'rotateL', onTap: () => this.board.rotateSelected(-15)});
             actions.push({icon: 'rotateR', onTap: () => this.board.rotateSelected(15)});
         }
-        for (const key of def.resizable ?? []) {
-            const v = spec.params[key];
+        for (const key of linked ? [] : def.resizable ?? []) {
+            const v = spec.params[key] ?? def.size(spec.params, spec).w;
             actions.push({icon: 'minus', label: SIZE_LABELS[key], onTap: () => set({[key]: Math.max(20, v - 20)})});
             actions.push({icon: 'plus', label: `${v}`, onTap: () => set({[key]: Math.min(1600, v + 20)})});
         }

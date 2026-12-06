@@ -144,12 +144,13 @@ export default {
     },
     sync: (view, inst, dt = 1000 / 60) => {
         const {burnt, path} = inst.state;
-        if (!burnt) return;
-        const key = `${burnt.lo.toFixed(0)}|${burnt.hi.toFixed(0)}`;
-        if (key !== view.look.burnt) {
+        const key = burnt ? `${burnt.lo.toFixed(0)}|${burnt.hi.toFixed(0)}` : null;
+        if (path !== view.look.path || key !== view.look.burnt) {
+            view.look.path = path;
             view.look.burnt = key;
             drawFuse(view.parts.cord.clear(), path, burnt, inst.spec);
         }
+        if (!burnt) return;
         // Sparkler fire at every tip that still burns; thrown sparks fly on and fade after it is out.
         const tips = fuseTips(inst).map(d => pathPoint(path, d));
         view.look.sparks = stepSparks(view.look.sparks ?? [], tips, Math.min(3, dt / (1000 / 60)));

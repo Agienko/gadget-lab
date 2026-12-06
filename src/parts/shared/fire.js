@@ -33,7 +33,7 @@ export const toSegment = (p, a, b) => {
     const ab = Vector.sub(b, a);
     const t = Math.max(0, Math.min(1, Vector.dot(Vector.sub(p, a), ab) / (Vector.magnitudeSquared(ab) || 1)));
     const q = Vector.add(a, Vector.mult(ab, t));
-    return {dist: Vector.magnitude(Vector.sub(p, q)), at: q};
+    return {dist: Vector.magnitude(Vector.sub(p, q)), at: q, t};
 };
 
 /** Whether anything solid stands between a light and a point (it casts a shadow there). */
