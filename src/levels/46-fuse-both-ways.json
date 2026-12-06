@@ -1,0 +1,184 @@
+{
+  "id": "fuse-both-ways",
+  "name": "Вогонь в обидва боки",
+  "difficulty": 2,
+  "goal": "Відпусти обидва м'ячі в кошики.",
+  "intro": "Якщо підпалити шнур посередині, вогник побіжить одразу в обидва боки!",
+  "hint": "Повісь шнур так, щоб його середина провисла над свічкою, а кінці дісталися до незапалених свічок.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 800,
+      "y": 530,
+      "params": {
+        "w": 100,
+        "h": 30
+      }
+    },
+    {
+      "id": "fire",
+      "type": "candle",
+      "x": 800,
+      "y": 465,
+      "params": {
+        "lit": true
+      }
+    },
+    {
+      "id": "postL",
+      "type": "wall",
+      "x": 620,
+      "y": 330,
+      "params": {
+        "w": 40,
+        "h": 100
+      }
+    },
+    {
+      "id": "ropeL",
+      "type": "rope",
+      "x": 490,
+      "y": 330,
+      "angle": 90,
+      "params": {
+        "len": 220
+      }
+    },
+    {
+      "id": "ballL",
+      "type": "ball",
+      "x": 360,
+      "y": 330
+    },
+    {
+      "id": "slopeL",
+      "type": "plank",
+      "x": 230,
+      "y": 421,
+      "angle": -20,
+      "params": {
+        "len": 340
+      }
+    },
+    {
+      "id": "shelfL",
+      "type": "wall",
+      "x": 490,
+      "y": 435,
+      "params": {
+        "w": 140,
+        "h": 30
+      }
+    },
+    {
+      "id": "wickL",
+      "type": "candle",
+      "x": 490,
+      "y": 370,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "basketL",
+      "type": "basket",
+      "x": 90,
+      "y": 840
+    },
+    {
+      "id": "postR",
+      "type": "wall",
+      "x": 980,
+      "y": 330,
+      "params": {
+        "w": 40,
+        "h": 100
+      }
+    },
+    {
+      "id": "ropeR",
+      "type": "rope",
+      "x": 1110,
+      "y": 330,
+      "angle": -90,
+      "params": {
+        "len": 220
+      }
+    },
+    {
+      "id": "ballR",
+      "type": "ball",
+      "x": 1240,
+      "y": 330
+    },
+    {
+      "id": "slopeR",
+      "type": "plank",
+      "x": 1370,
+      "y": 421,
+      "angle": 20,
+      "params": {
+        "len": 340
+      }
+    },
+    {
+      "id": "shelfR",
+      "type": "wall",
+      "x": 1110,
+      "y": 435,
+      "params": {
+        "w": 140,
+        "h": 30
+      }
+    },
+    {
+      "id": "wickR",
+      "type": "candle",
+      "x": 1110,
+      "y": 370,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "basketR",
+      "type": "basket",
+      "x": 1510,
+      "y": 840
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 240,
+      "y": 372
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1360,
+      "y": 372
+    }
+  ],
+  "inventory": [
+    {
+      "type": "fuse",
+      "params": {
+        "len": 700
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "fuse",
+      "x": 800,
+      "y": 330,
+      "angle": 0,
+      "params": {
+        "len": 700
+      }
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 //   node scripts/rate-levels.js --keep     with --write: keep difficulty already set by hand
 //
 // What makes a level hard for a kid (see levelDifficulty in src/levels/difficulty.js):
-//   - work: parts to place, belts and wires to put on, spare parts that only confuse,
-//     different kinds of parts, a mechanic met for the first time;
-//   - precision: each placed part of the solution is moved around (±30 px, ±15°,
+//   - work: parts on the board and in the inventory, and solution steps
+//     (one per placement, two to connect a belt or wire);
+//   - precision has a smaller weight: each placed part of the solution is moved around (±30 px, ±15°,
 //     the steps the board snaps to) and the level is played again. The share of
 //     moves that still win is how forgiving the level is. A belt (wire) is tried on
 //     every pair of axles (contacts) instead: the share of pairs that win.
@@ -62,27 +62,23 @@ const files = (await readdir(DIR)).filter(f => f.endsWith('.json')).sort();
 const levels = await Promise.all(files.map(async f => JSON.parse(await readFile(new URL(f, DIR), 'utf8'))));
 
 const rows = [];
-const seen = new Set();
 for (const [n, level] of levels.entries()) {
     const solution = (level.solution ?? []).map((s, i) => ({id: s.id ?? `sol${i}`, ...s}));
     const tol = solution.map((_, i) => tolerance(level, solution, i)).filter(t => t !== null);
-    const work = levelWork(level, seen);
-    for (const p of [...level.parts, ...(level.inventory ?? [])]) seen.add(p.type);
+    const work = levelWork(level);
     const precision = tol.length ? 1 - Math.min(...tol) : 0;
     const difficulty = levelDifficulty(work, precision);
-    rows.push({file: files[n], level, work, tol, precision, difficulty});
+    rows.push({file: files[n], level, work, tol, difficulty});
     console.error(`${level.id} done`);
 }
 
 const pct = v => `${Math.round(v * 100)}%`.padStart(4);
-console.log('рівень          дій зайві типів нове  влучання (мін, по деталях)   бали  ⚙');
+console.log('рівень          деталей кроків  влучання (мін, по деталях)     бали  ⚙');
 for (const {level, work, tol, difficulty} of rows) {
     console.log([
         level.id.padEnd(15),
-        String(work.actions).padStart(3),
-        String(work.spare).padStart(5),
-        String(work.kinds).padStart(5),
-        (work.fresh ? 'так' : '').padStart(4),
+        String(work.parts).padStart(7),
+        String(work.steps).padStart(6),
         `  ${tol.length ? pct(Math.min(...tol)) : '  — '} (${tol.map(pct).join(' ').trim()})`.padEnd(30),
         difficulty.score.toFixed(1).padStart(5),
         '⚙'.repeat(difficulty.gears).padStart(6),

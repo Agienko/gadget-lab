@@ -1,0 +1,122 @@
+{
+  "id": "fuse-rocket",
+  "name": "Шнур до ракети",
+  "difficulty": 2,
+  "goal": "Опусти залізну кулю в кошик.",
+  "intro": "Ракета стоїть далеко від свічки. Один шнур не дістане — з'єднай два! Вогник з кінця одного шнура перескакує на інший.",
+  "hint": "Перший шнур — від свічки праворуч, другий — від його кінця вгору до хвоста ракети. Ракету — носом до м'яча.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 150,
+      "y": 865,
+      "params": {
+        "w": 120,
+        "h": 30
+      }
+    },
+    {
+      "id": "fire",
+      "type": "candle",
+      "x": 150,
+      "y": 800,
+      "params": {
+        "lit": true
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 980,
+      "y": 520,
+      "params": {
+        "w": 320,
+        "h": 30
+      }
+    },
+    {
+      "id": "heavy",
+      "type": "heavyBall",
+      "x": 1095,
+      "y": 467
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1225,
+      "y": 840,
+      "params": {
+        "accept": "metal"
+      }
+    },
+    {
+      "id": "wallR",
+      "type": "wall",
+      "x": 1325,
+      "y": 540,
+      "params": {
+        "w": 30,
+        "h": 480
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 990,
+      "y": 470
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1262,
+      "y": 680
+    }
+  ],
+  "inventory": [
+    {
+      "type": "fuse",
+      "params": {
+        "len": 400
+      },
+      "count": 2
+    },
+    {
+      "type": "rocket",
+      "params": {
+        "touch": false
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "fuse",
+      "x": 345,
+      "y": 755,
+      "angle": 0,
+      "params": {
+        "len": 400
+      }
+    },
+    {
+      "type": "fuse",
+      "x": 671,
+      "y": 624,
+      "angle": -45,
+      "params": {
+        "len": 400
+      }
+    },
+    {
+      "type": "rocket",
+      "x": 862,
+      "y": 483,
+      "angle": 0,
+      "params": {
+        "touch": false
+      }
+    }
+  ]
+}

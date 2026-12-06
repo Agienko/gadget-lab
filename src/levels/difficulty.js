@@ -1,4 +1,4 @@
-import {getPart} from "../sim/parts.js";
+import {PARTS} from "../sim/parts.js";
 
 /**
  * Level difficulty, shown as 1–5 gears on the level card.
@@ -8,37 +8,31 @@ import {getPart} from "../sim/parts.js";
  * contents only: see gearsOf.
  */
 
-/** What the player has to do in a level. seen: part types met in earlier levels (null: unknown). */
-export const levelWork = (level, seen = null) => {
+/** Count the parts on the board and in the inventory, and the steps in the solution. */
+export const levelWork = level => {
     const solution = level.solution ?? [];
     const inventory = level.inventory ?? [];
     const given = inventory.reduce((sum, item) => sum + (item.count ?? 0), 0);
-    const types = [...level.parts ?? [], ...inventory].map(p => p.type);
+    // Belts and wires take two steps: one for each end.
+    const steps = solution.length
+        ? solution.reduce((sum, part) => sum + (PARTS[part.type]?.link ? 2 : 1), 0)
+        : inventory.reduce((sum, item) => sum + (item.count ?? 0) * (PARTS[item.type]?.link ? 2 : 1), 0);
     return {
-        actions: solution.length || given,
-        spare: Math.max(0, given - solution.length),
-        kinds: new Set(inventory.map(i => i.type)).size,
-        // Belts and wires: two taps on the right points, no exact placing.
-        belts: solution.filter(s => getPart(s.type)?.link).length,
-        fresh: seen ? types.some(t => !seen.has(t)) : false,
+        parts: (level.parts?.length ?? 0) + given,
+        steps,
     };
 };
 
 /** Score thresholds between 1|2, 2|3, 3|4 and 4|5 gears. */
-const STEPS = [2.6, 3.8, 5, 6.4];
+const THRESHOLDS = [4, 8, 20, 26];
 
 /**
  * precision: 0 when any placement works, 1 when only the exact one does
  * (1 − the share of nearby placements of the touchiest part that still win).
  */
 export const levelDifficulty = (work, precision = 0) => {
-    const score = 1 + Math.max(0, work.actions - 1) * 0.8
-        + work.spare * 0.5
-        + Math.max(0, work.kinds - 1) * 0.7
-        + work.belts * 0.5
-        + (work.fresh ? 0.8 : 0)
-        + precision * 4;
-    const gears = 1 + STEPS.filter(s => score >= s).length;
+    const score = work.parts * 0.2 + work.steps * 1.3 + precision * 0.5;
+    const gears = 1 + THRESHOLDS.filter(threshold => score >= threshold).length;
     return {score, gears};
 };
 
@@ -46,5 +40,5 @@ export const levelDifficulty = (work, precision = 0) => {
 export const gearsOf = level => {
     const d = Math.round(level.difficulty);
     if (d >= 1 && d <= 5) return d;
-    return levelDifficulty(levelWork(level), 0.5).gears;
+    return levelDifficulty(levelWork(level)).gears;
 };
