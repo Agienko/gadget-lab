@@ -10,8 +10,8 @@
     {
       "id": "ball",
       "type": "ball",
-      "x": 404,
-      "y": 300
+      "x": 390,
+      "y": 550
     },
     {
       "id": "bat",
@@ -46,6 +46,31 @@
       "type": "basket",
       "x": 1080,
       "y": 840
+    },
+    {
+      "id": "conveyor1",
+      "type": "conveyor",
+      "x": 430,
+      "y": 630,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "plank4",
+      "type": "plank",
+      "x": 800,
+      "y": 710,
+      "angle": 15,
+      "params": {
+        "len": 400
+      }
+    },
+    {
+      "id": "belt1",
+      "type": "belt",
+      "from": "conveyor1",
+      "to": "motor"
     }
   ],
   "inventory": [
@@ -56,16 +81,18 @@
   ],
   "solution": [
     {
+      "id": "p1",
       "type": "wire",
       "from": "bat",
-      "fromPole": 1,
       "to": "motor",
-      "toPole": 1
+      "fromPole": 1
     },
     {
+      "id": "p2",
       "type": "wire",
-      "from": "bat",
-      "to": "motor"
+      "from": "motor",
+      "to": "bat",
+      "fromPole": 1
     }
   ]
 }

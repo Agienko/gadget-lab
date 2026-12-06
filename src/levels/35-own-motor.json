@@ -38,8 +38,8 @@
     {
       "id": "s1",
       "type": "star",
-      "x": 640,
-      "y": 590
+      "x": 700,
+      "y": 450
     },
     {
       "id": "s2",
@@ -56,26 +56,24 @@
     {
       "type": "wire",
       "count": 2
-    }
-  ],
-  "solution": [
-    {
-      "id": "motor",
-      "type": "motor",
-      "x": 410,
-      "y": 820
     },
     {
-      "type": "wire",
-      "from": "bat",
-      "fromPole": 1,
-      "to": "motor",
-      "toPole": 1
+      "type": "belt",
+      "count": 1
     },
     {
-      "type": "wire",
-      "from": "bat",
-      "to": "motor"
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 1
+    },
+    {
+      "type": "conveyor",
+      "params": {
+        "driven": true
+      },
+      "count": 1
     }
   ]
 }
