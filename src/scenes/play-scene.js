@@ -3,7 +3,7 @@ import {gsap} from "gsap";
 import {BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
 import {Board} from "../game/board.js";
 import {progress} from "../game/progress.js";
-import {PART_NAMES, BELT_HINTS} from "../i18n/uk.js";
+import {PART_NAMES, ATTACH_HINTS} from "../i18n/uk.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, text} from "../ui/theme.js";
 import {confetti, Dialog, panel, starShape, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
@@ -33,8 +33,9 @@ export class PlayScene extends Container {
         this.addChild(this.board);
         this.#panel();
         this.board.events.on('inventory', () => this.#renderInventory());
-        this.beltHint = {};
-        this.board.events.on('belt', step => stepToast(this, this.beltHint, BELT_HINTS[step], step === 'far' ? COLORS.red : COLORS.orange));
+        this.attachHint = {};
+        this.board.events.on('attach', ({type, step}) =>
+            stepToast(this, this.attachHint, ATTACH_HINTS[type]?.[step], step === 'far' || step === 'busy' ? COLORS.red : COLORS.orange));
         this.board.events.on('win', r => this.#win(r));
         this.#renderInventory();
 

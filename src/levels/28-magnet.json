@@ -38,12 +38,26 @@
     {
       "id": "w1",
       "type": "wire",
-      "x": 454,
-      "y": 296,
+      "from": "bat",
+      "to": "sw"
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "mg"
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "mg",
+      "toPole": 1,
       "params": {
-        "len": 479
-      },
-      "angle": 67.3
+        "max": 800
+      }
     },
     {
       "id": "sw",
@@ -65,50 +79,10 @@
       }
     },
     {
-      "id": "w2",
-      "type": "wire",
-      "x": 758,
-      "y": 318,
-      "params": {
-        "len": 451
-      },
-      "angle": -62.4
-    },
-    {
       "id": "mg",
       "type": "magnet",
       "x": 900,
       "y": 150
-    },
-    {
-      "id": "w3",
-      "type": "wire",
-      "x": 940,
-      "y": 81,
-      "params": {
-        "len": 82
-      },
-      "angle": -90.0
-    },
-    {
-      "id": "w4",
-      "type": "wire",
-      "x": 588,
-      "y": 40,
-      "params": {
-        "len": 703
-      },
-      "angle": 180.0
-    },
-    {
-      "id": "w5",
-      "type": "wire",
-      "x": 237,
-      "y": 60,
-      "params": {
-        "len": 40
-      },
-      "angle": 90.0
     },
     {
       "id": "hb",

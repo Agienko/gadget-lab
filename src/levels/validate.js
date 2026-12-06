@@ -1,6 +1,22 @@
 import {PARTS} from "../sim/parts.js";
 import {insideWorld} from "../sim/placement.js";
-import {resolveBelts} from "../sim/drive.js";
+import {isLinked, resolveLinks} from "../sim/links.js";
+import {getPart} from "../sim/parts.js";
+
+/** Points that hold more than one part of an exclusive link type (two wires on one contact): ['bat#0', ...]. */
+export const crowdedPoints = specs => {
+    const seen = new Set(), crowded = new Set();
+    for (const s of specs) {
+        const link = PARTS[s.type] && getPart(s.type).link;
+        if (!link?.exclusive) continue;
+        for (const [id, key] of [[s.from, link.keys[0]], [s.to, link.keys[1]]]) {
+            const point = `${s.type}:${id}#${s[key] ?? 0}`;
+            if (seen.has(point)) crowded.add(point.split(':')[1]);
+            seen.add(point);
+        }
+    }
+    return [...crowded];
+};
 
 /** Returns a list of problems (empty when the level is fine). */
 export const validateLevel = level => {
@@ -11,11 +27,12 @@ export const validateLevel = level => {
     if (!Array.isArray(level.parts)) return [...errors, 'Немає списку деталей'];
     const ids = new Set();
     for (const part of level.parts) {
-        if (part.type === 'belt' && !(level.parts.some(p => p.id === part.from) && level.parts.some(p => p.id === part.to))) {
-            errors.push(`Ремінь ${part.id} не надітий на деталі`);
+        if (PARTS[part.type] && isLinked(part) && !(level.parts.some(p => p.id === part.from) && level.parts.some(p => p.id === part.to))) {
+            errors.push(`${part.type === 'wire' ? 'Дріт' : 'Ремінь'} ${part.id} не під'єднаний до деталей`);
         }
     }
-    const laid = resolveBelts(level.parts);
+    for (const point of crowdedPoints(level.parts)) errors.push(`На контакті ${point} більше одного дроту`);
+    const laid = resolveLinks(level.parts);
     for (const part of laid) {
         if (!PARTS[part.type]) errors.push(`Невідома деталь: ${part.type}`);
         else if (!insideWorld(part)) errors.push(`Деталь ${part.id} за межами поля`);

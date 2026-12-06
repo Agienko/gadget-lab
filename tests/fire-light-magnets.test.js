@@ -101,9 +101,9 @@ describe('steam engine and generator', () => {
             {id: 'c', type: 'candle', x: 370, y: 850},
             {id: 'g', type: 'generator', x: 700, y: 845},
             {id: 'belt', type: 'belt', from: 'e', to: 'g'},
-            {id: 'w', type: 'wire', x: 700, y: 890, params: {len: 140}},
-            {id: 'bulb', type: 'bulb', x: 700 + 38 + 28, y: 890 - 34 - 70, params: {goal: true}},
-            {id: 'w2', type: 'wire', x: 700 + 38 + 28 + 28, y: 873, params: {len: 34}, angle: 90}
+            {id: 'bulb', type: 'bulb', x: 900, y: 700, params: {goal: true}},
+            {id: 'w', type: 'wire', from: 'g', fromPole: 0, to: 'bulb', toPole: 0},
+            {id: 'w2', type: 'wire', from: 'bulb', fromPole: 1, to: 'g', toPole: 1}
         ];
         const still = run(parts.filter(p => p.id !== 'c'), 4);
         expect(still.get('g').state.powered).toBe(false);
@@ -117,9 +117,8 @@ describe('solar panel', () => {
     const lightLoop = [
         {id: 'bat', type: 'battery', x: 300, y: 600},
         {id: 'bulb', type: 'bulb', x: 300 + 63 + 28, y: 600 - 34},
-        {id: 'w', type: 'wire', x: 300, y: 640, params: {len: 260}},
-        {id: 'w1', type: 'wire', x: 300 - 63, y: 620, params: {len: 40}, angle: 90},
-        {id: 'w2', type: 'wire', x: 300 + 63 + 56, y: 600, params: {len: 80}, angle: 90}
+        {id: 'w1', type: 'wire', from: 'bat', fromPole: 0, to: 'bulb', toPole: 0},
+        {id: 'w2', type: 'wire', from: 'bulb', fromPole: 1, to: 'bat', toPole: 1}
     ];
     const panel = {id: 'sp', type: 'solarPanel', x: 420, y: 760, angle: 0};
 

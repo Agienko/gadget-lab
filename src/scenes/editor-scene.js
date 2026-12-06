@@ -4,7 +4,7 @@ import {Board, itemKey} from "../game/board.js";
 import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart, PARTS} from "../sim/parts.js";
-import {BELT_HINTS, EDITOR, optionLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
+import {ATTACH_HINTS, EDITOR, optionLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
 import {PART_VIEWS} from "../parts/views.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";
@@ -54,8 +54,9 @@ export class EditorScene extends Container {
         this.board.linksLayer.visible = true;
         this.addChild(this.board);
         this.board.events.on('select', () => this.#renderProps());
-        this.beltHint = {};
-        this.board.events.on('belt', step => stepToast(this, this.beltHint, BELT_HINTS[step], step === 'far' ? COLORS.red : COLORS.orange));
+        this.attachHint = {};
+        this.board.events.on('attach', ({type, step}) =>
+            stepToast(this, this.attachHint, ATTACH_HINTS[type]?.[step], step === 'far' || step === 'busy' ? COLORS.red : COLORS.orange));
         this.board.events.on('changed', () => { delete this.level.solution; this.#sync(); });
         this.board.events.on('link', ok => toast(this, ok ? EDITOR.linkChanged : EDITOR.linkWrong, ok ? COLORS.green : COLORS.red));
 

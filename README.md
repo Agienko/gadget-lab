@@ -22,7 +22,7 @@ npm run pack-assets  # pack assets-source/ into public/assets (for future real a
 | `src/sim/placement.js` | Overlap / board-bounds checks for placing parts |
 | `src/view/part-views.js` | How each part looks (PixiJS Graphics) |
 | `src/game/board.js` | Playing field: drag & drop, rotate, select, run/stop |
-| `src/game/belt-tool.js` | Putting a belt on (tap two axles) |
+| `src/game/link-tool.js` | Putting a belt or a wire on (tap two axles / two contacts) |
 | `src/game/board-overlays.js`, `board-fx.js` | Build-mode hints (contacts, turn arrows, links); sounds and effects while running |
 | `src/parts/<type>/` | One part: physics, look, sounds and editor options (format in `src/sim/parts.js`) |
 | `src/i18n/uk.js` | All Ukrainian texts: part names, editor option labels, editor texts |
@@ -62,14 +62,14 @@ A hoist (`Блок з мотузкою`) takes the rope lengths `left` and `righ
 Current flows only around a closed loop: from the battery's `+` (right end) through the parts and back to its `−` (left end).
 `src/sim/circuit.js` solves it as a tiny resistor network (Kirchhoff's laws), re-solved only when a switch changes. So:
 an open loop gives nothing, two bulbs in a row both shine, and a wire straight from `+` to `−` (short circuit) leaves nothing else working.
-Parts connect where their copper contacts touch (within 22 px; a `wire` touches along its whole length, crossing wires do not join).
+A `wire` is put on two copper contacts by tapping them, like a belt on two axles (`from`/`fromPole`, `to`/`toPole`, see `src/sim/links.js`); a contact holds one wire at most, so a wire can not take current from a loop that is already wired. Parts whose contacts touch (within 22 px) are joined too.
 Bulb, motor and magnet have two contacts: current goes in one and out of the other.
 In build mode the contacts show as dots: green = touching another part.
 
 | Part | Behaviour |
 |---|---|
 | `battery` | Source of current: `+` on the right, `−` on the left |
-| `wire` | Carries current, not solid, param `len` |
+| `wire` | Joins two contacts, reaches up to `max` (700); sags under its own weight (drawn only), not solid |
 | `switch` (`Вимикач`) | Flips on/off each time something hits its lever (or a linked button fires); param `on` |
 | `pushButton` (`Електрокнопка`) | Conducts only while something presses it |
 | `bulb` (`Лампочка`) | Shines with current; `"goal": true` makes it the level goal |

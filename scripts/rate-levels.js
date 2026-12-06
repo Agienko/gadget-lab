@@ -4,16 +4,16 @@
 //   node scripts/rate-levels.js --keep     with --write: keep difficulty already set by hand
 //
 // What makes a level hard for a kid (see levelDifficulty in src/levels/difficulty.js):
-//   - work: parts to place and belts to put on, spare parts that only confuse,
+//   - work: parts to place, belts and wires to put on, spare parts that only confuse,
 //     different kinds of parts, a mechanic met for the first time;
 //   - precision: each placed part of the solution is moved around (±30 px, ±15°,
 //     the steps the board snaps to) and the level is played again. The share of
-//     moves that still win is how forgiving the level is. A belt is tried on every
-//     pair of shafts instead: the share of pairs that win.
+//     moves that still win is how forgiving the level is. A belt (wire) is tried on
+//     every pair of axles (contacts) instead: the share of pairs that win.
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import {Simulation} from '../src/sim/simulation.js';
 import {canPlace} from '../src/sim/placement.js';
-import {isBelt, isDriven, resolveBelts} from '../src/sim/drive.js';
+import {isLinked, linkPoints, resolveLinks} from '../src/sim/links.js';
 import {getPart} from '../src/sim/parts.js';
 import {levelDifficulty, levelWork} from '../src/levels/difficulty.js';
 
@@ -33,10 +33,12 @@ const wins = specs => {
 const tolerance = (level, solution, index) => {
     const part = solution[index];
     const tries = [];
-    if (isBelt(part)) {
-        const shafts = [...level.parts, ...solution].filter(p => !isBelt(p) && isDriven(p.type)).map(p => p.id);
-        for (let i = 0; i < shafts.length; i++) for (let j = i + 1; j < shafts.length; j++) {
-            tries.push({...part, from: shafts[i], to: shafts[j]});
+    if (isLinked(part)) {
+        const [fromKey, toKey] = getPart(part.type).link.keys;
+        const points = linkPoints(part.type, [...level.parts, ...solution]);
+        for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+            if (points[i].id === points[j].id) continue;
+            tries.push({...part, from: points[i].id, [fromKey]: points[i].index, to: points[j].id, [toKey]: points[j].index});
         }
     } else {
         const turns = getPart(part.type).rotatable ? TURNS : [0];
@@ -47,7 +49,7 @@ const tolerance = (level, solution, index) => {
     }
     let placed = 0, won = 0;
     for (const t of tries) {
-        const specs = resolveBelts([...level.parts, ...solution.map((s, i) => i === index ? t : s)]);
+        const specs = resolveLinks([...level.parts, ...solution.map((s, i) => i === index ? t : s)]);
         const spec = specs.find(s => s.id === t.id);
         if (!spec || !canPlace(spec, specs)) continue;
         placed++;

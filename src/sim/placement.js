@@ -1,6 +1,6 @@
 import Matter from 'matter-js';
 import {WORLD_HEIGHT, WORLD_WIDTH} from "../constants/constants.js";
-import {instantiate} from "./parts.js";
+import {getPart, instantiate} from "./parts.js";
 
 const {Collision} = Matter;
 
@@ -11,8 +11,9 @@ const solidParts = inst => inst.bodies
 const boundsOverlap = (a, b) =>
     a.min.x < b.max.x && a.max.x > b.min.x && a.min.y < b.max.y && a.max.y > b.min.y;
 
-/** Is the spec fully inside the board? */
+/** Is the spec fully inside the board? (A belt or a wire is where the parts it hangs on are.) */
 export const insideWorld = spec => {
+    if (getPart(spec.type).link) return true;
     const inst = instantiate(spec);
     return inst.bodies.every(b =>
         b.bounds.min.x >= 0 && b.bounds.max.x <= WORLD_WIDTH &&

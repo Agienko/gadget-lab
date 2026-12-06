@@ -30,7 +30,7 @@ export class PartView extends Container {
 
     applySpec(rawSpec) {
         const spec = normalizeSpec(rawSpec);
-        // Belts also rebuild when their length or crossing changes (kept outside params).
+        // Belts and wires also rebuild when their length or crossing changes (kept outside params).
         const look = s => JSON.stringify([s?.params, s?.len, s?.cross]);
         const paramsChanged = look(spec) !== look(this.spec);
         this.spec = spec;
@@ -61,6 +61,11 @@ export class PartView extends Container {
         this.scale.set(1);
         this.#build();
         this.applySpec(this.spec);
+    }
+
+    /** Build mode, every frame: parts that move on their own (a wire swinging) keep moving. */
+    idle(dt) {
+        getView(this.spec.type).idle?.(this, dt);
     }
 
     /** Follow the physics instance while the machine runs. */

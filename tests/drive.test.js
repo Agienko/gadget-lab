@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {Simulation} from '../src/sim/simulation.js';
-import {beltGeometry, driveForecast, gearing, gearPhases, resolveBelts, TOOTH_PITCH} from '../src/sim/drive.js';
+import {driveForecast, gearing, gearPhases, TOOTH_PITCH} from '../src/sim/drive.js';
+import {linkGeometry as beltGeometry, resolveLinks as resolveBelts} from '../src/sim/links.js';
 
 const run = (specs, seconds) => {
     const sim = new Simulation(specs);
@@ -8,17 +9,15 @@ const run = (specs, seconds) => {
     return sim;
 };
 
-const hw = (id, x1, x2, y) => ({id, type: 'wire', x: (x1 + x2) / 2, y, params: {len: Math.abs(x2 - x1)}});
-const vw = (id, x, y1, y2) => ({id, type: 'wire', x, y: (y1 + y2) / 2, angle: 90, params: {len: Math.abs(y2 - y1)}});
+/** A wire put on two contacts: part ids and their poles. */
+const wire = (id, from, fromPole, to, toPole) => ({id, type: 'wire', from, fromPole, to, toPole});
 
 // A motor with current at (500, 780): its pulley turns clockwise at (500, 750).
 const poweredMotor = (dir = 1) => [
     {id: 'bat', type: 'battery', x: 300, y: 836},
     {id: 'motor', type: 'motor', x: 500, y: 780, params: {dir}},
-    hw('w1', 360, 465, 836),
-    vw('w2', 538, 700, 836),
-    hw('w3', 237, 538, 700),
-    vw('w4', 237, 700, 836)
+    wire('w1', 'bat', 0, 'motor', 0),
+    wire('w2', 'motor', 1, 'bat', 1)
 ];
 const WHEEL = {x: 500, y: 750};
 const belt = (id, from, to, extra = {}) => ({id, type: 'belt', from, to, ...extra});
@@ -51,7 +50,7 @@ describe('drive: motor and gears', () => {
     });
 
     it('without current nothing turns', () => {
-        const sim = run([...poweredMotor().filter(p => p.id !== 'w3'), gear('a', 800, 600), belt('bt', 'motor', 'a')], 0.2);
+        const sim = run([...poweredMotor().filter(p => p.id !== 'w2'), gear('a', 800, 600), belt('bt', 'motor', 'a')], 0.2);
         expect(sim.get('a').state.omega).toBe(0);
     });
 
@@ -135,7 +134,7 @@ describe('drive: belts', () => {
         expect(f.find(x => x.id === 'b').omega).toBeLessThan(0);
         const jam = driveForecast([...parts, gear('c', 840, 531)]);
         expect(jam.find(x => x.id === 'a').jammed).toBe(true);
-        expect(driveForecast(parts.filter(p => p.id !== 'w3'))).toEqual([]);
+        expect(driveForecast(parts.filter(p => p.id !== 'w2'))).toEqual([]);
     });
 });
 

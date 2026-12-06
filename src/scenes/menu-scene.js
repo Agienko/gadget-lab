@@ -105,7 +105,7 @@ export class MenuScene extends Container {
             this.addChild(fs);
         }
 
-        const credit = text('Збирай машини, запускай і дивись, що вийде!', {size: 28, color: 0xc7d2fe, weight: '600'});
+        const credit = text('Збирай механізми, запускай і дивись, що вийде!', {size: 28, color: 0xc7d2fe, weight: '600'});
         credit.position.set(480, DESIGN_HEIGHT - 60);
         this.addChild(credit);
     }

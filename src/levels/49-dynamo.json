@@ -11,10 +11,8 @@
     {"id": "candle", "type": "candle", "x": 270, "y": 850},
     {"id": "gen", "type": "generator", "x": 760, "y": 845},
     {"id": "bulb", "type": "bulb", "x": 1100, "y": 841, "params": {"goal": true}},
-    {"id": "w1", "type": "wire", "x": 935, "y": 885, "params": {"len": 290}},
-    {"id": "w2", "type": "wire", "x": 1140, "y": 775, "angle": 90, "params": {"len": 190}},
-    {"id": "w3", "type": "wire", "x": 925, "y": 680, "params": {"len": 430}},
-    {"id": "w4", "type": "wire", "x": 710, "y": 785, "angle": 90, "params": {"len": 210}}
+    {"id": "w1", "type": "wire", "from": "gen", "to": "bulb"},
+    {"id": "w2", "type": "wire", "from": "gen", "fromPole": 1, "to": "bulb", "toPole": 1}
   ],
   "inventory": [
     {"type": "belt", "params": {"max": 600}, "count": 1}

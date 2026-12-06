@@ -4,11 +4,12 @@ import {getPart, normalizeSpec, rad} from "./parts.js";
  * Electricity: a current flows only around a closed loop, from the battery's +
  * through the parts and back to its −.
  *
- * An electric part (def.electric) has contacts: points or segments in local
- * coordinates, each on a pole (0 by default). Two parts are wired together where
- * a contact of one comes within CONTACT_SNAP of a contact of the other (a wire's
- * contact is its whole length, so a terminal may touch it anywhere; two wires
- * join only where an end of one touches the other, crossing wires do not join).
+ * An electric part (def.electric) has contacts: points in local coordinates,
+ * each on a pole (0 by default). A wire (electric.wire) has none: it is put on
+ * two contacts of other parts by tapping them (spec from / fromPole, to / toPole,
+ * see src/sim/links.js) and joins exactly those two. Two parts are also joined
+ * where a contact of one comes within CONTACT_SNAP of a contact of the other.
+ * Many wires may go on one contact.
  *
  * Under the hood it is a tiny resistor network solved with Kirchhoff's laws:
  * every link and every closed switch is a near-zero resistance, a load (bulb,
@@ -20,6 +21,7 @@ import {getPart, normalizeSpec, rad} from "./parts.js";
  *
  * electric:
  *   contacts(params)      → [{a: {x, y}, b?: {x, y}, pole?}]   (b: segment end)
+ *   wire                  true for the wire: no contacts of its own, joins its two ends
  *   source                {plus, minus, active?}: poles of a source of current; active(inst) for
  *                         sources that work only sometimes (generator turning, solar panel in light)
  *   load                  true for parts that use current (two poles: 0 and 1)
@@ -47,6 +49,7 @@ const touches = (c1, c2) =>
     pointSegment(c2.a, c1.a, c1.b) <= CONTACT_SNAP || pointSegment(c2.b, c1.a, c1.b) <= CONTACT_SNAP;
 
 export const isElectric = type => Boolean(getPart(type).electric);
+export const isWire = spec => Boolean(getPart(spec.type).electric?.wire);
 
 /** Contacts of a spec in board coordinates. */
 export const contactsOf = rawSpec => {
@@ -60,7 +63,21 @@ export const contactsOf = rawSpec => {
     }));
 };
 
+/** Where a wire can go on a part: its contact points in board coordinates, by pole (empty for a wire). */
+export const terminalsOf = rawSpec => {
+    const out = [];
+    for (const c of contactsOf(rawSpec)) out[c.pole] ??= c.a;
+    return out;
+};
+
 const node = (id, pole) => `${id}#${pole}`;
+
+/** The two pole nodes a wire joins, or null while one of its parts is missing. */
+const wireNodes = (wire, byId) => {
+    const ok = (id, pole) => byId.has(id) && terminalsOf(byId.get(id))[pole ?? 0];
+    if (!ok(wire.from, wire.fromPole) || !ok(wire.to, wire.toPole)) return null;
+    return [node(wire.from, wire.fromPole ?? 0), node(wire.to, wire.toPole ?? 0)];
+};
 
 /**
  * Which contacts touch in a layout of specs (only positions matter, so this
@@ -70,6 +87,11 @@ const node = (id, pole) => `${id}#${pole}`;
 export const wiring = specs => {
     const parts = specs.filter(s => isElectric(s.type)).map(spec => ({id: spec.id, contacts: contactsOf(spec)}));
     const links = [];
+    const byId = new Map(specs.map(s => [s.id, s]));
+    for (const wire of specs.filter(isWire)) {
+        const ends = wireNodes(wire, byId);
+        if (ends) for (const end of ends) links.push([node(wire.id, 0), end]);
+    }
     for (let i = 0; i < parts.length; i++) {
         for (let j = i + 1; j < parts.length; j++) {
             for (const c1 of parts[i].contacts) {
@@ -83,17 +105,19 @@ export const wiring = specs => {
 };
 
 /**
- * Contact end points for the build-mode overlay: each one is "connected" when
- * it touches a contact of another part.
+ * Contact points for the build-mode overlay: each one is "connected" when a
+ * wire is put on it or it touches a contact of another part.
  */
 export const contactMarkers = specs => {
     const {parts} = wiring(specs);
+    const byId = new Map(specs.map(s => [s.id, s]));
+    const wired = new Set(specs.filter(isWire).flatMap(w => wireNodes(w, byId) ?? []));
     const markers = [];
     for (const part of parts) {
         for (const c of part.contacts) {
             const ends = c.a.x === c.b.x && c.a.y === c.b.y ? [c.a] : [c.a, c.b];
             for (const p of ends) {
-                const connected = parts.some(other => other !== part &&
+                const connected = wired.has(node(part.id, c.pole)) || parts.some(other => other !== part &&
                     other.contacts.some(o => pointSegment(p, o.a, o.b) <= CONTACT_SNAP));
                 markers.push({x: p.x, y: p.y, connected});
             }

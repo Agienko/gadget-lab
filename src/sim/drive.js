@@ -1,6 +1,7 @@
 import {getPart, normalizeSpec, rad} from "./parts.js";
 import {PHYSICS_STEP_MS} from "../constants/constants.js";
 import {solveCurrents, wiring} from "./circuit.js";
+import {resolveLinks} from "./links.js";
 
 /**
  * Mechanical drive: gears and belts pass rotation from a motor to other parts.
@@ -36,8 +37,6 @@ export const MESH_SNAP = 10;
 /** Every axle carries the same belt pulley, so a belt never changes the speed. */
 export const PULLEY_R = 14;
 export const BELT_MIN = 60;
-/** How close to an axle a tap must be to put a belt on it. */
-export const AXLE_PICK = 45;
 /** Arc length between neighbouring teeth: a gear of radius r has r / 5 teeth, so any two mesh. */
 export const TOOTH_PITCH = 5;
 export const toothCount = r => Math.round(r / TOOTH_PITCH);
@@ -77,54 +76,15 @@ export const axlesOf = rawSpec => {
     return (drive.axles?.(spec.params) ?? []).map((a, index) => ({...a, ...place(spec, a), index}));
 };
 
-/** Every axle a belt can go on: [{id, index, x, y}]. */
-export const allAxles = specs => specs.flatMap(s => axlesOf(s).map(a => ({id: s.id, index: a.index, x: a.x, y: a.y})));
-
-/** The axle nearest to a point (within AXLE_PICK), or null. */
-export const axleAt = (specs, p, except = null) => {
-    let best = null, bestD = AXLE_PICK;
-    for (const a of allAxles(specs)) {
-        if (a.id === except) continue;
-        const d = Math.hypot(a.x - p.x, a.y - p.y);
-        if (d <= bestD) { best = a; bestD = d; }
-    }
-    return best;
-};
-
-const beltEnds = (belt, byId) => {
-    const a = byId.get(belt.from) && axlesOf(byId.get(belt.from))[belt.fromAxle ?? 0];
-    const b = byId.get(belt.to) && axlesOf(byId.get(belt.to))[belt.toAxle ?? 0];
-    return a && b ? [a, b] : null;
-};
-
 /** Whether a belt between two points fits its stretch. */
 export const beltFits = (len, params) => len >= BELT_MIN && len <= normalizeSpec({type: 'belt', params}).params.max;
-
-/** Position, angle and length of a belt lying between its two axles (null when one is gone). */
-export const beltGeometry = (belt, specs) => {
-    const ends = beltEnds(belt, new Map(specs.map(s => [s.id, s])));
-    if (!ends) return null;
-    const [a, b] = ends;
-    return {
-        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
-        angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI,
-        len: Math.hypot(b.x - a.x, b.y - a.y)
-    };
-};
-
-/** Copies of the specs with every belt laid between its axles (belts whose part is missing are dropped). */
-export const resolveBelts = specs => specs.flatMap(s => {
-    if (!isBelt(s)) return [s];
-    const g = beltGeometry(s, specs);
-    return g ? [{...s, ...g}] : [];
-});
 
 /**
  * Connections in a layout (positions only, so it works in build mode too).
  * links: [{a, b, k, kind, at}] — ω(b) = k · ω(a); kind 'mesh' | 'belt'.
  */
 export const gearing = rawSpecs => {
-    const specs = resolveBelts(rawSpecs.filter(s => isDriven(s.type)));
+    const specs = resolveLinks(rawSpecs.filter(s => isDriven(s.type)));
     const shafts = specs.map(spec => ({id: spec.id, spec, axles: axlesOf(spec)}));
     const links = [];
     for (let i = 0; i < shafts.length; i++) {

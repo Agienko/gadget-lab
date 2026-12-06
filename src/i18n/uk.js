@@ -56,11 +56,19 @@ export const ACCEPT_NAMES = {
     any: 'будь-що'
 };
 
-/** Hints while putting a belt on (board event 'belt'). */
-export const BELT_HINTS = {
-    first: 'Натисни на вал, на який надіти ремінь',
-    second: 'Тепер натисни на другий вал',
-    far: 'Задалеко — ремінь так не розтягнеться'
+/** Hints while putting a belt or a wire on (board event 'attach'), by part type and step. */
+export const ATTACH_HINTS = {
+    belt: {
+        first: 'Натисни на вал, на який надіти ремінь',
+        second: 'Тепер натисни на другий вал',
+        far: 'Задалеко — ремінь так не розтягнеться'
+    },
+    wire: {
+        first: 'Натисни на мідний контакт, до якого під\'єднати дріт',
+        second: 'Тепер натисни на другий контакт',
+        far: 'Задалеко — дроту не вистачить',
+        busy: 'Тут уже є дріт — вибери вільний контакт'
+    }
 };
 
 /** Option labels: shared by every part that has the option. */

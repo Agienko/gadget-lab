@@ -5,13 +5,14 @@ import {getPart, normalizeSpec} from "../sim/parts.js";
 import {canPlace, clampInside, findOverlaps, insideWorld} from "../sim/placement.js";
 import {Simulation} from "../sim/simulation.js";
 import {isElectric} from "../sim/circuit.js";
-import {beltFits, beltGeometry, gearing, gearPhases, isBelt, isDriven} from "../sim/drive.js";
+import {gearing, gearPhases, isBelt, isDriven} from "../sim/drive.js";
+import {isLinked, linkFits, linkGeometry, linkRefs} from "../sim/links.js";
 import {PartView} from "../view/part-views.js";
 import {Sender} from "../modules/sender/event-sender.js";
 import {COLORS, THEMES} from "../ui/theme.js";
 import {destroyDeep, drawIcon} from "../ui/widgets.js";
 import {audio} from "../audio/audio.js";
-import {BeltTool} from "./belt-tool.js";
+import {LinkTool} from "./link-tool.js";
 import {drawContacts, drawLinks} from "./board-overlays.js";
 import {playSimEvent} from "./board-fx.js";
 
@@ -19,16 +20,6 @@ const snap = v => Math.round(v / GRID) * GRID;
 const normDeg = a => ((Math.round(a) % 360) + 540) % 360 - 180;
 
 export const itemKey = (type, params) => `${type}|${JSON.stringify(params ?? {})}`;
-
-/** What a belt is put on, for saving (its position follows from that). */
-const beltRefs = spec => {
-    if (!isBelt(spec)) return {};
-    const out = {from: spec.from, to: spec.to};
-    if (spec.fromAxle) out.fromAxle = spec.fromAxle;
-    if (spec.toAxle) out.toAxle = spec.toAxle;
-    if (spec.cross) out.cross = true;
-    return out;
-};
 
 /**
  * The playing field: holds the part specs, their views, drag & drop,
@@ -57,7 +48,7 @@ export class Board extends Container {
         this.bg.eventMode = 'static';
         this.bg.on('pointerdown', e => {
             if (this.mode !== 'build') return;
-            if (this.belt.active) this.belt.tap(this.#toWorld(e.global));
+            if (this.linker.active) this.linker.tap(this.#toWorld(e.global));
             else this.select(null);
         });
         this.linksLayer = this.addChild(new Graphics());
@@ -66,12 +57,12 @@ export class Board extends Container {
         this.partsLayer.mask = mask;
         // Contact dots of electric parts in build mode: green = touching another contact.
         this.contactsLayer = this.addChild(new Graphics());
-        // Putting a belt on: glowing axles and the belt being stretched.
-        this.beltLayer = this.addChild(new Graphics());
-        this.belt = new BeltTool({board: this, layer: this.beltLayer, onPlace: b => this.#placeBelt(b)});
+        // Putting a belt or a wire on: glowing points and the part being stretched.
+        this.linkerLayer = this.addChild(new Graphics());
+        this.linker = new LinkTool({board: this, layer: this.linkerLayer, onPlace: b => this.#placeLinked(b)});
         // Overlays only show things: taps go through to the parts under them.
         this.contactsLayer.eventMode = 'none';
-        this.beltLayer.eventMode = 'none';
+        this.linkerLayer.eventMode = 'none';
         this.fxLayer = this.addChild(new Container());
         this.selection = this.addChild(new Container());
         this.dragLayer = this.addChild(new Container());
@@ -106,7 +97,7 @@ export class Board extends Container {
         this.specs = [];
         this.drawBackground(level.theme ?? 'lab');
         for (const part of level.parts) this.#addSpec({...normalizeSpec(part), locked: !this.editor});
-        this.#syncBelts();
+        this.#syncLinked();
         this.inventory = (level.inventory ?? []).map(i => ({
             key: itemKey(i.type, i.params), type: i.type, params: i.params ?? {}, count: i.count
         }));
@@ -122,9 +113,9 @@ export class Board extends Container {
             for (const [k, v] of Object.entries(rest.params)) {
                 if (JSON.stringify(def.defaults[k]) !== JSON.stringify(v)) params[k] = v;
             }
-            const out = {id: rest.id, type: rest.type, ...beltRefs(rest)};
-            if (!isBelt(rest)) Object.assign(out, {x: Math.round(rest.x), y: Math.round(rest.y)});
-            if (rest.angle && !isBelt(rest)) out.angle = rest.angle;
+            const out = {id: rest.id, type: rest.type, ...linkRefs(rest)};
+            if (!isLinked(rest)) Object.assign(out, {x: Math.round(rest.x), y: Math.round(rest.y)});
+            if (rest.angle && !isLinked(rest)) out.angle = rest.angle;
             if (Object.keys(params).length) out.params = params;
             return out;
         });
@@ -133,8 +124,8 @@ export class Board extends Container {
     /** Parts the player placed (for recording a solution). */
     placedData() {
         return this.specs.filter(s => s.item).map(s => {
-            // Ids are kept: belts refer to the parts they are put on.
-            const out = isBelt(s) ? {id: s.id, type: s.type, ...beltRefs(s)} : {id: s.id, type: s.type, x: Math.round(s.x), y: Math.round(s.y), angle: s.angle};
+            // Ids are kept: belts and wires refer to the parts they are put on.
+            const out = isLinked(s) ? {id: s.id, type: s.type, ...linkRefs(s)} : {id: s.id, type: s.type, x: Math.round(s.x), y: Math.round(s.y), angle: s.angle};
             const item = this.inventory.find(i => i.key === s.item);
             if (item && Object.keys(item.params).length) out.params = item.params;
             return out;
@@ -204,8 +195,8 @@ export class Board extends Container {
             if (s.params.links?.includes(id)) s.params.links = s.params.links.filter(l => l !== id);
         }
         if (this.selectedId === id) this.select(null);
-        // A belt can not hang on a part that is gone.
-        for (const belt of this.specs.filter(b => isBelt(b) && (b.from === id || b.to === id))) this.#returnToPanel(belt);
+        // A belt or a wire can not hang on a part that is gone.
+        for (const linked of this.specs.filter(b => isLinked(b) && (b.from === id || b.to === id))) this.#returnToPanel(linked);
         this.#refreshLinks();
     }
 
@@ -233,12 +224,12 @@ export class Board extends Container {
             if (this.mode !== 'build') return;
             e.stopPropagation();
             const spec = this.spec(id);
-            if (this.belt.active) return this.belt.tap(this.#toWorld(e.global));
+            if (this.linker.active) return this.linker.tap(this.#toWorld(e.global));
             if (this.linkFrom) return this.#tryLink(spec);
             if (!this.#editable(spec)) return;
             this.select(id);
-            // A belt sits on its axles: it moves with them, not by itself.
-            if (!isBelt(spec)) this.#beginDrag(spec, e.global, false);
+            // A belt or a wire hangs on its points: it moves with them, not by itself.
+            if (!isLinked(spec)) this.#beginDrag(spec, e.global, false);
         });
     }
 
@@ -264,9 +255,9 @@ export class Board extends Container {
     /** Drag a new part out of the inventory (play) or palette (editor). */
     dragNew(type, params, global, item) {
         if (this.mode !== 'build') return;
-        if (getPart(type).drive?.belt) {
+        if (getPart(type).link) {
             this.select(null);
-            return this.belt.start(params, item);
+            return this.linker.start(type, params, item);
         }
         const p = this.#toWorld(global);
         const spec = {...normalizeSpec({id: this.#newId(type), type, x: snap(p.x), y: snap(p.y), params}), locked: false, item: item?.key};
@@ -281,7 +272,7 @@ export class Board extends Container {
 
     #pointerMove(e) {
         if (this.rotating) return this.#rotateMove(e);
-        if (this.belt.active) return this.belt.draw(this.#toWorld(e.global));
+        if (this.linker.active) return this.linker.draw(this.#toWorld(e.global));
         if (!this.drag) return;
         const spec = this.spec(this.drag.id);
         const p = this.#toWorld(e.global);
@@ -297,20 +288,20 @@ export class Board extends Container {
         view.alpha = this.isOverPanel(e.global) ? 0.5 : 1;
     }
 
-    /** While a part is dragged or turned: red when it can not stay there, belts and contacts follow. */
+    /** While a part is dragged or turned: red when it can not stay there, belts, wires and contacts follow. */
     #previewMove(spec) {
         this.views.get(spec.id).tint = this.#valid(spec) ? 0xffffff : 0xff8080;
-        if (isDriven(spec.type)) this.#syncBelts();
+        if (isDriven(spec.type) || isElectric(spec.type)) this.#syncLinked();
         if (isElectric(spec.type) || isDriven(spec.type)) this.#refreshContacts();
     }
 
     /**
-     * After any change to the parts in build mode: lay belts again (stretched ones slip off),
-     * redraw contacts and links, move the selection frame, tell listeners.
+     * After any change to the parts in build mode: lay belts and wires again (stretched ones
+     * come off), redraw contacts and links, move the selection frame, tell listeners.
      */
     #afterEdit({changed = true} = {}) {
-        this.#syncBelts();
-        this.#dropLooseBelts();
+        this.#syncLinked();
+        this.#dropLooseLinked();
         this.#refreshLinks();
         this.#showSelection();
         if (changed) this.events.send('changed');
@@ -426,7 +417,17 @@ export class Board extends Container {
         const g = this.selOutline.clear();
         g.position.set(spec.x, spec.y);
         g.rotation = a;
-        g.roundRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 14).stroke({width: 4, color: COLORS.primary, alpha: 0.9});
+        const rope = spec.type === 'wire' && this.views.get(spec.id)?.rope;
+        if (rope) {
+            // A wire is outlined along its curve.
+            g.position.set(0, 0);
+            g.rotation = 0;
+            g.moveTo(rope.pts[0].x, rope.pts[0].y);
+            for (const p of rope.pts) g.lineTo(p.x, p.y);
+            g.stroke({width: 26, color: COLORS.primary, alpha: 0.3, cap: 'round', join: 'round'});
+        } else {
+            g.roundRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 14).stroke({width: 4, color: COLORS.primary, alpha: 0.9});
+        }
         const r = h / 2 + 62;
         this.rotHandle.visible = def.rotatable;
         this.rotHandle.position.set(spec.x + Math.sin(a) * r, spec.y - Math.cos(a) * r);
@@ -434,6 +435,11 @@ export class Board extends Container {
         this.delBtn.position.set(
             Math.min(WORLD_WIDTH - 30, spec.x + Math.min(corner, 140) + 30),
             Math.max(30, spec.y - Math.min(corner, 140) - 10));
+        if (rope) {
+            // Above the middle of the wire, where it is easy to find.
+            const mid = rope.pts[rope.pts.length >> 1];
+            this.delBtn.position.set(mid.x, Math.max(30, Math.min(...rope.pts.map(p => p.y)) - 50));
+        }
         this.crossBtn.visible = isBelt(spec) && this.#editable(spec);
         this.crossBtn.position.set(this.delBtn.x - 64, this.delBtn.y);
         this.selection.visible = true;
@@ -535,20 +541,22 @@ export class Board extends Container {
         drawLinks(this.linksLayer, this.specs);
     }
 
-    // ---------- belts ----------
+    // ---------- belts and wires ----------
 
-    cancelBelt() {
-        this.belt.cancel();
+    cancelLinker() {
+        this.linker.cancel();
     }
 
-    /** The belt tool picked two axles: put the belt on them. */
-    #placeBelt({params, item, from, to}) {
+    /** The link tool picked two points: put the belt (wire) on them. */
+    #placeLinked({type, params, item, from, to}) {
+        const [fromKey, toKey] = getPart(type).link.keys;
         const spec = {
-            ...normalizeSpec({id: this.#newId('belt'), type: 'belt', params}),
-            from: from.id, fromAxle: from.index, to: to.id, toAxle: to.index, cross: false,
+            ...normalizeSpec({id: this.#newId(type), type, params}),
+            from: from.id, [fromKey]: from.index, to: to.id, [toKey]: to.index,
             locked: false, item: item?.key
         };
-        Object.assign(spec, beltGeometry(spec, this.specs));
+        if (type === 'belt') spec.cross = false;
+        Object.assign(spec, linkGeometry(spec, this.specs));
         this.#addSpec(spec);
         if (item) {
             item.count--;
@@ -558,23 +566,23 @@ export class Board extends Container {
         this.#afterEdit();
     }
 
-    /** Lay every belt between its axles again (after a part moved or turned). */
-    #syncBelts() {
-        for (const belt of this.specs.filter(isBelt)) {
-            const geo = beltGeometry(belt, this.specs);
+    /** Lay every belt and wire between its points again (after a part moved or turned). */
+    #syncLinked() {
+        for (const linked of this.specs.filter(isLinked)) {
+            const geo = linkGeometry(linked, this.specs);
             if (!geo) continue;
-            Object.assign(belt, geo);
-            const view = this.views.get(belt.id);
-            view?.applySpec(belt);
-            if (view) view.tint = beltFits(belt.len, belt.params) ? 0xffffff : 0xff8080;
+            Object.assign(linked, geo);
+            const view = this.views.get(linked.id);
+            view?.applySpec(linked);
+            if (view) view.tint = linkFits(linked) ? 0xffffff : 0xff8080;
         }
     }
 
-    /** Belts stretched too far slip off (back to the inventory). */
-    #dropLooseBelts() {
-        for (const belt of this.specs.filter(s => isBelt(s) && !beltFits(s.len, s.params))) {
+    /** Belts and wires stretched too far come off (back to the inventory). */
+    #dropLooseLinked() {
+        for (const linked of this.specs.filter(s => isLinked(s) && !linkFits(s))) {
             audio.play('error');
-            this.#returnToPanel(belt);
+            this.#returnToPanel(linked);
         }
     }
 
@@ -599,7 +607,7 @@ export class Board extends Container {
         if (this.mode === 'run') return;
         this.select(null);
         this.linkFrom = null;
-        this.cancelBelt();
+        this.cancelLinker();
         this.mode = 'run';
         this.linksLayer.visible = false;
         this.contactsLayer.visible = false;
@@ -621,7 +629,12 @@ export class Board extends Container {
     }
 
     update(dt) {
-        if (this.mode !== 'run' || !this.sim) return;
+        if (this.mode !== 'run' || !this.sim) {
+            for (const view of this.views.values()) view.idle(dt);
+            // The frame around a selected wire follows its swing.
+            if (this.spec(this.selectedId)?.type === 'wire' && !this.drag) this.#showSelection();
+            return;
+        }
         this.sim.update(dt);
         for (const [id, view] of this.views) {
             const inst = this.sim?.get(id);

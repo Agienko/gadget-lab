@@ -38,10 +38,25 @@
     {
       "id": "w1",
       "type": "wire",
-      "x": 903,
-      "y": 880,
+      "from": "bat",
+      "to": "sw"
+    },
+    {
+      "id": "w2",
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "bulb"
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "bulb",
+      "toPole": 1,
       "params": {
-        "len": 300
+        "max": 900
       }
     },
     {
@@ -51,15 +66,6 @@
       "y": 870
     },
     {
-      "id": "w2",
-      "type": "wire",
-      "x": 1262,
-      "y": 883,
-      "params": {
-        "len": 225
-      }
-    },
-    {
       "id": "bulb",
       "type": "bulb",
       "x": 1400,
@@ -67,36 +73,6 @@
       "params": {
         "goal": true
       }
-    },
-    {
-      "id": "w3",
-      "type": "wire",
-      "x": 1428,
-      "y": 792,
-      "params": {
-        "len": 183
-      },
-      "angle": -90.0
-    },
-    {
-      "id": "w4",
-      "type": "wire",
-      "x": 1032,
-      "y": 700,
-      "params": {
-        "len": 791
-      },
-      "angle": 180.0
-    },
-    {
-      "id": "w5",
-      "type": "wire",
-      "x": 637,
-      "y": 788,
-      "params": {
-        "len": 175
-      },
-      "angle": 90.0
     }
   ],
   "inventory": [

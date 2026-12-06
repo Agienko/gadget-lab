@@ -18,7 +18,8 @@ export const levelWork = (level, seen = null) => {
         actions: solution.length || given,
         spare: Math.max(0, given - solution.length),
         kinds: new Set(inventory.map(i => i.type)).size,
-        belts: solution.filter(s => getPart(s.type)?.drive?.belt).length,
+        // Belts and wires: two taps on the right points, no exact placing.
+        belts: solution.filter(s => getPart(s.type)?.link).length,
         fresh: seen ? types.some(t => !seen.has(t)) : false,
     };
 };

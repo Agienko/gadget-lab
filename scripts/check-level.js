@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {validateLevel} from '../src/levels/validate.js';
 import {Simulation} from '../src/sim/simulation.js';
 import {findOverlaps, insideWorld} from '../src/sim/placement.js';
-import {resolveBelts} from '../src/sim/drive.js';
+import {resolveLinks} from '../src/sim/links.js';
 
 const sameItem = (item, spec) => item.type === spec.type &&
     JSON.stringify(item.params ?? {}) === JSON.stringify(spec.params ?? {});
@@ -26,16 +26,16 @@ for (const file of process.argv.slice(2)) {
     for (const key of ['goal', 'intro', 'hint']) if (!level[key]) problems.push(`no "${key}" text`);
     const solution = (level.solution ?? []).map((s, i) => ({id: `sol${i}`, ...s}));
     const left = (level.inventory ?? []).map(i => ({...i}));
-    const laid = resolveBelts([...level.parts, ...solution]);
+    const laid = resolveLinks([...level.parts, ...solution]);
     // Fixed parts may touch (a bridge on its ledge), but say so: often it is a mistake.
     const notes = [];
-    for (const p of resolveBelts(level.parts)) {
-        const hits = findOverlaps(p, resolveBelts(level.parts));
+    for (const p of resolveLinks(level.parts)) {
+        const hits = findOverlaps(p, resolveLinks(level.parts));
         if (hits.length) notes.push(`note: level part ${p.id} overlaps ${hits.join(', ')}`);
     }
     for (const raw of solution) {
         const spec = laid.find(s => s.id === raw.id);
-        if (!spec) { problems.push(`solution ${raw.type} ${raw.id} is not laid out (belt ends missing?)`); continue; }
+        if (!spec) { problems.push(`solution ${raw.type} ${raw.id} is not laid out (belt or wire ends missing?)`); continue; }
         const item = left.find(i => sameItem(i, spec) && i.count > 0);
         if (!item) problems.push(`solution ${spec.type} ${JSON.stringify(spec.params ?? {})} is not in the inventory`);
         else item.count--;

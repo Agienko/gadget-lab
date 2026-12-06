@@ -4,7 +4,7 @@
   "difficulty": 5,
   "goal": "Закинь м'яч у кошик.",
   "intro": "Генератор може живити мотор, як батарейка. Але спершу генератор треба закрутити, а коло — замкнути.",
-  "hint": "Ремінь — з колеса парового двигуна на вал генератора. Один дріт — від «+» генератора до мотора, другий — від «−» угору до довгого дроту.",
+  "hint": "Ремінь — з колеса парового двигуна на вал генератора. Двома дротами з'єднай контакти генератора з контактами мотора.",
   "theme": "workshop",
   "parts": [
     {"id": "engine", "type": "steamEngine", "x": 220, "y": 810},
@@ -13,19 +13,17 @@
     {"id": "motor", "type": "motor", "x": 760, "y": 844},
     {"id": "cradle", "type": "wall", "x": 700, "y": 760, "params": {"w": 20, "h": 60}},
     {"id": "ball", "type": "ball", "x": 735, "y": 700},
-    {"id": "wtop", "type": "wire", "x": 620, "y": 710, "params": {"len": 380}},
-    {"id": "wright", "type": "wire", "x": 810, "y": 800, "angle": 90, "params": {"len": 180}},
     {"id": "s1", "type": "star", "x": 1050, "y": 500},
     {"id": "s2", "type": "star", "x": 1280, "y": 590},
     {"id": "basket", "type": "basket", "x": 1390, "y": 840}
   ],
   "inventory": [
     {"type": "belt", "params": {"max": 500}, "count": 1},
-    {"type": "wire", "params": {"len": 200}, "count": 2}
+    {"type": "wire", "count": 2}
   ],
   "solution": [
     {"id": "b1", "type": "belt", "from": "engine", "to": "gen", "params": {"max": 500}},
-    {"type": "wire", "x": 640, "y": 890, "angle": 0, "params": {"len": 200}},
-    {"type": "wire", "x": 480, "y": 800, "angle": 90, "params": {"len": 200}}
+    {"type": "wire", "from": "gen", "fromPole": 1, "to": "motor", "toPole": 1},
+    {"type": "wire", "from": "gen", "to": "motor"}
   ]
 }

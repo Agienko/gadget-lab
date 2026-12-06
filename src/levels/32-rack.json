@@ -22,40 +22,16 @@
     {
       "id": "r1",
       "type": "wire",
-      "x": 647.5,
-      "y": 856,
-      "params": {
-        "len": 105
-      }
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor",
+      "toPole": 1
     },
     {
       "id": "r2",
       "type": "wire",
-      "x": 522,
-      "y": 868.0,
-      "angle": 90,
-      "params": {
-        "len": 24
-      }
-    },
-    {
-      "id": "r3",
-      "type": "wire",
-      "x": 672.5,
-      "y": 880,
-      "params": {
-        "len": 301
-      }
-    },
-    {
-      "id": "r4",
-      "type": "wire",
-      "x": 823,
-      "y": 868.0,
-      "angle": 90,
-      "params": {
-        "len": 24
-      }
+      "from": "bat",
+      "to": "motor"
     },
     {
       "id": "shelf",
