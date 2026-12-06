@@ -73,13 +73,14 @@ export default {
                 const v = Body.getVelocity(body);
                 const vt = Vector.dot(v, t);
                 Body.setVelocity(body, Vector.add(v, Vector.mult(t, (target - vt) * 0.25)));
-                // A belt moves what lies on it without spinning it: damp the spin and keep
-                // boxes that lie almost flat level with the belt.
-                let w = body.angularVelocity * 0.2;
-                if (!body.circleRadius) {
+                // A belt moves what lies on it without spinning it. A ball's spin is damped;
+                // a box is turned onto its nearest side, so it never rides along on a corner.
+                let w;
+                if (body.circleRadius) w = body.angularVelocity * 0.2;
+                else {
                     const q = Math.PI / 2, rel = body.angle - beltAngle;
                     const err = rel - Math.round(rel / q) * q;
-                    if (Math.abs(err) < 0.35) w -= err * 0.05;
+                    w = body.angularVelocity * 0.85 - err * 0.02;
                 }
                 Body.setAngularVelocity(body, w);
             }
