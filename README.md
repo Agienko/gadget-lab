@@ -97,6 +97,8 @@ lights an unlit candle or a rocket's fuse next to it, pops a balloon and heats a
 | `candle` (`Свічка`) | Burns (`lit: true`) or waits (`lit: false`) until a flame touches its wick or a linked button lights it |
 | `rocket` (`Ракета`) | Waits on its pad until lit: by a flame at its tail, a linked button or (`touch: true`) anything that bumps it. Then it flies nose first (local +x) for 1¼ s keeping its direction, its exhaust is a flame; after that it falls |
 | `steamEngine` (`Паровий двигун`) | A flame under the boiler (between the legs) makes it boil after 1¼ s; then its flywheel turns like a motor's pulley (put a belt on it). Without the flame it cools down and stops. `dir`: 1 / -1 |
+| `piezo` (`П'єзокнопка`) | Each new press makes a spark (a flame for 0.3 s) on top of its post; `side`: 1 right, -1 left |
+| `fuse` (`Бікфордів шнур`) | Put on two **fire points** by tapping them, like a wire on two contacts: `from`/`fromPoint`, `to`/`toPoint`. Fire points (`def.firePoints`): a candle's wick, a piezo spark, a rocket's tail, the middle of a rope. One point holds several cords, so fire is passed on through a candle. Reaches up to `max` (700) and sags. A flame touching it anywhere lights it; the fire runs to both ends (240 px/s) and burns at each end for ¾ s, lighting what the cord is put on |
 
 A motor fed by a generator that the same motor turns does not drive its belt (no perpetual motion).
 

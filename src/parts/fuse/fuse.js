@@ -16,17 +16,28 @@ const PIECES = 24;
 /** The cord never hangs lower than this above the floor. */
 const FLOOR_GAP = FUSE_H;
 
-/** Ends of the cord as placed: left (0) and right (len) at angle 0. */
+/** How close to a fire point a tap must be to put a cord on it. */
+export const FIRE_PICK = 40;
+/** Length of the cord drawn as an inventory icon (it hangs on nothing there). */
+const ICON_LEN = 120;
+
+/** Length of a cord laid between its two points (src/sim/links.js sets spec.len). */
+const lenOf = spec => spec.len ?? ICON_LEN;
+
+/** How low the middle of a cord of this length hangs (longer cords sag more). */
+export const fuseSag = len => 12 + len * 0.12;
+
+/** Ends of the cord: from (0) and to (len), the line through spec x / y at its angle. */
 export const fuseEnds = spec => {
     const a = rad(spec.angle ?? 0);
-    const half = Vector.mult({x: Math.cos(a), y: Math.sin(a)}, spec.params.len / 2);
+    const half = Vector.mult({x: Math.cos(a), y: Math.sin(a)}, lenOf(spec) / 2);
     const mid = {x: spec.x ?? 0, y: spec.y ?? 0};
     return {a: Vector.sub(mid, half), b: Vector.add(mid, half)};
 };
 
-/** How low the middle of the cord hangs below the line between its ends (longer cords sag more). */
+/** How low the middle of the cord hangs below the line between its ends, never through the floor. */
 const sagOf = (spec, a, b) => {
-    const sag = 12 + spec.params.len * 0.12;
+    const sag = fuseSag(lenOf(spec));
     if (!Number.isFinite(spec.y)) return sag;
     return Math.max(0, Math.min(sag, WORLD_HEIGHT - FLOOR_GAP - Math.max(a.y, b.y)));
 };
@@ -79,7 +90,11 @@ const touch = (path, f) => {
 };
 
 /**
- * "Бікфордів шнур": a cord that burns. It hangs between its two ends like a wire.
+ * "Бікфордів шнур": a cord that burns. It is put on two fire points by tapping them,
+ * like a wire on two contacts: from / fromPoint and to / toPoint (part ids and the
+ * index of the point, see def.firePoints); one point can hold several cords, so
+ * cords branch out from a candle. It reaches up to params.max and hangs between
+ * its ends; its position, angle and length (len) follow the points (src/sim/links.js).
  * A flame (a candle, a spark from a piezo button, a rocket's exhaust) that touches it
  * anywhere sets it alight; the fire then runs to both ends at FUSE_SPEED, the burnt
  * cord is gone, and the tip is a small flame itself, so it lights whatever lies at
@@ -91,15 +106,16 @@ export default {
     tags: ['fuse', 'static', 'fire'],
     sounds: {light: 'fire'},
     dynamic: false,
-    rotatable: true,
-    resizable: ['len'],
-    defaults: {len: 240},
-    editor: {palette: [{params: {len: 160}}, {params: {len: 300}}]},
-    size: p => ({w: p.len, h: 24}),
+    rotatable: false,
+    defaults: {max: 700},
+    size: (p, spec) => ({w: Math.max(lenOf(spec ?? {}), 40), h: 24}),
+    // The points are the other parts' def.firePoints (candle wick, piezo spark, rocket tail, rope).
+    link: {pointsFrom: 'firePoints', keys: ['fromPoint', 'toPoint'], fits: (len, p) => len <= p.max, pick: FIRE_PICK,
+        exclusive: false, sag: fuseSag},
     flames: inst => fuseTips(inst).map(d => ({...pathPoint(inst.state.path, d), r: SPARK_R})),
     create: spec => {
         // Only an outline for placement and taps: a sensor, so it touches nothing.
-        const body = rect(spec.x, spec.y, spec.params.len, FUSE_H, {isStatic: true, isSensor: true, angle: rad(spec.angle ?? 0)});
+        const body = rect(spec.x, spec.y, Math.max(1, lenOf(spec)), FUSE_H, {isStatic: true, isSensor: true, angle: rad(spec.angle ?? 0)});
         return {body, bodies: [body], state: {path: fusePath(spec), burnt: null, endLo: 0, endHi: 0}};
     },
     step: (inst, sim) => {

@@ -10,11 +10,10 @@
     {
       "id": "cord",
       "type": "fuse",
-      "x": 703,
-      "y": 374,
-      "angle": -146,
+      "from": "press",
+      "to": "fuse",
       "params": {
-        "len": 830
+        "max": 900
       }
     },
     {

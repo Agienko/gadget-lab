@@ -9,6 +9,8 @@ import {getPart, normalizeSpec} from "./parts.js";
  * def.link:
  *   points(spec)      → [{x, y}] in board coordinates, by index (null for a missing index):
  *                       where the linked part can be attached on another part
+ *   pointsFrom        instead of points: the name of a def function of the other parts that
+ *                     gives them, def[pointsFrom](spec) (a fuse cord: 'firePoints')
  *   keys              ['fromAxle', 'toAxle'] — spec keys holding the point indexes
  *   fits(len, params) → whether it stretches that far
  *   pick              how close to a point a tap must be to attach to it
@@ -18,6 +20,13 @@ import {getPart, normalizeSpec} from "./parts.js";
 export const isLinked = spec => Boolean(getPart(spec.type).link);
 
 const linkOf = spec => getPart(spec.type).link;
+
+/** Where a link of this kind can be attached on a part (board coordinates, by index). */
+const pointsOn = (link, spec) => {
+    if (link.points) return link.points(spec);
+    const of = getPart(spec.type)[link.pointsFrom];
+    return of ? of(normalizeSpec(spec)) : [];
+};
 
 const pointKey = (id, index) => `${id}#${index ?? 0}`;
 
@@ -40,7 +49,7 @@ export const busyPoints = (type, specs) => {
 export const linkPoints = (type, specs, {all = false} = {}) => {
     const link = getPart(type).link;
     const busy = link.exclusive && !all ? busyPoints(type, specs) : new Set();
-    return specs.flatMap(s => (isLinked(s) ? [] : link.points(s).flatMap((p, index) =>
+    return specs.flatMap(s => (isLinked(s) ? [] : pointsOn(link, s).flatMap((p, index) =>
         (p && !busy.has(pointKey(s.id, index)) ? [{id: s.id, index, x: p.x, y: p.y}] : []))));
 };
 
@@ -59,8 +68,8 @@ export const linkPointAt = (type, specs, p, except = null, options = {}) => {
 export const linkEnds = (spec, byId) => {
     const link = linkOf(spec);
     const [fromKey, toKey] = link.keys;
-    const a = byId.get(spec.from) && link.points(byId.get(spec.from))[spec[fromKey] ?? 0];
-    const b = byId.get(spec.to) && link.points(byId.get(spec.to))[spec[toKey] ?? 0];
+    const a = byId.get(spec.from) && pointsOn(link, byId.get(spec.from))[spec[fromKey] ?? 0];
+    const b = byId.get(spec.to) && pointsOn(link, byId.get(spec.to))[spec[toKey] ?? 0];
     return a && b ? [a, b] : null;
 };
 

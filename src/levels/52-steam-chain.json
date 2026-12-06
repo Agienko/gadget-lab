@@ -10,12 +10,8 @@
     {
       "id": "cord",
       "type": "fuse",
-      "x": 325,
-      "y": 846,
-      "angle": 0,
-      "params": {
-        "len": 270
-      }
+      "from": "btn",
+      "to": "fire"
     },
     {
       "id": "ballA",

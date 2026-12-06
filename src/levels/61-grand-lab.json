@@ -10,12 +10,8 @@
     {
       "id": "cord",
       "type": "fuse",
-      "x": 506,
-      "y": 580,
-      "angle": 127,
-      "params": {
-        "len": 629
-      }
+      "from": "btn",
+      "to": "candle"
     },
     {
       "id": "mball",

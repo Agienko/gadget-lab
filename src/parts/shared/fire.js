@@ -9,6 +9,8 @@ const {Composite, Query} = Matter;
  *   def.flames(inst) → [{x, y, r}]   flames burning right now (candle, rocket exhaust)
  *   def.light(inst)  → {x, y, range} | null   light shining right now (bulb, lamp)
  * and keeps them in sim.flames / sim.lights, each with its inst.
+ * Parts a fuse cord can be put on name where (in build mode, from the spec):
+ *   def.firePoints(spec) → [{x, y}]   board coordinates (candle wick, piezo spark, rocket tail, rope)
  */
 
 /** A point given in a part's own frame (angle 0) → board coordinates. */

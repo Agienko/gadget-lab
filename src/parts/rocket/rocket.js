@@ -1,6 +1,6 @@
 import {GRAVITY_SCALE} from "../../constants/constants.js";
 import {Body, isActiveBody, rad, rect, Vector} from "../shared/physics.js";
-import {flameAt, onBody} from "../shared/fire.js";
+import {flameAt, onBody, toWorld} from "../shared/fire.js";
 
 export const ROCKET_W = 96, ROCKET_H = 30;
 /** Thrust in units of the rocket's weight, and how long the fuel lasts (physics steps of 1/120 s). */
@@ -29,6 +29,8 @@ export default {
     rotatable: true,
     defaults: {touch: true},
     size: () => ({w: ROCKET_W + 12, h: ROCKET_H + 14}),
+    /** A fuse cord goes on the rocket's own fuse at the tail. */
+    firePoints: spec => [toWorld(spec, {x: TAIL_X, y: 0})],
     flames: inst => (inst.state.burning ? [{...onBody(inst.body, EXHAUST), r: EXHAUST.r}] : []),
     create: spec => {
         const body = rect(spec.x, spec.y, ROCKET_W, ROCKET_H, {

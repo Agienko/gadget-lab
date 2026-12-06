@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {Simulation} from '../src/sim/simulation.js';
+import {linkFits, linkPoints, resolveLinks} from '../src/sim/links.js';
 
 const run = (specs, seconds) => {
     const sim = new Simulation(specs);
@@ -136,12 +137,43 @@ describe('solar panel', () => {
     });
 });
 
+const cord = (id, from, to, more = {}) => ({id, type: 'fuse', from, to, ...more});
+
 describe('fuse cord', () => {
+    it('goes on fire points: candle wick, piezo spark, rocket tail, rope', () => {
+        const specs = [
+            {id: 'c', type: 'candle', x: 300, y: 600},
+            {id: 'p', type: 'piezo', x: 600, y: 600, params: {side: -1}},
+            {id: 'r', type: 'rocket', x: 900, y: 400},
+            {id: 'rope', type: 'rope', x: 1200, y: 300},
+            {id: 'w', type: 'wall', x: 1400, y: 600}
+        ];
+        expect(linkPoints('fuse', specs).map(p => [p.id, Math.round(p.x), Math.round(p.y)])).toEqual([
+            ['c', 300, 574], ['p', 538, 564], ['r', 852, 400], ['rope', 1200, 300]
+        ]);
+    });
+
+    it('a point holds several cords', () => {
+        const specs = [
+            {id: 'c', type: 'candle', x: 300, y: 600},
+            {id: 'a', type: 'candle', x: 600, y: 600, params: {lit: false}},
+            cord('f1', 'c', 'a')
+        ];
+        expect(linkPoints('fuse', specs)).toHaveLength(2);
+    });
+
+    it('reaches only up to max', () => {
+        const near = resolveLinks([{id: 'c', type: 'candle', x: 300, y: 600}, {id: 'a', type: 'candle', x: 900, y: 600}, cord('f', 'c', 'a')]);
+        expect(linkFits(near.find(s => s.id === 'f'))).toBe(true);
+        const far = resolveLinks([{id: 'c', type: 'candle', x: 100, y: 600}, {id: 'a', type: 'candle', x: 900, y: 600}, cord('f', 'c', 'a')]);
+        expect(linkFits(far.find(s => s.id === 'f'))).toBe(false);
+    });
+
     it('a candle lights a fuse, the fire runs along it and lights a candle at the far end', () => {
         const parts = [
             {id: 'c1', type: 'candle', x: 300, y: 600},
-            {id: 'f', type: 'fuse', x: 460, y: 560, params: {len: 300}},
-            {id: 'c2', type: 'candle', x: 650, y: 600, params: {lit: false}}
+            {id: 'c2', type: 'candle', x: 650, y: 600, params: {lit: false}},
+            cord('f', 'c1', 'c2')
         ];
         const early = run(parts, 1);
         expect(early.get('f').state.burnt).toBeTruthy();
@@ -152,8 +184,44 @@ describe('fuse cord', () => {
     });
 
     it('a fuse nobody lights stays whole', () => {
-        const sim = run([{id: 'f', type: 'fuse', x: 460, y: 560}, {id: 'c', type: 'candle', x: 900, y: 600}], 2);
+        const sim = run([
+            {id: 'a', type: 'candle', x: 300, y: 600, params: {lit: false}},
+            {id: 'b', type: 'candle', x: 650, y: 600, params: {lit: false}},
+            cord('f', 'a', 'b')
+        ], 2);
         expect(sim.get('f').state.burnt).toBe(null);
+    });
+
+    it('a flame under the middle of a cord lights it, and the fire runs to both ends', () => {
+        const sim = run([
+            {id: 'a', type: 'candle', x: 300, y: 600, params: {lit: false}},
+            {id: 'b', type: 'candle', x: 900, y: 600, params: {lit: false}},
+            // The cord sags 12 + 600 * 0.12 = 84 px: its middle hangs in this flame.
+            {id: 'mid', type: 'candle', x: 600, y: 696},
+            cord('f', 'a', 'b')
+        ], 3);
+        expect(sim.get('a').state.lit).toBe(true);
+        expect(sim.get('b').state.lit).toBe(true);
+    });
+
+    it('a cord on a rope burns it through', () => {
+        const sim = run([
+            {id: 'c', type: 'candle', x: 300, y: 600},
+            {id: 'rope', type: 'rope', x: 700, y: 300, params: {len: 300}},
+            {id: 'ball', type: 'ball', x: 700, y: 450},
+            cord('f', 'c', 'rope')
+        ], 4);
+        expect(sim.get('rope').state.cut).toBeTruthy();
+        expect(sim.get('ball').body.position.y).toBeGreaterThan(600);
+    });
+
+    it('a cord lights a rocket at its tail', () => {
+        const sim = run([
+            {id: 'c', type: 'candle', x: 300, y: 600},
+            {id: 'r', type: 'rocket', x: 700, y: 500, params: {touch: false}},
+            cord('f', 'c', 'r')
+        ], 4);
+        expect(sim.get('r').state.frozen).toBe(false);
     });
 });
 
@@ -161,7 +229,8 @@ describe('piezo button', () => {
     it('a ball pressing it makes a spark that lights a fuse at its post; resting on it, no more sparks', () => {
         const parts = [
             {id: 'p', type: 'piezo', x: 500, y: 600},
-            {id: 'f', type: 'fuse', x: 670, y: 566, params: {len: 200}}
+            {id: 'c', type: 'candle', x: 800, y: 600, params: {lit: false}},
+            cord('f', 'p', 'c')
         ];
         expect(run(parts, 1).get('f').state.burnt).toBe(null);
         const sim = run([...parts, {id: 'b', type: 'ball', x: 490, y: 450}], 3);
@@ -173,7 +242,8 @@ describe('piezo button', () => {
     it('sparks on the left with side -1', () => {
         const sim = run([
             {id: 'p', type: 'piezo', x: 500, y: 600, params: {side: -1}},
-            {id: 'f', type: 'fuse', x: 330, y: 566, params: {len: 200}},
+            {id: 'c', type: 'candle', x: 200, y: 600, params: {lit: false}},
+            cord('f', 'p', 'c'),
             {id: 'b', type: 'ball', x: 510, y: 450}
         ], 2);
         expect(sim.get('f').state.burnt).toBeTruthy();

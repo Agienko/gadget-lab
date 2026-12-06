@@ -69,13 +69,15 @@ const hitAreaOf = (spec, path) => {
     return new Polygon([...top, ...bottom]);
 };
 
-const poseOf = spec => `${spec.x}|${spec.y}|${spec.angle}|${spec.params.len}`;
+const poseOf = spec => `${spec.x}|${spec.y}|${spec.angle}|${spec.len}`;
 
 /** Draw the cord as it hangs for the spec now; the art stays on the board's axes so it sags down on screen. */
 const redraw = view => {
     const spec = view.spec;
     const o = {x: spec.x ?? 0, y: spec.y ?? 0};
     view.look.path = fusePath(spec);
+    // The board outlines a selected cord along its curve (like a wire).
+    view.rope = Number.isFinite(spec.y) ? {pts: view.look.path.pts} : null;
     view.look.pose = poseOf(spec);
     view.art.rotation = -rad(spec.angle ?? 0);
     // Icons have no place on the board: centre the cord on its sag.

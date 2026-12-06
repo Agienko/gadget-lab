@@ -7,9 +7,9 @@ import {audio} from "../audio/audio.js";
 export const previewSag = len => Math.min(80, 20 + len * 0.12);
 
 /**
- * Putting a belt or a wire on: tap it in the inventory, the points it can go on
- * light up (axles for a belt, contacts for a wire), tap the first point, then the
- * second; a tap off any point cancels.
+ * Putting a belt, a wire or a fuse cord on: tap it in the inventory, the points it can
+ * go on light up (axles for a belt, contacts for a wire, fire points for a cord), tap
+ * the first point, then the second; a tap off any point cancels.
  * A wire goes only on free contacts (one wire per contact); a tap on a taken one says so.
  * Sends board event 'attach' {type, step} with the step ('first' | 'second' | 'far' | 'busy' | null) for hints.
  * The board creates the part itself through onPlace({type, params, item, from, to}).
@@ -83,13 +83,15 @@ export class LinkTool {
         this.onPlace({type, params, item, from, to: point});
     }
 
-    /** Glowing points, and the belt or wire being stretched towards the pointer once the first point is picked. */
+    /** Glowing points, and the belt, wire or cord being stretched towards the pointer once the first point is picked. */
     draw(pointer) {
         const g = this.layer.clear();
         const pick = this.pick;
         if (!pick) return;
-        const wire = pick.type === 'wire';
-        const r = wire ? 22 : 34;
+        const link = getPart(pick.type).link;
+        // A wire or a cord hangs down between its ends; a belt goes straight.
+        const sagOf = pick.type === 'wire' ? previewSag : link.sag;
+        const r = sagOf ? 22 : 34;
         for (const a of linkPoints(pick.type, this.board.specs)) {
             if (a.id === pick.from?.id) continue;
             g.circle(a.x, a.y, r).fill({color: COLORS.primary, alpha: 0.18}).stroke({width: 5, color: COLORS.primary});
@@ -101,12 +103,12 @@ export class LinkTool {
         const target = linkPointAt(pick.type, this.board.specs, pointer, pick.from.id) ?? pointer;
         const ok = this.#fits(pick.from, target);
         const style = {width: 8, color: ok ? COLORS.green : COLORS.red, alpha: 0.75, cap: 'round'};
-        if (!wire) {
+        if (!sagOf) {
             g.moveTo(x, y).lineTo(target.x, target.y).stroke(style);
             return;
         }
-        // A wire hangs down between the two ends.
-        const sag = ok ? previewSag(Math.hypot(target.x - x, target.y - y)) : 0;
+        // The control point of a quadratic curve lies twice as low as the curve's middle.
+        const sag = ok ? sagOf(Math.hypot(target.x - x, target.y - y)) : 0;
         g.moveTo(x, y).quadraticCurveTo((x + target.x) / 2, (y + target.y) / 2 + sag * 2, target.x, target.y).stroke(style);
     }
 }

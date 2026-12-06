@@ -23,6 +23,8 @@ export default {
     rotatable: false,
     defaults: {lit: true},
     size: () => ({w: CANDLE_W + 10, h: 100}),
+    /** A fuse cord goes on the wick (src/parts/fuse). */
+    firePoints: spec => [{x: spec.x, y: spec.y + WAX_TOP - 6}],
     flames: inst => (inst.state.lit ? [{x: inst.spec.x, y: inst.spec.y + FLAME_Y, r: FLAME_R}] : []),
     create: spec => {
         const wax = rect(spec.x, spec.y + WAX_TOP + CANDLE_H / 2, CANDLE_W, CANDLE_H, {isStatic: true, chamfer: {radius: 4}});

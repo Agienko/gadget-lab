@@ -67,6 +67,8 @@ export default {
     resizable: ['len'],
     defaults: {len: 200},
     size: p => ({w: 30, h: p.len}),
+    /** A fuse cord goes on the middle of the rope: its fire burns the rope through. */
+    firePoints: spec => [{x: spec.x, y: spec.y}],
     create: spec => {
         // Only an outline for placement checks: the rope itself is a constraint
         // made in tieUp(), and nothing bumps into it.

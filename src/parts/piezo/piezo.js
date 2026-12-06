@@ -25,6 +25,8 @@ export default {
     rotatable: true,
     defaults: {side: 1},
     size: () => ({w: 2 * (POST_X + POST_W / 2), h: 60}),
+    /** A fuse cord goes where the spark jumps. */
+    firePoints: spec => [toWorld(spec, sparkPoint(spec.params))],
     flames: inst => (inst.state.spark > 0 ? [{...toWorld(inst.spec, sparkPoint(inst.spec.params)), r: SPARK_R}] : []),
     create: spec => {
         const {x, y} = spec, side = spec.params.side;

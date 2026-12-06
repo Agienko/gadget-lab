@@ -7,33 +7,193 @@
   "hint": "Дошку — від гірки до кнопки. Ремінь — з колеса двигуна на генератор. Дріт — від вільного контакту генератора до вільного контакту мотора.",
   "theme": "workshop",
   "parts": [
-    {"id": "cord", "type": "fuse", "x": 448, "y": 590, "angle": 132, "params": {"len": 642}},
-    {"id": "ball", "type": "ball", "x": 70, "y": 80},
-    {"id": "slope", "type": "plank", "x": 170, "y": 190, "angle": 25, "params": {"len": 260}},
-    {"id": "btn", "type": "piezo", "x": 605, "y": 380, "params": {"side": 1}},
-    {"id": "shelf", "type": "wall", "x": 620, "y": 412, "params": {"w": 160, "h": 24}},
-    {"id": "stopper", "type": "wall", "x": 690, "y": 360, "params": {"w": 20, "h": 80}},
-    {"id": "engine", "type": "steamEngine", "x": 220, "y": 810},
-    {"id": "candle", "type": "candle", "x": 190, "y": 850, "params": {"lit": false}},
-    {"id": "gen", "type": "generator", "x": 520, "y": 845},
-    {"id": "motor", "type": "motor", "x": 800, "y": 420},
-    {"id": "stand", "type": "wall", "x": 800, "y": 488, "params": {"w": 120, "h": 24}},
-    {"id": "cradle", "type": "wall", "x": 730, "y": 336, "params": {"w": 20, "h": 60}},
-    {"id": "heavy", "type": "heavyBall", "x": 780, "y": 270},
-    {"id": "w3", "type": "wire", "from": "gen", "fromPole": 1, "to": "motor", "toPole": 1},
-    {"id": "bump", "type": "wall", "x": 1160, "y": 140, "params": {"w": 20, "h": 240}},
-    {"id": "s1", "type": "star", "x": 960, "y": 90},
-    {"id": "s2", "type": "star", "x": 1090, "y": 500},
-    {"id": "basket", "type": "basket", "x": 1090, "y": 840, "params": {"accept": "metal"}}
+    {
+      "id": "cord",
+      "type": "fuse",
+      "from": "btn",
+      "to": "candle"
+    },
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 70,
+      "y": 80
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 170,
+      "y": 190,
+      "angle": 25,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "id": "btn",
+      "type": "piezo",
+      "x": 605,
+      "y": 380,
+      "params": {
+        "side": 1
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 620,
+      "y": 412,
+      "params": {
+        "w": 160,
+        "h": 24
+      }
+    },
+    {
+      "id": "stopper",
+      "type": "wall",
+      "x": 690,
+      "y": 360,
+      "params": {
+        "w": 20,
+        "h": 80
+      }
+    },
+    {
+      "id": "engine",
+      "type": "steamEngine",
+      "x": 220,
+      "y": 810
+    },
+    {
+      "id": "candle",
+      "type": "candle",
+      "x": 190,
+      "y": 850,
+      "params": {
+        "lit": false
+      }
+    },
+    {
+      "id": "gen",
+      "type": "generator",
+      "x": 520,
+      "y": 845
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 800,
+      "y": 420
+    },
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 800,
+      "y": 488,
+      "params": {
+        "w": 120,
+        "h": 24
+      }
+    },
+    {
+      "id": "cradle",
+      "type": "wall",
+      "x": 730,
+      "y": 336,
+      "params": {
+        "w": 20,
+        "h": 60
+      }
+    },
+    {
+      "id": "heavy",
+      "type": "heavyBall",
+      "x": 780,
+      "y": 270
+    },
+    {
+      "id": "w3",
+      "type": "wire",
+      "from": "gen",
+      "fromPole": 1,
+      "to": "motor",
+      "toPole": 1
+    },
+    {
+      "id": "bump",
+      "type": "wall",
+      "x": 1160,
+      "y": 140,
+      "params": {
+        "w": 20,
+        "h": 240
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 960,
+      "y": 90
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1090,
+      "y": 500
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1090,
+      "y": 840,
+      "params": {
+        "accept": "metal"
+      }
+    }
   ],
   "inventory": [
-    {"type": "plank", "params": {"len": 260}, "count": 1},
-    {"type": "belt", "params": {"max": 600}, "count": 1},
-    {"type": "wire", "count": 1}
+    {
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 600
+      },
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 1
+    }
   ],
   "solution": [
-    {"type": "plank", "x": 410, "y": 300, "angle": 15, "params": {"len": 260}},
-    {"id": "b1", "type": "belt", "from": "engine", "to": "gen", "params": {"max": 600}},
-    {"type": "wire", "from": "gen", "to": "motor"}
+    {
+      "type": "plank",
+      "x": 410,
+      "y": 300,
+      "angle": 15,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "id": "b1",
+      "type": "belt",
+      "from": "engine",
+      "to": "gen",
+      "params": {
+        "max": 600
+      }
+    },
+    {
+      "type": "wire",
+      "from": "gen",
+      "to": "motor"
+    }
   ]
 }

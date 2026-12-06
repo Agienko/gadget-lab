@@ -59,7 +59,7 @@ export const ACCEPT_NAMES = {
     any: 'будь-що'
 };
 
-/** Hints while putting a belt or a wire on (board event 'attach'), by part type and step. */
+/** Hints while putting a belt, a wire or a fuse cord on (board event 'attach'), by part type and step. */
 export const ATTACH_HINTS = {
     belt: {
         first: 'Натисни на вал, на який надіти ремінь',
@@ -71,6 +71,11 @@ export const ATTACH_HINTS = {
         second: 'Тепер натисни на другий контакт',
         far: 'Задалеко — дроту не вистачить',
         busy: 'Тут уже є дріт — вибери вільний контакт'
+    },
+    fuse: {
+        first: 'Натисни на вогняну точку: гніт свічки, іскру кнопки, хвіст ракети або мотузку',
+        second: 'Тепер натисни на другу вогняну точку',
+        far: 'Задалеко — шнура не вистачить'
     }
 };
 

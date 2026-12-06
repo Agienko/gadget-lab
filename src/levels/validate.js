@@ -3,6 +3,8 @@ import {insideWorld} from "../sim/placement.js";
 import {isLinked, resolveLinks} from "../sim/links.js";
 import {getPart} from "../sim/parts.js";
 
+const LINK_NAMES = {wire: 'Дріт', fuse: 'Шнур', belt: 'Ремінь'};
+
 /** Points that hold more than one part of an exclusive link type (two wires on one contact): ['bat#0', ...]. */
 export const crowdedPoints = specs => {
     const seen = new Set(), crowded = new Set();
@@ -28,7 +30,7 @@ export const validateLevel = level => {
     const ids = new Set();
     for (const part of level.parts) {
         if (PARTS[part.type] && isLinked(part) && !(level.parts.some(p => p.id === part.from) && level.parts.some(p => p.id === part.to))) {
-            errors.push(`${part.type === 'wire' ? 'Дріт' : 'Ремінь'} ${part.id} не під'єднаний до деталей`);
+            errors.push(`${LINK_NAMES[part.type] ?? 'Ремінь'} ${part.id} не під'єднаний до деталей`);
         }
     }
     for (const point of crowdedPoints(level.parts)) errors.push(`На контакті ${point} більше одного дроту`);

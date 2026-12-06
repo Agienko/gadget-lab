@@ -417,9 +417,9 @@ export class Board extends Container {
         const g = this.selOutline.clear();
         g.position.set(spec.x, spec.y);
         g.rotation = a;
-        const rope = spec.type === 'wire' && this.views.get(spec.id)?.rope;
+        const rope = isLinked(spec) && this.views.get(spec.id)?.rope;
         if (rope) {
-            // A wire is outlined along its curve.
+            // A wire or a fuse cord is outlined along its curve.
             g.position.set(0, 0);
             g.rotation = 0;
             g.moveTo(rope.pts[0].x, rope.pts[0].y);
