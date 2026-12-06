@@ -129,6 +129,19 @@ export const starShape = (g, r, fill, stroke) => {
     return g.poly(pts).fill(fill).stroke({width: r * 0.14, color: stroke, join: 'round'});
 };
 
+/** Small toothed gear with a hole, r = outer radius (difficulty marks on level cards). */
+export const gearShape = (g, r, fill, teeth = 8) => {
+    const pts = [];
+    const inner = r * 0.74, step = Math.PI * 2 / teeth;
+    for (let i = 0; i < teeth; i++) {
+        const a = i * step - Math.PI / 2;
+        for (const [da, rr] of [[-0.3, inner], [-0.18, r], [0.18, r], [0.3, inner]]) {
+            pts.push(Math.cos(a + da * step * 1.6) * rr, Math.sin(a + da * step * 1.6) * rr);
+        }
+    }
+    return g.poly(pts).fill(fill).circle(0, 0, r * 0.3).cut();
+};
+
 /** Chunky rounded button with a 3D edge, icon and/or label. */
 export class UIButton extends Container {
     constructor({label = '', icon, width = 200, height = 90, color = COLORS.primary, dark = COLORS.primaryDark,

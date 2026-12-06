@@ -22,6 +22,10 @@ describe('built-in levels', () => {
                 expect(validateLevel(level)).toEqual([]);
             });
 
+            it('has a difficulty of 1–5 gears (node scripts/rate-levels.js --write)', () => {
+                expect([1, 2, 3, 4, 5]).toContain(level.difficulty);
+            });
+
             it('solution uses only inventory parts and fits on the board', () => {
                 const left = (level.inventory ?? []).map(i => ({...i}));
                 const laid = resolveBelts([...level.parts, ...solution]);

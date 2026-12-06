@@ -29,7 +29,7 @@ npm run pack-assets  # pack assets-source/ into public/assets (for future real a
 | `src/scenes/` | Menu, level select, play, editor |
 | `src/levels/*.json` | Built-in levels, loaded in file-name order |
 | `src/audio/audio.js` | Synthesised sounds registered in @pixi/sound (aliases can be replaced with files) |
-| `scripts/` | Dev tools: `sim-level.js` (run a level headless), `search-solution.js` (find working placements), `trace.mjs` (print a part's path for a given solution) |
+| `scripts/` | Dev tools: `sim-level.js` (run a level headless), `search-solution.js` (find working placements), `trace.mjs` (print a part's path for a given solution), `rate-levels.js` (rate level difficulty 1–5 gears; `--write` stores it in the level JSON — run after adding or changing a level) |
 
 Screen: fixed 1920×1080 landscape, scaled to fit. On phones in portrait an overlay asks to rotate.
 

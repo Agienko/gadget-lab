@@ -4,7 +4,8 @@ import {DESIGN_WIDTH} from "../constants/constants.js";
 import {BUILTIN_LEVELS} from "../levels/index.js";
 import {progress} from "../game/progress.js";
 import {COLORS, text} from "../ui/theme.js";
-import {destroyDeep, Dialog, drawIcon, panel, starShape, UIButton} from "../ui/widgets.js";
+import {destroyDeep, Dialog, drawIcon, gearShape, panel, starShape, UIButton} from "../ui/widgets.js";
+import {gearsOf} from "../levels/difficulty.js";
 import {audio} from "../audio/audio.js";
 import {newLevel} from "./editor-scene.js";
 
@@ -89,8 +90,9 @@ export class LevelSelectScene extends Container {
         const c = new Container();
         c.addChild(panel(CARD_W, CARD_H, {color: locked ? 0xd6dcef : COLORS.panel}));
         const num = text(custom ? '★' : String(index + 1), {size: 64, color: locked ? COLORS.grey : COLORS.primary});
-        num.position.set(CARD_W / 2, 64);
+        num.position.set(CARD_W / 2, 78);
         c.addChild(num);
+        this.#gears(c, gearsOf(level), locked);
         const name = text(level.name ?? 'Без назви', {size: 28, color: locked ? COLORS.greyDark : COLORS.ink, wrap: CARD_W - 30});
         name.position.set(CARD_W / 2, 134);
         c.addChild(name);
@@ -124,6 +126,17 @@ export class LevelSelectScene extends Container {
             c.addChild(edit, del);
         }
         return c;
+    }
+
+    /** Difficulty: 1–5 gears along the top of a card. */
+    #gears(card, count, locked) {
+        const [on, off] = locked ? [COLORS.greyDark, 0xbfc8dd] : [COLORS.primary, 0xe2e8f0];
+        for (let i = 0; i < 5; i++) {
+            const g = gearShape(new Graphics(), 14, i < count ? on : off);
+            g.position.set(CARD_W / 2 + (i - 2) * 34, 28);
+            g.rotation = i * 0.35;
+            card.addChild(g);
+        }
     }
 
     #createCard() {
