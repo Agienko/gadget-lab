@@ -149,25 +149,25 @@ const draw = view => {
     const glow = view.parts.glow.clear();
     if (view.look.powered) {
         tracePath(glow, pts, ox, oy);
-        glow.stroke({width: WIRE_H + 12, color: CURRENT, alpha: 0.35 + 0.25 * Math.sin(performance.now() / 90), cap: 'round', join: 'round'});
+        glow.stroke({width: WIRE_H + 10, color: CURRENT, alpha: 0.35 + 0.25 * Math.sin(performance.now() / 90), cap: 'round', join: 'round'});
     }
     const [main, dark] = spec.len === undefined ? COLORS[0] : colorOf(spec.id);
     const g = view.parts.cable.clear();
     tracePath(g, pts, ox, oy);
-    g.stroke({width: WIRE_H + 4, color: dark, cap: 'round', join: 'round'});
+    g.stroke({width: WIRE_H + 3, color: dark, cap: 'round', join: 'round'});
     tracePath(g, pts, ox, oy);
     g.stroke({width: WIRE_H, color: main, cap: 'round', join: 'round'});
     // A shine along the top of the insulation.
-    tracePath(g, pts.map(p => ({x: p.x, y: p.y - 2})), ox, oy);
-    g.stroke({width: 2, color: 0xffffff, alpha: 0.35, cap: 'round', join: 'round'});
+    tracePath(g, pts.map(p => ({x: p.x, y: p.y - 1})), ox, oy);
+    g.stroke({width: 1.5, color: 0xffffff, alpha: 0.35, cap: 'round', join: 'round'});
     // Copper plugs on both ends.
     for (const p of [pts[0], pts[pts.length - 1]]) {
-        g.circle(p.x - ox, p.y - oy, 7).fill(COPPER).stroke({width: 2, color: COPPER_DARK});
+        g.circle(p.x - ox, p.y - oy, 5.5).fill(COPPER).stroke({width: 2, color: COPPER_DARK});
     }
     const sparks = view.parts.sparks.clear();
     for (const t of view.look.sparks ?? []) {
         const p = pointAt(pts, t);
-        sparks.circle(p.x - ox, p.y - oy, 4);
+        sparks.circle(p.x - ox, p.y - oy, 3);
     }
     sparks.fill(0xffffff);
 };

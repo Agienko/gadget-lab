@@ -1,7 +1,7 @@
 import {rad, rect} from "../shared/physics.js";
 import {terminalsOf} from "../../sim/circuit.js";
 
-export const WIRE_H = 10;
+export const WIRE_H = 6;
 /** Shortest wire: two contacts closer than this simply touch. */
 export const WIRE_MIN = 0;
 /** How close to a contact a tap must be to put a wire on it. */
