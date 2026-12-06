@@ -1,0 +1,269 @@
+{
+  "id": "air-mail",
+  "name": "Повітряна пошта",
+  "difficulty": 4,
+  "goal": "Закинь м'яч у кошик і засвіти лампочку.",
+  "intro": "Кулька на мотузці хоче полетіти! Перепали мотузку — кулька натисне кнопку під стелею. Але мотор закрутиться, лише коли збереш усе коло: батарея, мотор, лампочка і кнопка.",
+  "hint": "Місток — у прірву перед мотором. Шнур — від свічки до мотузки з кулькою. Дроти по колу: батарея — мотор, мотор — лампочка, лампочка — кнопка (довгий дріт), кнопка — батарея (найдовший).",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 130,
+      "y": 480
+    },
+    {
+      "id": "slope",
+      "type": "plank",
+      "x": 260,
+      "y": 600,
+      "angle": 15,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 150,
+      "y": 875
+    },
+    {
+      "id": "stand",
+      "type": "wall",
+      "x": 470,
+      "y": 865,
+      "params": {
+        "w": 100,
+        "h": 30
+      }
+    },
+    {
+      "id": "fire",
+      "type": "candle",
+      "x": 470,
+      "y": 800,
+      "params": {
+        "lit": true
+      }
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 620,
+      "y": 820
+    },
+    {
+      "id": "ceiling",
+      "type": "plank",
+      "x": 850,
+      "y": 120,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "pb",
+      "type": "pushButton",
+      "x": 850,
+      "y": 151,
+      "angle": 180
+    },
+    {
+      "id": "stopperL",
+      "type": "wall",
+      "x": 785,
+      "y": 180,
+      "params": {
+        "w": 20,
+        "h": 120
+      }
+    },
+    {
+      "id": "stopperR",
+      "type": "wall",
+      "x": 915,
+      "y": 180,
+      "params": {
+        "w": 20,
+        "h": 120
+      }
+    },
+    {
+      "id": "tower",
+      "type": "wall",
+      "x": 1100,
+      "y": 820,
+      "params": {
+        "w": 180,
+        "h": 160
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1100,
+      "y": 680
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 800,
+      "y": 845,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "rope",
+      "type": "rope",
+      "x": 850,
+      "y": 760,
+      "angle": 180,
+      "params": {
+        "len": 200
+      }
+    },
+    {
+      "id": "balloon",
+      "type": "balloon",
+      "x": 850,
+      "y": 660
+    },
+    {
+      "id": "spikes",
+      "type": "spikes",
+      "x": 950,
+      "y": 885,
+      "params": {
+        "w": 100
+      }
+    },
+    {
+      "id": "shelfD1",
+      "type": "wall",
+      "x": 1420,
+      "y": 320,
+      "params": {
+        "w": 140,
+        "h": 20
+      }
+    },
+    {
+      "id": "shelfD2",
+      "type": "wall",
+      "x": 1500,
+      "y": 540,
+      "params": {
+        "w": 140,
+        "h": 20
+      }
+    },
+    {
+      "id": "post",
+      "type": "wall",
+      "x": 1565,
+      "y": 760,
+      "params": {
+        "w": 40,
+        "h": 280
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 675,
+      "y": 619
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 850,
+      "y": 300
+    },
+    {
+      "id": "s3",
+      "type": "star",
+      "x": 900,
+      "y": 500
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 160
+      },
+      "count": 1
+    },
+    {
+      "type": "fuse",
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 2
+    },
+    {
+      "type": "wire",
+      "params": {
+        "max": 900
+      },
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "params": {
+        "max": 1200
+      },
+      "count": 1
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 480,
+      "y": 710,
+      "angle": 15,
+      "params": {
+        "len": 160
+      }
+    },
+    {
+      "type": "fuse",
+      "from": "fire",
+      "to": "rope"
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "motor"
+    },
+    {
+      "type": "wire",
+      "from": "motor",
+      "fromPole": 1,
+      "to": "bulb"
+    },
+    {
+      "type": "wire",
+      "from": "bulb",
+      "fromPole": 1,
+      "to": "pb",
+      "params": {
+        "max": 900
+      }
+    },
+    {
+      "type": "wire",
+      "from": "pb",
+      "fromPole": 1,
+      "to": "bat",
+      "params": {
+        "max": 1200
+      }
+    }
+  ]
+}

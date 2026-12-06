@@ -1,0 +1,52 @@
+{
+  "id": "final-exam",
+  "name": "Великий іспит",
+  "difficulty": 5,
+  "goal": "Запусти ракету до кнопки під стелею.",
+  "intro": "Фінальний іспит Лабораторії гаджетів! Іскра, вогонь, пара, струм, світло, сонячна панель, мотор, шестерні, стрічка — і ракета. Збери найдовший ланцюжок, який тільки бачила лабораторія!",
+  "hint": "Місток — до п'єзокнопки, шнур — до свічки під котлом. Ремінь: двигун — генератор. Панель — під лампочкою, дроти — до мотора. Ремінь: мотор — перша шестерня, далі дві шестерні в ряд до третьої, а з неї ремінь — на стрічку.",
+  "theme": "lab",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 100, "y": 150},
+    {"id": "slide", "type": "plank", "x": 220, "y": 260, "angle": 20, "params": {"len": 300}},
+    {"id": "ledge", "type": "wall", "x": 640, "y": 420, "params": {"w": 160, "h": 20}},
+    {"id": "stop", "type": "wall", "x": 710, "y": 380, "params": {"w": 20, "h": 60}},
+    {"id": "press", "type": "piezo", "x": 652, "y": 390, "params": {"side": 1}},
+    {"id": "wick", "type": "candle", "x": 270, "y": 850, "params": {"lit": false}},
+    {"id": "engine", "type": "steamEngine", "x": 300, "y": 810},
+    {"id": "gen", "type": "generator", "x": 620, "y": 845},
+    {"id": "pillar", "type": "wall", "x": 800, "y": 760, "params": {"w": 40, "h": 280}},
+    {"id": "bulb", "type": "bulb", "x": 800, "y": 577, "params": {"goal": true}},
+    {"id": "w1", "type": "wire", "from": "gen", "to": "bulb"},
+    {"id": "w2", "type": "wire", "from": "gen", "fromPole": 1, "to": "bulb", "toPole": 1},
+    {"id": "motor", "type": "motor", "x": 1250, "y": 844},
+    {"id": "g3", "type": "gear", "x": 1310, "y": 700, "params": {"r": 40}},
+    {"id": "conv", "type": "conveyor", "x": 1250, "y": 520, "params": {"driven": true}},
+    {"id": "ball2", "type": "ball", "x": 1150, "y": 473},
+    {"id": "rocket", "type": "rocket", "x": 1520, "y": 830, "angle": -90},
+    {"id": "goalBtn", "type": "button", "x": 1545, "y": 100, "angle": 180, "params": {"goal": true}},
+    {"id": "s1", "type": "star", "x": 520, "y": 330},
+    {"id": "s2", "type": "star", "x": 1300, "y": 470},
+    {"id": "s3", "type": "star", "x": 1520, "y": 400}
+  ],
+  "inventory": [
+    {"type": "plank", "params": {"len": 160}, "count": 1},
+    {"type": "fuse", "params": {"max": 900}, "count": 1},
+    {"type": "belt", "params": {"max": 500}, "count": 3},
+    {"type": "solarPanel", "count": 1},
+    {"type": "wire", "count": 2},
+    {"type": "gear", "params": {"r": 40}, "count": 2}
+  ],
+  "solution": [
+    {"type": "plank", "x": 490, "y": 375, "angle": 20, "params": {"len": 160}},
+    {"type": "fuse", "from": "press", "to": "wick", "params": {"max": 900}},
+    {"type": "belt", "from": "engine", "to": "gen", "params": {"max": 500}},
+    {"id": "panel", "type": "solarPanel", "x": 1000, "y": 860, "angle": 0},
+    {"type": "wire", "from": "panel", "to": "motor"},
+    {"type": "wire", "from": "panel", "fromPole": 1, "to": "motor", "toPole": 1},
+    {"id": "g1", "type": "gear", "x": 1150, "y": 700, "params": {"r": 40}},
+    {"id": "g2", "type": "gear", "x": 1230, "y": 700, "params": {"r": 40}},
+    {"type": "belt", "from": "motor", "to": "g1", "params": {"max": 500}},
+    {"type": "belt", "from": "g3", "to": "conv", "params": {"max": 500}}
+  ]
+}

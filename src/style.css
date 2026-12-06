@@ -20,6 +20,262 @@ canvas {
   touch-action: none;
 }
 
+#profile-hud[hidden],
+#profile-menu[hidden],
+#profile-menu:not([hidden]) ~ :is(#rotate, .fs-notify, .fs-scrollup) {
+  display: none;
+}
+
+#profile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: clamp(16px, 5vw, 36px);
+  background: rgb(13 17 42 / 42%);
+  color: #fff;
+  font: 600 16px/1.4 "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+.profile-card {
+  width: min(100%, 430px);
+  margin: auto;
+  padding: clamp(20px, 6vw, 32px);
+  background: #22264e;
+  border: 1px solid #676fb5;
+  border-radius: 22px;
+  box-shadow: 0 8px 0 #181b3f, 0 20px 50px #16193885;
+}
+
+#profile-hud {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 3px 4px 3px 6px;
+  border: 1px solid rgb(224 231 255 / 18%);
+  border-radius: 999px;
+  background: rgb(22 26 58 / 78%);
+  color: #e0e7ff;
+  font: 700 12px/1.2 "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+.profile-avatar {
+  flex: none;
+  width: 26px;
+  aspect-ratio: 1;
+  border: 1px solid rgb(224 231 255 / 35%);
+  border-radius: 50%;
+}
+
+#profile-name {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#profile-hud button {
+  flex: none;
+  min-height: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#profile-hud #profile-edit {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 5px 0 0;
+}
+
+#profile-hud button:hover,
+#profile-hud button:focus-visible {
+  background: rgb(224 231 255 / 12%);
+}
+
+@media (pointer: coarse) {
+  #profile-hud button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.profile-card h1 {
+  color: #facc62;
+  font-size: clamp(32px, 8vw, 44px);
+  line-height: 1.1;
+}
+
+.profile-card h2 {
+  margin: 8px 0 22px;
+  font-size: 19px;
+}
+
+.profile-card fieldset {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+}
+
+.profile-card [hidden] {
+  display: none;
+}
+
+.profile-card input,
+.profile-card button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.profile-card input {
+  min-width: 0;
+  margin-bottom: 8px;
+  background: #161a3a;
+  border-color: #676fb5;
+  color: #fff;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.profile-card :is(input, button):focus-visible {
+  outline: 2px solid #facc62;
+  outline-offset: 2px;
+}
+
+.profile-card button {
+  background: #facc62;
+  color: #242046;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.profile-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.profile-card .profile-link {
+  background: transparent;
+  color: #e0e7ff;
+}
+
+#profile-delete {
+  color: #ffb6b6;
+}
+
+#profile-show-hint {
+  justify-self: start;
+  padding-inline: 0;
+  font-size: 13px;
+}
+
+#profile-hint-result {
+  color: #facc62;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#profile-registration:not([hidden]),
+#profile-email-field:not([hidden]),
+#profile-password-field:not([hidden]) {
+  display: grid;
+  gap: 6px;
+}
+
+#profile-registration label span,
+#profile-hint-note {
+  color: #c7d2fe;
+  font-size: 13px;
+}
+
+#profile-registration #profile-hint {
+  margin-bottom: 0;
+}
+
+.profile-card .profile-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.profile-avatars legend {
+  margin-bottom: 6px;
+}
+
+.profile-avatars label {
+  position: relative;
+  cursor: pointer;
+}
+
+.profile-avatars input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+}
+
+.profile-avatars label > span {
+  display: block;
+  width: clamp(42px, 13vw, 60px);
+  aspect-ratio: 1;
+  border: 2px solid #676fb5;
+  border-radius: 50%;
+}
+
+.profile-avatars label > span,
+.profile-avatar {
+  background-image: url('./assets/profile-avatars.webp');
+  background-size: 200% 200%;
+}
+
+.profile-avatars input:checked + span {
+  border-color: #facc62;
+}
+
+.profile-avatars input:focus-visible + span {
+  outline: 2px solid #facc62;
+  outline-offset: 2px;
+}
+
+.profile-avatars label:nth-of-type(2) > span,
+.profile-avatar[data-avatar="1"] { background-position: right top; }
+.profile-avatars label:nth-of-type(3) > span,
+.profile-avatar[data-avatar="2"] { background-position: left bottom; }
+.profile-avatars label:nth-of-type(4) > span,
+.profile-avatar[data-avatar="3"] { background-position: right bottom; }
+
+#profile-error {
+  color: #ffb6b6;
+  font-size: 14px;
+}
+
+.profile-note {
+  margin-top: 12px;
+  color: #c7d2fe;
+  font-size: 13px;
+  text-align: center;
+}
+
 /* Short hint shown when a touch device is held in portrait: the game is
    rotated 90° (see Resizer), so the player just lays the device on its side.
    Fades out by itself or on tap; it never blocks the game. */
@@ -42,9 +298,11 @@ canvas {
   transition: opacity 0.4s ease;
 }
 
-#rotate.show {
-  opacity: 1;
-  pointer-events: auto;
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 #rotate .phone {

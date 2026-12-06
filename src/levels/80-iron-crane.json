@@ -1,0 +1,248 @@
+{
+  "id": "iron-crane",
+  "name": "Залізний кран",
+  "difficulty": 4,
+  "goal": "Підніми вантаж до кнопки.",
+  "intro": "Електромагніт — це кран: доки тече струм, він тримає залізну кулю. М'ячик клацне вимикач — куля впаде у ліве відро і переважить вантаж угору!",
+  "hint": "Дроти ланцюжком: батарея — лампочка — вимикач — друга лампочка — магніт — батарея. Магніт підніме кулю з полички, а м'ячик натисне кнопку на стовпі й вимкне струм. Місток — під кінець верхньої дошки, косу дощечку — під ліве колесо підйомника.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 120,
+      "y": 150
+    },
+    {
+      "id": "ledge",
+      "type": "plank",
+      "x": 250,
+      "y": 250,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 300,
+      "y": 80
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 480,
+      "y": 650,
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 390,
+      "y": 712,
+      "params": {
+        "w": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 390,
+      "y": 657,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 600,
+      "y": 506,
+      "params": {
+        "links": [
+          "sw"
+        ]
+      }
+    },
+    {
+      "id": "pillar",
+      "type": "wall",
+      "x": 600,
+      "y": 713,
+      "params": {
+        "w": 100,
+        "h": 374
+      }
+    },
+    {
+      "id": "mg",
+      "type": "magnet",
+      "x": 740,
+      "y": 150
+    },
+    {
+      "id": "perch",
+      "type": "wall",
+      "x": 675,
+      "y": 320,
+      "params": {
+        "w": 50,
+        "h": 16
+      }
+    },
+    {
+      "id": "hb",
+      "type": "heavyBall",
+      "x": 675,
+      "y": 274
+    },
+    {
+      "id": "catchwall",
+      "type": "wall",
+      "x": 660,
+      "y": 450,
+      "params": {
+        "w": 20,
+        "h": 220
+      }
+    },
+    {
+      "id": "lift",
+      "type": "hoist",
+      "x": 887,
+      "y": 640,
+      "params": {
+        "left": 200,
+        "right": 230,
+        "bucketSide": "both"
+      }
+    },
+    {
+      "id": "weight",
+      "type": "magnetBall",
+      "x": 984,
+      "y": 745
+    },
+    {
+      "id": "goal",
+      "type": "button",
+      "x": 1010,
+      "y": 640,
+      "angle": 180,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "shelf2",
+      "type": "wall",
+      "x": 1050,
+      "y": 515,
+      "params": {
+        "w": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "bulb2",
+      "type": "bulb",
+      "x": 1050,
+      "y": 460,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 500,
+      "y": 330
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 740,
+      "y": 450
+    },
+    {
+      "id": "s3",
+      "type": "star",
+      "x": 984,
+      "y": 770
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 260
+      },
+      "count": 1
+    },
+    {
+      "type": "plank",
+      "params": {
+        "len": 140
+      },
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 5
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 340,
+      "y": 380,
+      "angle": 0,
+      "params": {
+        "len": 260
+      }
+    },
+    {
+      "type": "plank",
+      "x": 740,
+      "y": 590,
+      "angle": 45,
+      "params": {
+        "len": 140
+      }
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "to": "bulb"
+    },
+    {
+      "type": "wire",
+      "from": "bulb",
+      "fromPole": 1,
+      "to": "sw"
+    },
+    {
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "bulb2"
+    },
+    {
+      "type": "wire",
+      "from": "bulb2",
+      "fromPole": 1,
+      "to": "mg"
+    },
+    {
+      "type": "wire",
+      "from": "bat",
+      "fromPole": 1,
+      "to": "mg",
+      "toPole": 1
+    }
+  ]
+}

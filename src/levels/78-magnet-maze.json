@@ -1,0 +1,248 @@
+{
+  "id": "magnet-maze",
+  "name": "Магнітний лабіринт",
+  "difficulty": 4,
+  "goal": "Доведи магнітну кульку до кошика.",
+  "intro": "Червона магнітна кулька не вміє стрибати — але її може підкинути магніт! А далі: кнопка, лампа, сонячна панель, мотор і конвеєр.",
+  "hint": "Червоний магніт обличчям угору — під краєм дошки: він підкине кульку на поличку з кнопкою. Другу трубу постав над стрічкою. Сонячну панель — під лампою, дроти по колу: панель — мотор — лампочка — панель. Шестерню — між мотором і стрічкою, два ремені через неї.",
+  "theme": "lab",
+  "parts": [
+    {
+      "id": "mball",
+      "type": "magnetBall",
+      "x": 90,
+      "y": 100,
+      "params": {
+        "pole": "N"
+      }
+    },
+    {
+      "id": "slide",
+      "type": "plank",
+      "x": 230,
+      "y": 200,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "ledge",
+      "type": "wall",
+      "x": 640,
+      "y": 390,
+      "params": {
+        "w": 220,
+        "h": 20
+      }
+    },
+    {
+      "id": "btn",
+      "type": "button",
+      "x": 856,
+      "y": 380,
+      "angle": -90,
+      "params": {
+        "links": [
+          "lamp"
+        ]
+      }
+    },
+    {
+      "id": "pipeIn",
+      "type": "pipe",
+      "x": 810,
+      "y": 480
+    },
+    {
+      "id": "pipeOut",
+      "type": "pipe",
+      "x": 1100,
+      "y": 300,
+      "angle": 180
+    },
+    {
+      "id": "catch",
+      "type": "wall",
+      "x": 880,
+      "y": 420,
+      "params": {
+        "w": 20,
+        "h": 130
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "lamp",
+      "x": 900,
+      "y": 640,
+      "params": {
+        "on": false,
+        "goal": false
+      }
+    },
+    {
+      "id": "shelf",
+      "type": "wall",
+      "x": 900,
+      "y": 710,
+      "params": {
+        "w": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "conv",
+      "type": "conveyor",
+      "x": 1180,
+      "y": 520,
+      "params": {
+        "driven": true
+      }
+    },
+    {
+      "id": "motor",
+      "type": "motor",
+      "x": 1330,
+      "y": 844
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 1220,
+      "y": 845,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "backstop",
+      "type": "wall",
+      "x": 1575,
+      "y": 640,
+      "params": {
+        "w": 30,
+        "h": 260
+      }
+    },
+    {
+      "id": "basket",
+      "type": "basket",
+      "x": 1480,
+      "y": 840,
+      "params": {
+        "accept": "ball"
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 500,
+      "y": 300
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 1260,
+      "y": 460
+    },
+    {
+      "id": "s3",
+      "type": "star",
+      "x": 1480,
+      "y": 700
+    }
+  ],
+  "inventory": [
+    {
+      "type": "barMagnet",
+      "params": {
+        "pole": "N"
+      },
+      "count": 1
+    },
+    {
+      "type": "solarPanel",
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 3
+    },
+    {
+      "type": "gear",
+      "params": {
+        "r": 40
+      },
+      "count": 1
+    },
+    {
+      "type": "belt",
+      "params": {
+        "max": 500
+      },
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "barMagnet",
+      "x": 440,
+      "y": 480,
+      "angle": 180,
+      "params": {
+        "pole": "N"
+      }
+    },
+    {
+      "id": "panel",
+      "type": "solarPanel",
+      "x": 1060,
+      "y": 860,
+      "angle": 0
+    },
+    {
+      "type": "wire",
+      "from": "panel",
+      "to": "motor"
+    },
+    {
+      "type": "wire",
+      "from": "motor",
+      "fromPole": 1,
+      "to": "bulb"
+    },
+    {
+      "type": "wire",
+      "from": "bulb",
+      "fromPole": 1,
+      "to": "panel",
+      "toPole": 1
+    },
+    {
+      "id": "g1",
+      "type": "gear",
+      "x": 1100,
+      "y": 700,
+      "params": {
+        "r": 40
+      }
+    },
+    {
+      "type": "belt",
+      "from": "motor",
+      "to": "g1",
+      "params": {
+        "max": 500
+      }
+    },
+    {
+      "type": "belt",
+      "from": "g1",
+      "to": "conv",
+      "params": {
+        "max": 500
+      }
+    }
+  ]
+}

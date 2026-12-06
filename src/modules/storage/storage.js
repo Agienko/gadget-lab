@@ -3,7 +3,6 @@ export class Storage  {
         this.namespace = namespace;
         this.data = {};
         this.#load();
-        window.addEventListener('pagehide', () => this.save());
     }
 
     set(key, value) {

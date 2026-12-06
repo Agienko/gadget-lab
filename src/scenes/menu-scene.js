@@ -42,7 +42,7 @@ const DEMO_PARTS = [
 
 /** Title screen with a little machine running in the background. */
 export class MenuScene extends Container {
-    constructor(manager) {
+    constructor(manager, {preview = false} = {}) {
         super();
         this.manager = manager;
 
@@ -61,6 +61,8 @@ export class MenuScene extends Container {
         for (const spec of DEMO_PARTS) this.#addDemo(spec);
         this.spawnTimer = 0;
         this.ballN = 0;
+
+        if (preview) return;
 
         const title = new Container();
         title.position.set(480, 300);
@@ -109,7 +111,7 @@ export class MenuScene extends Container {
                     else document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {}));
                 }
             });
-            fs.position.set(DESIGN_WIDTH - 80, 80);
+            fs.position.set(DESIGN_WIDTH - 80, DESIGN_HEIGHT - 80);
             this.addChild(fs);
         }
 

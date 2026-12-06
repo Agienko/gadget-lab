@@ -18,13 +18,18 @@ const migrateIds = (map, ids) => {
 /** Player progress, settings and the player's own levels (localStorage). */
 class Progress {
     constructor() {
-        this.store = new Storage(STORAGE_KEY);
+        this.debugUnlockAll = false;
+        this.load(STORAGE_KEY);
+    }
+
+    load(namespace) {
+        this.namespace = namespace;
         this.data = {
             stars: {},
             custom: [],
             settings: {sound: true, music: true},
             seenIntro: {},
-            ...this.store.get('data')
+            ...new Storage(namespace).get('data')
         };
         const ids = new Set(BUILTIN_LEVELS.map(l => l.id));
         migrateIds(this.data.stars, ids);
@@ -32,8 +37,10 @@ class Progress {
     }
 
     #save() {
-        this.store.set('data', this.data);
-        this.store.save();
+        const store = new Storage(this.namespace);
+        if (this.namespace !== STORAGE_KEY && !store.get('hash')) return;
+        store.set('data', this.data);
+        store.save();
     }
 
     stars(levelId) {
@@ -47,7 +54,7 @@ class Progress {
 
     isUnlocked(levels, index) {
         // A level already passed stays open even if new levels were inserted before it.
-        return index === 0 || this.stars(levels[index].id) > 0 || this.stars(levels[index - 1].id) > 0;
+        return this.debugUnlockAll || index === 0 || this.stars(levels[index].id) > 0 || this.stars(levels[index - 1].id) > 0;
     }
 
     get settings() {

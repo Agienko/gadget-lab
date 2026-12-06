@@ -1,0 +1,43 @@
+{
+  "id": "domino-rally",
+  "name": "Доміно-фабрика",
+  "difficulty": 4,
+  "goal": "Збий ящик у кошик.",
+  "intro": "Найдовша доріжка доміно в лабораторії! Але в ній дві прірви. Постав містки, виший доріжку з доміно — остання кісточка клацне п'єзокнопку й запалить ракету.",
+  "hint": "Містки — рівно в прірви, доміно — на одній висоті через кожні 85 кроків. Шнур — від п'єзокнопки до хвоста ракети.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 190, "y": 200},
+    {"id": "ramp", "type": "plank", "x": 290, "y": 330, "angle": 30, "params": {"len": 380}},
+    {"id": "shelfA", "type": "wall", "x": 490, "y": 600, "params": {"w": 180, "h": 30}},
+    {"id": "shelfM", "type": "wall", "x": 850, "y": 600, "params": {"w": 180, "h": 30}},
+    {"id": "shelfC", "type": "wall", "x": 1230, "y": 600, "params": {"w": 220, "h": 30}},
+    {"id": "d1", "type": "domino", "x": 555, "y": 530},
+    {"id": "press", "type": "piezo", "x": 1315, "y": 565, "params": {"side": 1}},
+    {"id": "rocket", "type": "rocket", "x": 1200, "y": 655, "angle": 0, "params": {"touch": false}},
+    {"id": "pedestal", "type": "wall", "x": 1410, "y": 790, "params": {"w": 40, "h": 120}},
+    {"id": "cargo", "type": "crate", "x": 1410, "y": 690},
+    {"id": "basketC", "type": "basket", "x": 1520, "y": 840, "params": {"accept": "crate"}},
+    {"id": "s1", "type": "star", "x": 660, "y": 480},
+    {"id": "s2", "type": "star", "x": 1040, "y": 480},
+    {"id": "s3", "type": "star", "x": 1470, "y": 770}
+  ],
+  "inventory": [
+    {"type": "plank", "params": {"len": 160}, "count": 2},
+    {"type": "domino", "count": 8},
+    {"type": "fuse", "count": 1}
+  ],
+  "solution": [
+    {"type": "plank", "x": 670, "y": 596, "angle": 0, "params": {"len": 160}},
+    {"type": "plank", "x": 1030, "y": 596, "angle": 0, "params": {"len": 160}},
+    {"type": "domino", "x": 640, "y": 530},
+    {"type": "domino", "x": 725, "y": 530},
+    {"type": "domino", "x": 810, "y": 530},
+    {"type": "domino", "x": 895, "y": 530},
+    {"type": "domino", "x": 980, "y": 530},
+    {"type": "domino", "x": 1065, "y": 530},
+    {"type": "domino", "x": 1150, "y": 530},
+    {"type": "domino", "x": 1235, "y": 530},
+    {"type": "fuse", "from": "press", "to": "rocket"}
+  ]
+}

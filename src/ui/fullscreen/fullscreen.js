@@ -19,7 +19,7 @@ function enter() {
  * Fullscreen API, so there we fall back to the swipe-up pseudo fullscreen
  * (see fullscreen-ios.js). Desktop is left alone.
  */
-export function enableAutoFullscreen() {
+export function enableAutoFullscreen(shouldEnterFullscreen) {
     if (!supported()) {
         if (needsIosPseudoFullscreen()) enableIosPseudoFullscreen();
         return;
@@ -28,8 +28,8 @@ export function enableAutoFullscreen() {
     if (!touch) return;
 
     let pending = false;
-    const onTap = () => {
-        if (pending || current()) return;
+    const onTap = event => {
+        if (!shouldEnterFullscreen(event) || pending || current()) return;
         pending = true;
         Promise.resolve(enter())
             .catch(e => console.warn('Fullscreen request failed', e))

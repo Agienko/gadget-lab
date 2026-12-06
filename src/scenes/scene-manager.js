@@ -6,8 +6,9 @@ import {destroyDeep, killTweensDeep} from "../ui/widgets.js";
 
 /** Shows one scene at a time with a short fade. Scenes get the shared context. */
 export class SceneManager {
-    constructor(app) {
+    constructor(app, onChange) {
         this.app = app;
+        this.onChange = onChange;
         const bg = new Graphics();
         const grad = new FillGradient({
             type: 'linear', start: {x: 0, y: 0}, end: {x: 0.3, y: 1},
@@ -37,6 +38,7 @@ export class SceneManager {
         scene.alpha = 0;
         this.root.addChild(scene);
         gsap.to(scene, {alpha: 1, duration: 0.25, delay: old ? 0.1 : 0});
+        this.onChange(scene);
         return scene;
     }
 }

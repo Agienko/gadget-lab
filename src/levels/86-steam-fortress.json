@@ -1,0 +1,49 @@
+{
+  "id": "steam-fortress",
+  "name": "Парова фортеця",
+  "difficulty": 5,
+  "goal": "Запусти ракету до кнопки під стелею.",
+  "intro": "Ціла фортеця на парі! Один котел має підняти міст, відчинити ворота й закрутити конвеєр. А в кінці шляху кулька клацне п'єзокнопку та запалить ракету.",
+  "hint": "Свічку — під котел, малу шестерню — між великими, ремінь з двигуна на неї. З лівої великої — ремінь на міст, з правої — два ремені: на ворота і на конвеєр. Місток — під край жердини. Шнур — від п'єзокнопки до хвоста ракети.",
+  "theme": "workshop",
+  "parts": [
+    {"id": "perch", "type": "wall", "x": 60, "y": 170, "angle": 10, "params": {"w": 100, "h": 16}},
+    {"id": "ball", "type": "ball", "x": 60, "y": 128},
+    {"id": "slope", "type": "plank", "x": 200, "y": 370, "angle": 30, "params": {"len": 300}},
+    {"id": "ledgeL", "type": "plank", "x": 450, "y": 498, "angle": 5, "params": {"len": 302}},
+    {"id": "bridge", "type": "drawbridge", "x": 730, "y": 509, "params": {"len": 260}},
+    {"id": "ledgeR", "type": "plank", "x": 1020, "y": 550, "angle": 12, "params": {"len": 360}},
+    {"id": "door", "type": "gate", "x": 1100, "y": 480, "params": {"h": 160}},
+    {"id": "gearL", "type": "gear", "x": 600, "y": 700, "params": {"r": 70}},
+    {"id": "gearR", "type": "gear", "x": 900, "y": 700, "params": {"r": 70}},
+    {"id": "engine", "type": "steamEngine", "x": 330, "y": 810},
+    {"id": "conv", "type": "conveyor", "x": 1180, "y": 650, "params": {"driven": true}},
+    {"id": "spikes", "type": "spikes", "x": 1180, "y": 885, "params": {"w": 240}},
+    {"id": "ledge", "type": "wall", "x": 1430, "y": 700, "params": {"w": 160, "h": 20}},
+    {"id": "stop", "type": "wall", "x": 1500, "y": 660, "params": {"w": 20, "h": 60}},
+    {"id": "press", "type": "piezo", "x": 1442, "y": 670, "params": {"side": 1}},
+    {"id": "rocket", "type": "rocket", "x": 1560, "y": 820, "angle": -90, "params": {"touch": false}},
+    {"id": "goal", "type": "button", "x": 1545, "y": 100, "angle": 180, "params": {"goal": true}},
+    {"id": "s1", "type": "star", "x": 730, "y": 440},
+    {"id": "s2", "type": "star", "x": 1180, "y": 590},
+    {"id": "s3", "type": "star", "x": 1560, "y": 400}
+  ],
+  "inventory": [
+    {"type": "candle", "count": 1},
+    {"type": "plank", "params": {"len": 160}, "count": 1},
+    {"type": "gear", "params": {"r": 40}, "count": 2},
+    {"type": "belt", "params": {"max": 500}, "count": 4},
+    {"type": "fuse", "count": 1}
+  ],
+  "solution": [
+    {"type": "candle", "x": 300, "y": 850},
+    {"type": "plank", "x": 160, "y": 240, "angle": 20, "params": {"len": 160}},
+    {"id": "g1", "type": "gear", "x": 710, "y": 700, "params": {"r": 40}},
+    {"id": "g2", "type": "gear", "x": 790, "y": 700, "params": {"r": 40}},
+    {"type": "belt", "from": "engine", "to": "g1", "params": {"max": 500}},
+    {"type": "belt", "from": "gearL", "to": "bridge", "params": {"max": 500}},
+    {"type": "belt", "from": "gearR", "to": "door", "params": {"max": 500}},
+    {"type": "belt", "from": "gearR", "to": "conv", "toAxle": 0, "params": {"max": 500}},
+    {"type": "fuse", "from": "press", "to": "rocket"}
+  ]
+}

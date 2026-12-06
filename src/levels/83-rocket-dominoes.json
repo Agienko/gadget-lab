@@ -1,0 +1,49 @@
+{
+  "id": "rocket-dominoes",
+  "name": "Ракетне доміно",
+  "difficulty": 4,
+  "goal": "Натисни кнопку під стелею і скинь ящик у кошик.",
+  "intro": "Дві цілі — один ланцюжок! М'яч буджує першу ракету, вона збиває доміно, п'єзокнопка запалює другу ракету, а її вихлоп підпалює довжелезний шнур до мотузки з ящиком.",
+  "hint": "Першу ракету — носом угору-вправо на шляху м'яча. Містки — у прірви, доміно — через рівні кроки. Один шнур від п'єзокнопки до другої ракети, другий — від свічки до мотузки з ящиком.",
+  "theme": "lab",
+  "parts": [
+    {"id": "ball", "type": "ball", "x": 150, "y": 270},
+    {"id": "slide", "type": "plank", "x": 290, "y": 420, "angle": 30, "params": {"len": 420}},
+    {"id": "shelfL", "type": "wall", "x": 1025, "y": 680, "params": {"w": 140, "h": 30}},
+    {"id": "d1", "type": "domino", "x": 1000, "y": 610},
+    {"id": "deflector", "type": "wall", "x": 1117, "y": 350, "params": {"w": 25, "h": 500}},
+    {"id": "shelfM", "type": "wall", "x": 1335, "y": 680, "params": {"w": 120, "h": 30}},
+    {"id": "shelfR", "type": "wall", "x": 1465, "y": 680, "params": {"w": 140, "h": 30}},
+    {"id": "press", "type": "piezo", "x": 1495, "y": 645, "params": {"side": 1}},
+    {"id": "r2", "type": "rocket", "x": 1575, "y": 600, "angle": -90, "params": {"touch": false}},
+    {"id": "wick", "type": "candle", "x": 1575, "y": 700, "params": {"lit": false}},
+    {"id": "stand", "type": "wall", "x": 1575, "y": 765, "params": {"w": 50, "h": 24}},
+    {"id": "relay", "type": "candle", "x": 700, "y": 850, "params": {"lit": false}},
+    {"id": "goalBtn", "type": "button", "x": 1545, "y": 100, "angle": 180, "params": {"goal": true}},
+    {"id": "rope", "type": "rope", "x": 230, "y": 560, "params": {"len": 160}},
+    {"id": "crate", "type": "crate", "x": 230, "y": 662},
+    {"id": "basketC", "type": "basket", "x": 230, "y": 840, "params": {"accept": "crate"}},
+    {"id": "s1", "type": "star", "x": 714, "y": 626},
+    {"id": "s2", "type": "star", "x": 1570, "y": 350},
+    {"id": "s3", "type": "star", "x": 230, "y": 760}
+  ],
+  "inventory": [
+    {"type": "rocket", "count": 1},
+    {"type": "plank", "params": {"len": 160}, "count": 1},
+    {"type": "domino", "count": 5},
+    {"type": "fuse", "count": 2},
+    {"type": "fuse", "params": {"max": 1200}, "count": 1}
+  ],
+  "solution": [
+    {"type": "rocket", "x": 560, "y": 620, "angle": -45},
+    {"type": "plank", "x": 1185, "y": 680, "angle": 0, "params": {"len": 160}},
+    {"type": "domino", "x": 1080, "y": 610},
+    {"type": "domino", "x": 1155, "y": 614},
+    {"type": "domino", "x": 1240, "y": 614},
+    {"type": "domino", "x": 1330, "y": 610},
+    {"type": "domino", "x": 1430, "y": 610},
+    {"type": "fuse", "from": "press", "to": "r2"},
+    {"type": "fuse", "from": "wick", "to": "relay", "params": {"max": 1200}},
+    {"type": "fuse", "from": "relay", "to": "rope"}
+  ]
+}

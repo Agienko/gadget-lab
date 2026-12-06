@@ -183,7 +183,6 @@ class Audio {
                 resolve();
             }
         })));
-        this.apply();
     }
 
     apply() {
