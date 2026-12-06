@@ -5,7 +5,7 @@ import {progress} from "../game/progress.js";
 import {validateLevel} from "../levels/validate.js";
 import {getPart, PARTS} from "../sim/parts.js";
 import {isLinked} from "../sim/links.js";
-import {ATTACH_HINTS, CATEGORY_NAMES, EDITOR, optionLabel, paletteLabel, PART_NAMES, SIZE_LABELS} from "../i18n/uk.js";
+import {ATTACH_HINTS, CATEGORY_NAMES, EDITOR, optionLabel, paletteLabel, PART_NAMES, SIZE_LABELS} from "../i18n/index.js";
 import {PART_VIEWS} from "../parts/views.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, THEMES, text} from "../ui/theme.js";

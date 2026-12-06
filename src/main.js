@@ -15,6 +15,7 @@ import {
     openProfile, PROFILE_SESSION_KEY, rememberProfile, updateProfile
 } from "./game/profiles.js";
 import {STORAGE_KEY} from "./constants/constants.js";
+import {LOCALE, PAGE, PROFILE as P, setLocale} from "./i18n/index.js";
 
 gsap.registerPlugin(PixiPlugin);
 PixiPlugin.registerPIXI(PIXI);
@@ -44,6 +45,22 @@ const demo = form.querySelector('#profile-demo');
 const removeProfile = form.querySelector('#profile-delete');
 const message = form.querySelector('#profile-error');
 let profileMode = 'login';
+
+// Static page texts in the current language (index.html is written in Ukrainian).
+document.documentElement.lang = LOCALE;
+const pageText = key => PAGE[key] ?? P[key];
+for (const el of document.querySelectorAll('[data-i18n]')) {
+    // An element with markup inside (a label with its "(optional)" note) keeps it: only its own text changes.
+    const own = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+    if (own && el.children.length) own.data = `${pageText(el.dataset.i18n)} `;
+    else el.textContent = pageText(el.dataset.i18n);
+}
+for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', pageText(el.dataset.i18nLabel));
+for (const el of document.querySelectorAll('[data-lang-switch]')) {
+    const other = LOCALE === 'en' ? 'uk' : 'en';
+    el.lang = other;
+    el.addEventListener('click', () => setLocale(other));
+}
 let activeProfile;
 let scenes;
 let gameAssets;
@@ -58,7 +75,7 @@ function setMode(next) {
     profileMode = next;
     const create = next === 'register';
     const edit = next === 'edit';
-    heading.textContent = edit ? 'Редагування профілю' : create ? 'Новий профіль' : 'Вхід у профіль';
+    heading.textContent = edit ? P.headingEdit : create ? P.headingCreate : P.headingLogin;
     password.autocomplete = create ? 'new-password' : 'current-password';
     password.value = '';
     passwordField.hidden = edit;
@@ -68,14 +85,14 @@ function setMode(next) {
     if (create || edit) form.elements.avatar.value = '0';
     login.maxLength = create || edit ? 24 : 254;
     login.readOnly = edit;
-    loginLabel.textContent = create || edit ? 'Нік' : 'Пошта або нік';
+    loginLabel.textContent = create || edit ? P.nick : P.login;
     emailField.hidden = !create && !edit;
     email.disabled = emailField.hidden;
     registrationFields.hidden = !create && !edit;
     showHint.hidden = create || edit;
     hintResult.textContent = '';
-    submit.textContent = edit ? 'Зберегти зміни' : create ? 'Створити профіль' : 'Увійти';
-    mode.textContent = edit ? 'Скасувати' : create ? 'Повернутися до входу' : 'Створити профіль';
+    submit.textContent = edit ? P.saveChanges : create ? P.create : P.enter;
+    mode.textContent = edit ? P.cancel : create ? P.backToLogin : P.create;
     demo.hidden = create || edit;
     removeProfile.hidden = !edit;
     message.textContent = '';
@@ -84,14 +101,14 @@ function setMode(next) {
 login.addEventListener('input', () => { hintResult.textContent = ''; });
 showHint.addEventListener('click', () => {
     if (!login.value.trim()) {
-        hintResult.textContent = 'Спочатку введи пошту або нік.';
+        hintResult.textContent = P.hintNeedsLogin;
         login.focus();
         return;
     }
     try {
-        hintResult.textContent = getPasswordHint(login.value) || 'Для цього профілю підказка відсутня.';
+        hintResult.textContent = getPasswordHint(login.value) || P.hintNone;
     } catch {
-        hintResult.textContent = 'Не вдалося прочитати підказку.';
+        hintResult.textContent = P.hintFailed;
     }
 });
 
@@ -107,7 +124,7 @@ mode.addEventListener('click', () => {
 demo.addEventListener('click', async () => {
     fields.disabled = true;
     setMode('login');
-    await enterGame({name: 'Демо', avatar: 0, namespace: null});
+    await enterGame({name: P.demoName, avatar: 0, namespace: null});
     fields.disabled = false;
 });
 
@@ -136,7 +153,7 @@ form.addEventListener('submit', async event => {
         await enterGame(profile);
     } catch (error) {
         message.textContent = error instanceof DOMException
-            ? 'Не вдалося записати або прочитати дані профілю в браузері.'
+            ? P.storageFailed
             : error.message;
     } finally {
         fields.disabled = false;
@@ -147,12 +164,12 @@ profileEdit.addEventListener('click', editProfile);
 profileHud.querySelector('#profile-logout').addEventListener('click', logout);
 removeProfile.addEventListener('click', () => {
     if (profileMode !== 'edit' || !activeProfile || fields.disabled) return;
-    if (!window.confirm(`Видалити профіль «${activeProfile.name}»? Прогрес і власні рівні цього профілю буде втрачено.`)) return;
+    if (!window.confirm(P.confirmDelete(activeProfile.name))) return;
 
     try {
         deleteProfile(activeProfile.namespace);
     } catch {
-        message.textContent = 'Не вдалося видалити профіль.';
+        message.textContent = P.deleteFailed;
         return;
     }
     login.value = '';
@@ -197,7 +214,7 @@ function editProfile() {
         form.elements.hint.value = details.hint;
         form.elements.avatar.value = String(details.avatar);
     } catch (error) {
-        message.textContent = error instanceof DOMException ? 'Не вдалося прочитати профіль.' : error.message;
+        message.textContent = error instanceof DOMException ? P.readFailed : error.message;
     }
     setProfileMenuVisible(true);
     email.focus();
@@ -283,7 +300,7 @@ async function enterGame(profile) {
         setProfileMenuVisible(false);
     } catch (error) {
         console.error('Game initialization failed', error);
-        message.textContent = 'Не вдалося запустити гру. Спробуй перезавантажити сторінку.';
+        message.textContent = P.startFailed;
     }
 }
 

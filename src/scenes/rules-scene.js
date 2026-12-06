@@ -1,7 +1,6 @@
 import {Container, Graphics} from "pixi.js";
 import {DESIGN_WIDTH} from "../constants/constants.js";
-import {RULES} from "../i18n/rules-uk.js";
-import {PART_NAMES} from "../i18n/uk.js";
+import {PART_NAMES, RULES, UI} from "../i18n/index.js";
 import {COLORS, text} from "../ui/theme.js";
 import {destroyDeep, panel, UIButton} from "../ui/widgets.js";
 import {partIcon} from "../view/part-views.js";
@@ -16,13 +15,13 @@ export class RulesScene extends Container {
         super();
 
         const backButton = new UIButton({
-            label: 'Назад', icon: 'back', width: 196, height: 82, size: 30,
+            label: UI.back, icon: 'back', width: 196, height: 82, size: 30,
             onTap: () => manager.go(back)
         });
         backButton.position.set(MARGIN + 98, 80);
         this.addChild(backButton);
 
-        const title = text('Правила гри', {size: 64, color: COLORS.white, stroke: COLORS.primaryDark});
+        const title = text(UI.rulesTitle, {size: 64, color: COLORS.white, stroke: COLORS.primaryDark});
         title.position.set(DESIGN_WIDTH / 2, 80);
         this.addChild(title);
 

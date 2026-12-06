@@ -7,6 +7,7 @@ import {destroyDeep, Dialog, drawIcon, gearShape, panel, starShape, UIButton} fr
 import {gearsOf} from "../levels/difficulty.js";
 import {audio} from "../audio/audio.js";
 import {newLevel} from "./editor-scene.js";
+import {levelText, UI} from "../i18n/index.js";
 
 const CARD_W = 320, CARD_H = 230, COLS = 5, PER_PAGE = 10;
 
@@ -22,7 +23,7 @@ export class LevelSelectScene extends Container {
         back.position.set(90, 80);
         this.addChild(back);
 
-        const title = text('Обери рівень', {size: 64, color: COLORS.white, stroke: COLORS.primaryDark});
+        const title = text(UI.chooseLevel, {size: 64, color: COLORS.white, stroke: COLORS.primaryDark});
         title.position.set(DESIGN_WIDTH / 2, 80);
         this.addChild(title);
 
@@ -43,7 +44,7 @@ export class LevelSelectScene extends Container {
 
     render() {
         this.tabs.removeChildren().forEach(destroyDeep);
-        const tabs = progress.demo ? [] : [['builtin', 'Лабораторія'], ['custom', 'Мої рівні']];
+        const tabs = progress.demo ? [] : [['builtin', UI.lab], ['custom', UI.myLevels]];
         tabs.forEach(([key, label], i) => {
             const active = this.tab === key;
             const b = new UIButton({
@@ -80,7 +81,7 @@ export class LevelSelectScene extends Container {
             this.pager.addChild(prev, next, label);
         }
         if (this.tab === 'custom') {
-            const hint = text('Створи свій рівень у редакторі, перевір його й збережи. Експорт дає JSON-файл, який можна додати в гру.', {
+            const hint = text(UI.customHelp, {
                 size: 26, color: 0xc7d2fe, weight: '600', wrap: 1400
             });
             hint.position.set(DESIGN_WIDTH / 2, 990);
@@ -95,7 +96,7 @@ export class LevelSelectScene extends Container {
         num.position.set(CARD_W / 2, 78);
         c.addChild(num);
         this.#gears(c, gearsOf(level), locked);
-        const name = text(level.name ?? 'Без назви', {size: 28, color: locked ? COLORS.greyDark : COLORS.ink, wrap: CARD_W - 30});
+        const name = text(levelText(level, 'name', !custom) ?? UI.untitled, {size: 28, color: locked ? COLORS.greyDark : COLORS.ink, wrap: CARD_W - 30});
         name.position.set(CARD_W / 2, 134);
         c.addChild(name);
         if (locked) {
@@ -150,7 +151,7 @@ export class LevelSelectScene extends Container {
         const plus = drawIcon(new Graphics(), 'plus', 70);
         plus.position.set(CARD_W / 2, 90);
         c.addChild(plus);
-        const t = text('Новий рівень', {size: 32, color: COLORS.white});
+        const t = text(UI.newLevel, {size: 32, color: COLORS.white});
         t.position.set(CARD_W / 2, 170);
         c.addChild(t);
         c.eventMode = 'static';
@@ -169,12 +170,12 @@ export class LevelSelectScene extends Container {
 
     #delete(level) {
         this.addChild(new Dialog({
-            title: 'Видалити рівень?',
-            message: `«${level.name}» буде видалено назавжди.`,
+            title: UI.deleteLevel,
+            message: UI.deleteLevelMessage(level.name),
             buttons: [
-                {label: 'Ні', color: COLORS.grey, dark: COLORS.greyDark},
+                {label: UI.no, color: COLORS.grey, dark: COLORS.greyDark},
                 {
-                    label: 'Видалити', color: COLORS.red, dark: COLORS.redDark,
+                    label: UI.delete, color: COLORS.red, dark: COLORS.redDark,
                     onTap: () => { progress.deleteCustom(level.id); this.render(); }
                 }
             ]

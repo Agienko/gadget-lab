@@ -1,4 +1,5 @@
 import {STORAGE_KEY} from "../constants/constants.js";
+import {PROFILE as P} from "../i18n/index.js";
 
 const PROFILE_PREFIX = `${STORAGE_KEY}:profile:`;
 const LEGACY_PROGRESS_IMPORTED_KEY = `${STORAGE_KEY}:legacy-progress-imported`;
@@ -25,7 +26,7 @@ export function forgetProfile(namespace) {
 }
 
 export function deleteProfile(namespace) {
-    if (!namespace.startsWith(PROFILE_PREFIX)) throw new Error('Профіль не знайдено.');
+    if (!namespace.startsWith(PROFILE_PREFIX)) throw new Error(P.notFound);
     if (localStorage.getItem(STORAGE_KEY) !== null) localStorage.setItem(LEGACY_PROGRESS_IMPORTED_KEY, '1');
     localStorage.removeItem(namespace);
     forgetProfile(namespace);
@@ -53,7 +54,7 @@ export function getPasswordHint(login) {
 
 function getStoredProfile(namespace) {
     const profile = JSON.parse(localStorage.getItem(namespace));
-    if (!profile) throw new Error('Профіль не знайдено.');
+    if (!profile) throw new Error(P.notFound);
     return profile;
 }
 
@@ -65,10 +66,10 @@ export function getProfileDetails(namespace) {
 function validateProfileDetails(details) {
     const email = normalizeLogin(details.email ?? '');
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email))) {
-        throw new Error('Введи коректну адресу пошти.');
+        throw new Error(P.badEmail);
     }
     const hint = (details.hint ?? '').trim();
-    if (hint.length > 100) throw new Error('Підказка може містити до 100 символів.');
+    if (hint.length > 100) throw new Error(P.hintTooLong);
     return {email, hint, avatar: details.avatar};
 }
 
@@ -98,10 +99,10 @@ export async function updateProfile(namespace, details) {
     const {email, hint, avatar} = validateProfileDetails(details);
     const profile = getStoredProfile(namespace);
     if (hint && hint !== profile.hint && await hashPassword(hint, profile.salt) === profile.hash) {
-        throw new Error('Придумай підказку, яка відрізняється від пароля.');
+        throw new Error(P.hintIsPassword);
     }
     const owner = email && findProfile(email);
-    if (owner && owner.namespace !== namespace) throw new Error('Цю пошту вже використано.');
+    if (owner && owner.namespace !== namespace) throw new Error(P.emailTaken);
 
     const current = getStoredProfile(namespace);
     localStorage.setItem(namespace, JSON.stringify({...current, email, hint, avatar}));
@@ -110,28 +111,28 @@ export async function updateProfile(namespace, details) {
 
 export async function openProfile(login, password, registration) {
     login = login.trim().normalize('NFC');
-    if (!login || login.length > 254) throw new Error('Введи пошту або нік.');
-    if (!password || password.length > 128) throw new Error('Введи пароль довжиною до 128 символів.');
+    if (!login || login.length > 254) throw new Error(P.needLogin);
+    if (!password || password.length > 128) throw new Error(P.passwordTooLong);
 
     if (!registration) {
         const match = findProfile(login);
         if (!match || await hashPassword(password, match.profile.salt) !== match.profile.hash) {
-            throw new Error('Неправильний логін або пароль.');
+            throw new Error(P.wrongLogin);
         }
         const {profile, namespace} = match;
         return {name: profile.name, avatar: profile.avatar ?? 0, namespace};
     }
 
-    if (login.length > 24) throw new Error('Введи нік довжиною до 24 символів.');
+    if (login.length > 24) throw new Error(P.nickTooLong);
 
     const {email, hint, avatar} = validateProfileDetails(registration);
     if (hint && hint.toLowerCase() === password.toLowerCase()) {
-        throw new Error('Придумай підказку, яка відрізняється від пароля.');
+        throw new Error(P.hintIsPassword);
     }
 
     const checkAvailability = () => {
-        if (findProfile(login)) throw new Error('Цей нік уже зайнятий.');
-        if (email && findProfile(email)) throw new Error('Цю пошту вже використано.');
+        if (findProfile(login)) throw new Error(P.nickTaken);
+        if (email && findProfile(email)) throw new Error(P.emailTaken);
     };
     checkAvailability();
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));

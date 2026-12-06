@@ -1,0 +1,566 @@
+{
+  "first-run": {
+    "name": "First run",
+    "goal": "Help the ball get into the basket.",
+    "intro": "Drag a plank from the panel on the right onto the field, then press \"Start\".",
+    "hint": "Place the plank at a slant under the slide so the ball rolls down to the basket."
+  },
+  "serpentine": {
+    "name": "Serpentine",
+    "goal": "Lead the ball to the basket along a winding path.",
+    "intro": "Now you have three planks. Build a path that zigzags downward.",
+    "hint": "First plank goes right to the wall, the second goes back left, the third goes right again to the basket."
+  },
+  "long-road": {
+    "name": "The long road",
+    "goal": "Take the ball over the shelf and bring it back to the basket.",
+    "intro": "The basket is hiding under a long shelf. You will have to go around!",
+    "hint": "Two planks lead left over the shelf, and two longer ones turn the ball right under it."
+  },
+  "window": {
+    "name": "The little window",
+    "goal": "Get the ball through the little window in the wall.",
+    "intro": "There is a little window in the wall. The ball can only reach the basket through it.",
+    "hint": "Make a zigzag to the left of the wall, and lay the last plank straight through the window."
+  },
+  "there-and-back": {
+    "name": "There and back",
+    "goal": "Roll the ball to the right, then back to the left into the basket.",
+    "intro": "Part of the path is already there. Fill the gaps with your planks.",
+    "hint": "The first plank goes between the two upper rails. The second is near the right wall, tilted to the left."
+  },
+  "big-zigzag": {
+    "name": "Big zigzag",
+    "goal": "Build the longest zigzag to the basket.",
+    "intro": "Five planks and two walls. From wall to wall, and into the basket!",
+    "hint": "Two planks lead left to the wall, two lead right to the other wall, the last one leads to the basket."
+  },
+  "zigzag": {
+    "name": "Zigzag",
+    "goal": "Lead the ball to the basket at the bottom left.",
+    "intro": "Parts can be rotated: tap a plank and drag the round handle.",
+    "hint": "The first plank should tilt to the left, the second one too, but lower."
+  },
+  "trampoline": {
+    "name": "Jumper",
+    "goal": "Throw the ball into the basket on the high shelf.",
+    "intro": "The trampoline bounces everything that falls on it. Try tilting it!",
+    "hint": "Put the trampoline where the ball falls and tilt it a little to the right."
+  },
+  "domino": {
+    "name": "Dominoes",
+    "goal": "Turn on the lamp: press the button with the dominoes.",
+    "intro": "The ball will push the first domino. Line up more dominoes so the chain reaches the button.",
+    "hint": "Stand the dominoes on the shelf with a gap a little smaller than their height."
+  },
+  "fan": {
+    "name": "Breeze",
+    "goal": "Blow the light bouncy ball into the basket.",
+    "intro": "The fan blows where it points. It pushes light things harder.",
+    "hint": "Put the fan to the left of the bouncy ball at the same height."
+  },
+  "conveyor": {
+    "name": "Conveyor",
+    "goal": "Carry the crate to the basket.",
+    "intro": "The conveyor belt carries everything that lands on it. Rotate the conveyor to change direction.",
+    "hint": "The crate falls from the top left. Put the conveyor under it."
+  },
+  "seesaw": {
+    "name": "Seesaw",
+    "goal": "Launch the light bouncy ball into the basket.",
+    "intro": "The heavy ball will fall on the seesaw and launch the bouncy ball on the other end. Where will it fly?",
+    "hint": "Put a plank above the seesaw so the bouncy ball bounces left to the basket."
+  },
+  "balloon": {
+    "name": "Balloon",
+    "goal": "Press the button on the ceiling to turn on the fan.",
+    "intro": "The balloon floats up. But the wind blows from the right!",
+    "hint": "The wind pushes the balloon to the left. Put it to the right of the button."
+  },
+  "spikes": {
+    "name": "Watch out, spikes!",
+    "goal": "Bring the balloon to the button to light the lamp.",
+    "intro": "Spikes pop balloons. Steer the balloon aside with a plank.",
+    "hint": "Tilt the plank so the right edge is higher."
+  },
+  "big-machine": {
+    "name": "Big machine",
+    "goal": "Start the chain and throw the crate into the basket.",
+    "intro": "Everything together here: ball, dominoes, button and conveyor. The button turns on the conveyor.",
+    "hint": "Bounce the ball with the trampoline onto the shelf with the dominoes."
+  },
+  "scissors": {
+    "name": "Scissors",
+    "goal": "Lower the crate into the basket.",
+    "intro": "The crate hangs on a rope. The scissors will cut any rope they touch.",
+    "hint": "Place the scissors so their blades touch the rope."
+  },
+  "pendulum": {
+    "name": "Pendulum",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The ball hangs on a rope, and scissors are waiting nearby. Swing the ball!",
+    "hint": "The fan can push the ball, and the rope will catch on the scissors."
+  },
+  "balloon-rope": {
+    "name": "Balloon on a string",
+    "goal": "Let the balloon go so it presses the button on the ceiling.",
+    "intro": "The button on the shelf makes the scissors snip. Bring the ball to the button!",
+    "hint": "Place the plank at a slant under the slide so the ball rolls onto the shelf."
+  },
+  "pipe": {
+    "name": "Magic pipe",
+    "goal": "Bring the ball to the basket behind the wall.",
+    "intro": "A ball that falls into a pipe comes out of another pipe of the same color.",
+    "hint": "Put the second blue pipe above the basket with the opening facing down."
+  },
+  "pipe-domino": {
+    "name": "Pipe on a shelf",
+    "goal": "Light the lamp.",
+    "intro": "A pipe can be rotated. Which side will the ball come out of?",
+    "hint": "Put the blue pipe on the shelf with the opening facing the dominoes."
+  },
+  "spring": {
+    "name": "Little spring",
+    "goal": "Throw the ball into the basket on the tower.",
+    "intro": "The spring is squeezed. As soon as it is touched, boing! It launches everything that is on it.",
+    "hint": "Put the spring where the ball falls and tilt it a little to the right."
+  },
+  "ramp": {
+    "name": "Ramp jump",
+    "goal": "Jump over the wall into the basket.",
+    "intro": "The ball speeds up on the slide. The ramp will launch it into the air!",
+    "hint": "Put the ramp on the floor in front of the wall."
+  },
+  "pulley": {
+    "name": "Bridge of wheels",
+    "goal": "Roll the ball across the pit to the basket.",
+    "intro": "A pulley is a wheel that spins freely. The ball rolls down over several pulleys like down a slide!",
+    "hint": "Place the pulleys like steps going down, from the left shelf to the right one."
+  },
+  "hoist": {
+    "name": "Lift",
+    "goal": "Press the button under the ceiling.",
+    "intro": "A pulley with a rope is a lift: the heavier side goes down, and the other cup goes up.",
+    "hint": "Use a plank to send the heavy ball into the left cup."
+  },
+  "jump-spring": {
+    "name": "Jump and spring",
+    "goal": "Throw the ball into the basket on the high tower.",
+    "intro": "The ramp will throw the ball over the fence, and the spring will launch it even higher!",
+    "hint": "Ramp in front of the fence, spring where the ball lands, tilted toward the tower."
+  },
+  "window-jump": {
+    "name": "Jump through the window",
+    "goal": "Throw the ball into the basket behind the wall.",
+    "intro": "There is a little window in the wall. The trampoline will help the ball fly through it.",
+    "hint": "Put the trampoline under the end of the slide and tilt it to the right."
+  },
+  "catapult": {
+    "name": "Catapult",
+    "goal": "Launch the light bouncy ball into the basket behind the fence.",
+    "intro": "The heavy ball will roll off the shelf. Aim it at the seesaw, and the light bouncy ball will fly up!",
+    "hint": "Put a plank under the shelf tilted to the left so the ball lands on the right edge of the seesaw."
+  },
+  "wind-spikes": {
+    "name": "Wind under the spikes",
+    "goal": "Bring the balloon to the button on the ceiling.",
+    "intro": "The balloon is flying straight into the spikes! Blow it aside with the fan.",
+    "hint": "Put the fan low to the left of the balloon and tilt it up a little."
+  },
+  "bulb": {
+    "name": "First bulb",
+    "goal": "Light the bulb.",
+    "intro": "Current flows around a loop: from the \"+\" of the battery through the bulb and back to the \"−\". If the loop is broken anywhere, the bulb will not light.",
+    "hint": "Tap a wire, then the \"+\" of the battery and the contact of the bulb. With a second wire, connect the \"−\" to the other contact of the bulb. A green dot means the contact is connected."
+  },
+  "switch": {
+    "name": "Click, and let there be light!",
+    "goal": "Light the bulb.",
+    "intro": "The circuit is almost closed, but the switch breaks it. If something hits the lever, click! The current will flow around the loop.",
+    "hint": "Make a path from planks so the ball rolls onto the switch."
+  },
+  "magnet": {
+    "name": "Magnet",
+    "goal": "Drop the iron ball into the basket.",
+    "intro": "The electromagnet holds the heavy ball while current flows in the circuit. Break the circuit with the switch, and the ball will fall!",
+    "hint": "Guide the ball with a plank onto the switch. Click! The circuit is broken, and the magnet lets go of the ball."
+  },
+  "motor": {
+    "name": "Little motor",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The motor spins the wheel when current flows through it. A spinning wheel can knock the ball away!",
+    "hint": "Close the circuit with two wires: from the \"+\" of the battery to one contact of the motor, from the \"−\" to the other."
+  },
+  "own-battery": {
+    "name": "Your own battery",
+    "goal": "Light the bulb.",
+    "intro": "The battery is now in your parts. Place it yourself and connect it with wires.",
+    "hint": "Put the battery to the right of the switch so it doesn't get in the ball's way. One wire goes to the switch, the other to the free contact of the bulb."
+  },
+  "switch-gap": {
+    "name": "Switch in the gap",
+    "goal": "Light the bulb.",
+    "intro": "There is a gap in the circuit. Put a switch there, and the ball will click it.",
+    "hint": "The wires are short! Put the switch on the floor between the battery and the bulb, where the ball rolls, and connect it with wires."
+  },
+  "own-motor": {
+    "name": "Your own motor",
+    "goal": "Throw the ball into the basket behind the fence.",
+    "intro": "The motor is now yours to place. Put it where the ball falls.",
+    "hint": "Put the motor right under the ball and connect it to the battery: \"+\" to one contact, \"−\" to the other. If the ball flies the wrong way, swap the wires."
+  },
+  "hold-button": {
+    "name": "Hold the button",
+    "goal": "Light the bulb.",
+    "intro": "This is a push button: the bulb shines only while something is lying on the button.",
+    "hint": "Use a plank to send the ball into the hollow with the button so that it stays there."
+  },
+  "belt": {
+    "name": "Belt",
+    "goal": "Carry the crate to the basket.",
+    "intro": "This conveyor has no motor of its own. It stands still until something else spins it. A belt passes rotation from the motor shaft to the conveyor shaft.",
+    "hint": "Tap the belt, then the motor shaft, and then the left shaft of the conveyor."
+  },
+  "cross-belt": {
+    "name": "Crossed",
+    "goal": "Carry the crate to the basket on the left.",
+    "intro": "The motor spins clockwise, and a straight belt spins the conveyor the same way: to the right. But if you cross the belt, the conveyor will go the opposite way!",
+    "hint": "Put the belt from the motor onto the conveyor, tap it, and press the orange ✕ button. The arrows will show which way everything spins."
+  },
+  "rack": {
+    "name": "Rack",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The rack moves when a gear pushes it by its teeth. The rack will reach the ball and push it off the shelf. The motor spins the gear through a belt.",
+    "hint": "The arrow under the rack shows where it will go. It needs to go right. A second gear above the first will reverse the motion. Or cross the belt! Put the gear closer to the right end of the rack, then it will go farther."
+  },
+  "paddle-wheel": {
+    "name": "Paddle wheel",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The ball will fall onto the paddle wheel, and if it is spinning, a paddle will hit the ball away. The gears are already in place: the small one spins the big one. You only need two belts!",
+    "hint": "The first belt goes from the motor to the shaft of the small gear, the second from the shaft of the big gear to the wheel. The arrows will show where the ball will fly."
+  },
+  "winch": {
+    "name": "Lift",
+    "goal": "Lift the crate to the button.",
+    "intro": "The winch winds the rope onto the drum and lifts the basket lift. But it does not spin by itself. It needs a motor.",
+    "hint": "A belt from the motor shaft to the shaft of the winch drum. The winch lifts when it spins clockwise."
+  },
+  "gate": {
+    "name": "Gate",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The ball rolls toward the basket, but a gate blocks the way. There is a shaft on top of the gate: while it spins, the gate goes up.",
+    "hint": "Put a belt from the motor shaft onto the shaft on top of the gate."
+  },
+  "drawbridge": {
+    "name": "Drawbridge",
+    "goal": "Throw the ball into the basket.",
+    "intro": "You can only roll across the gap on the bridge, but it is raised. There is a shaft near the bridge hinge. Spin it, and the bridge will come down.",
+    "hint": "A belt from the motor shaft to the shaft near the bridge hinge. Be quick before the ball rolls there!"
+  },
+  "workshop": {
+    "name": "Workshop",
+    "goal": "Throw the ball into the basket.",
+    "intro": "A big machine! The ball has to roll across the bridge and go through the gate. One motor has to open everything through gears and belts.",
+    "hint": "Put the small gear between the two big ones so it touches both. A belt from the motor to the small gear, from the left big gear to the bridge, from the right big gear to the gate."
+  },
+  "bridge-wires": {
+    "name": "Bridge on wires",
+    "goal": "Throw the ball into the basket.",
+    "intro": "This time the motor has no wires. Connect it to the battery, and then put a belt on the bridge.",
+    "hint": "Two wires: from each contact of the battery to the motor. Then a belt from the motor shaft to the bridge shaft. Be quick before the ball gets there!"
+  },
+  "switch-lift": {
+    "name": "Lift with a switch",
+    "goal": "Lift the crate to the button.",
+    "intro": "The motor will start when the ball clicks the switch.",
+    "hint": "Use a plank to send the ball onto the switch, and stretch a belt from the motor to the winch drum."
+  },
+  "rack-push": {
+    "name": "Pusher rack",
+    "goal": "Knock the crate into the basket.",
+    "intro": "The rack can push the crate off the shelf. Hook it with a gear.",
+    "hint": "Put a gear on the rack and stretch a belt from the motor to the gear. The rack goes the wrong way? Try a different number of gears."
+  },
+  "cut-and-carry": {
+    "name": "Cut and carry",
+    "goal": "Carry the crate to the basket.",
+    "intro": "The crate hangs on a rope above the conveyor, and the conveyor is spun by a motor.",
+    "hint": "Cut the rope with the scissors and stretch a belt from the motor shaft to the conveyor shaft."
+  },
+  "magnet-pull": {
+    "name": "Magnet pulls",
+    "goal": "Roll the bouncy ball into the basket.",
+    "intro": "A magnet pulls iron: the heavy iron ball. But a regular bouncy ball, no!",
+    "hint": "Hang the magnet right above the iron ball. It will lift it, and the bouncy ball will roll underneath."
+  },
+  "magnet-poles": {
+    "name": "Red and blue",
+    "goal": "Roll the red ball into the basket.",
+    "intro": "The ball is a magnet too! The same colors push apart, different colors pull together.",
+    "hint": "The red magnet goes to the left of the ball, with its red side facing it: it will push the ball into the tunnel. Use a plank under the tunnel to turn the ball toward the basket."
+  },
+  "magnet-relay": {
+    "name": "Magnet relay",
+    "goal": "Drop the blue ball into the basket.",
+    "intro": "Two balls, two colors. Each one is pushed only by the magnet of its own color!",
+    "hint": "The red magnet goes to the left of the red ball: it will knock over the dominoes, and the dominoes will hit the switch. The blue magnet goes to the left, under the blue ball, to push it to the basket."
+  },
+  "magnet-domino": {
+    "name": "Magnet and dominoes",
+    "goal": "Turn on the lamp.",
+    "intro": "An iron ball is blocking the way. Take it away with a magnet, and the ball will push the dominoes.",
+    "hint": "Hang the magnet above the iron ball."
+  },
+  "rocket-launch": {
+    "name": "Rocket",
+    "goal": "Fly the rocket over the wall and press the button.",
+    "intro": "The rocket shoots hot gas backward and flies forward itself! As soon as something pushes it, it takes off.",
+    "hint": "Put the rocket on the floor where the ball rolls and turn it with its nose pointing up and to the right."
+  },
+  "rocket-relay": {
+    "name": "Rocket relay",
+    "goal": "Knock the crate from the shelf into the basket.",
+    "intro": "This rocket is not afraid of bumps: only the button lights it. Let your rocket press it!",
+    "hint": "Put the rocket where the ball rolls and aim it steeply up at the button near the wall. Tilt the plank under the shelf toward the basket."
+  },
+  "rocket-domino": {
+    "name": "Rocket and dominoes",
+    "goal": "Turn on the lamp.",
+    "intro": "The dominoes stand on the shelf. The rocket can knock them over!",
+    "hint": "Put the rocket where the ball falls, with its nose pointing up and to the right at the dominoes."
+  },
+  "fire-rope": {
+    "name": "Fire and rope",
+    "goal": "Let the ball go so it rolls into the basket.",
+    "intro": "The candle flame burns through the rope. Fire is only for the lab!",
+    "hint": "Put the candle on the shelf right under the rope."
+  },
+  "fire-relay": {
+    "name": "Fire relay",
+    "goal": "Burn through the rope with the ball so it falls into the basket.",
+    "intro": "A candle lights the next candle if it stands right next to it. That is how fire runs along the shelf!",
+    "hint": "Your candles are not lit yet. Put both to the left of the flame, right next to each other."
+  },
+  "rope-button": {
+    "name": "Balloon presses the button",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The balloon is on a rope. If it presses the push button on the ceiling, the motor will start.",
+    "hint": "Put the candle under the balloon's rope. The balloon will fly up to the button before the ball rolls to the motor."
+  },
+  "fuse-start": {
+    "name": "Fuse",
+    "goal": "Let the ball go so it rolls into the basket.",
+    "intro": "A fuse burns like a sparkler: a little flame runs along it and lights whatever is at the end.",
+    "hint": "Take the fuse, tap the wick of the burning candle, and then the wick of the candle under the rope."
+  },
+  "fuse-both-ways": {
+    "name": "Fire both ways",
+    "goal": "Let both balls go into the baskets.",
+    "intro": "If you light a fuse in the middle, the flame will run both ways at once!",
+    "hint": "Stretch the fuse between the two unlit candles. It will sag right over the flame in the middle."
+  },
+  "fuse-spark": {
+    "name": "Spark for the fuse",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The candles here are not lit. When the bouncy ball presses the piezo button, it will throw a spark, and a spark is fire too!",
+    "hint": "Stretch a fuse from the spark on the button to the wick of the candle under the rope."
+  },
+  "fuse-rocket": {
+    "name": "Fuse to the rocket",
+    "goal": "Drop the iron ball into the basket.",
+    "intro": "The rocket is far from the candle, and there is no fuse that long. Pass the fire through the candle on the stand: a fuse to it, and a second fuse from it.",
+    "hint": "First point the rocket nose toward the ball. Then a fuse from candle to candle on the stand, and a second one from it to the tail of the rocket."
+  },
+  "fire-machine": {
+    "name": "Fire machine",
+    "goal": "Drop the iron ball into the basket.",
+    "intro": "The bouncy ball presses the piezo button, it throws a spark, the spark lights the fuse, the flame reaches the candle, the candle lights the rocket, and the rocket carries the fire further!",
+    "hint": "Put a bridge for the ball up to the button. The rocket goes with its tail toward the left candle and its nose to the right."
+  },
+  "steam-engine": {
+    "name": "Steam engine",
+    "goal": "Throw the ball into the basket.",
+    "intro": "Fire heats the water, steam pushes the piston, and the wheel turns! And the wheel spins the conveyor through a belt.",
+    "hint": "Put the candle on the floor between the legs of the engine, right under the boiler."
+  },
+  "steam-lift": {
+    "name": "Steam lift",
+    "goal": "Lift the crate to the button.",
+    "intro": "Now the belt is not on! Fire up the engine and choose which winch it should spin.",
+    "hint": "Candle under the boiler. A belt from the engine wheel to the drum of the winch where the crate is."
+  },
+  "steam-chain": {
+    "name": "Steam machine",
+    "goal": "Throw the ball into the basket.",
+    "intro": "The candle under the boiler is not lit yet. When the bouncy ball presses the piezo button, it will throw a spark, and the flame will run along the fuse to the candle. And the paddle wheel will throw the ball to the basket!",
+    "hint": "A plank under the edge of the shelf, tilted to the left, so the ball rolls onto the button. A belt from the engine wheel to the paddle wheel."
+  },
+  "dynamo": {
+    "name": "Generator",
+    "goal": "Light the bulb.",
+    "intro": "A generator is a motor in reverse: you spin it, and it gives current! The steam engine is already spinning.",
+    "hint": "Tap the belt, then the wheel of the steam engine, and then the shaft of the generator."
+  },
+  "power-line": {
+    "name": "Power for the motor",
+    "goal": "Throw the ball into the basket.",
+    "intro": "A generator can power a motor, like a battery. But first the generator has to be spun, and the circuit has to be closed.",
+    "hint": "A belt from the steam engine wheel to the generator shaft. With two wires, connect the contacts of the generator to the contacts of the motor."
+  },
+  "power-chain": {
+    "name": "Big circuit",
+    "goal": "Throw the iron ball into the basket.",
+    "intro": "A long chain! The bouncy ball presses the button, the spark lights the fuse, the flame lights the candle, steam spins the generator, and the current turns on the motor.",
+    "hint": "A plank from the slide to the button. A belt from the engine wheel to the generator. A wire from the free contact of the generator to the free contact of the motor."
+  },
+  "bucket-lift": {
+    "name": "Counterweight bucket",
+    "goal": "Lower the bucket to raise the right cup to the button.",
+    "intro": "When the ball gets into the bucket, it adds weight to it. The bucket goes down, and the pulleys raise the cup on the other side of the rope.",
+    "hint": "Put a slanted plank under the ball so it rolls into the bucket."
+  },
+  "bucket-counterweight": {
+    "name": "Outweigh the counterweight",
+    "goal": "Add a second ball to the left bucket to raise the right one to the button.",
+    "intro": "The right bucket holds a heavier magnet ball. One regular ball will not outweigh it, but two together will.",
+    "hint": "Put a pulley after the plank so the ball rolls off it into the left bucket."
+  },
+  "solar-panel": {
+    "name": "Solar panel",
+    "goal": "Throw the ball into the basket.",
+    "intro": "A solar panel catches light and turns it into current! Put it under the lamp.",
+    "hint": "Put the panel under the lamp, facing up. Then with two wires connect the contacts of the panel to the contacts of the motor."
+  },
+  "solar-switch": {
+    "name": "Light turned on by the ball",
+    "goal": "Bring the ball to the basket.",
+    "intro": "The lamp is off for now, and without light the panel gives no current. Let the ball press the button!",
+    "hint": "Use a plank to connect the two ledges so the ball rolls to the button. The panel goes under the lamp with two wires to the motor, and a belt from the motor to the conveyor."
+  },
+  "solar-factory": {
+    "name": "Solar factory",
+    "goal": "Throw the ball into the basket.",
+    "intro": "A long machine! The candle frees the ball, the ball turns on the lamp, the lamp powers the panel, and the motor opens the gate.",
+    "hint": "Candle on the little shelf under the rope. Panel to the right under the lamp with two wires to the motor. Belts: from the motor to the small gear and from the big gear to the gate."
+  },
+  "grand-lab": {
+    "name": "Grand lab",
+    "goal": "Launch the rocket to the button under the ceiling.",
+    "intro": "Everything together: magnet, fire, steam, generator, light and rocket. One little ball starts the whole chain!",
+    "hint": "A red magnet facing up under the edge of the plank will push the red ball onto the shelf with the button. A belt from the steam engine wheel to the generator. Solar panel near the motor, connected to the motor with two wires."
+  },
+  "chain-reaction": {
+    "name": "Chain reaction",
+    "goal": "Lift the crate to the button with the winch.",
+    "intro": "The longest chain in the lab: ball, spark, fire, steam, current, light and winch. Everything has to work one after another!",
+    "hint": "A bridge for the ball to the piezo button. A fuse from the button to the candle under the boiler. A belt from the steam engine to the generator, a second one from the motor to the winch. Put the solar panel under the bulb and connect it to the motor with wires."
+  },
+  "steam-workshop": {
+    "name": "Steam workshop",
+    "goal": "Launch the rocket to the button under the ceiling.",
+    "intro": "Steam moves the whole workshop! The candle heats the boiler, the gears open the bridge and the gate, and the ball at the end of the path presses the piezo button and lights the rocket.",
+    "hint": "Candle under the boiler of the steam engine. Small gear between the two big ones. A belt from the engine to the small gear, from the left big one to the bridge, from the right one to the gate. A fuse from the piezo button to the tail of the rocket."
+  },
+  "magnet-maze": {
+    "name": "Magnet maze",
+    "goal": "Lead the magnet ball to the basket.",
+    "intro": "The red magnet ball cannot jump, but a magnet can toss it! And then: button, lamp, solar panel, motor and conveyor.",
+    "hint": "A red magnet facing up under the edge of the plank: it will toss the ball onto the little shelf with the button. Put the second pipe above the belt. Solar panel under the lamp, wires in a circle: panel, motor, bulb, panel. A gear between the motor and the belt, two belts through it."
+  },
+  "air-mail": {
+    "name": "Air mail",
+    "goal": "Throw the ball into the basket and light the bulb.",
+    "intro": "The balloon on a rope wants to fly! Burn the rope, and the balloon will press the button under the ceiling. But the motor will only spin when you build the whole circuit: battery, motor, bulb and button.",
+    "hint": "A bridge over the gap in front of the motor. A fuse from the candle to the rope with the balloon. Wires in a circle: battery to motor, motor to bulb, bulb to button (long wire), button to battery (longest)."
+  },
+  "iron-crane": {
+    "name": "Iron crane",
+    "goal": "Lift the load to the button.",
+    "intro": "The electromagnet is a crane: while current flows, it holds the iron ball. The bouncy ball clicks the switch, and the ball falls into the left bucket and outweighs the load upward!",
+    "hint": "Wires in a chain: battery, bulb, switch, second bulb, magnet, battery. The magnet will lift the ball off the little shelf, and the bouncy ball will press the button on the post and cut the current. A bridge under the end of the top plank, a slanted plank under the left wheel of the hoist."
+  },
+  "domino-rally": {
+    "name": "Domino factory",
+    "goal": "Knock the crate into the basket.",
+    "intro": "The longest domino track in the lab! But it has two gaps. Put in bridges, line up the dominoes, and the last one will click the piezo button and light the rocket.",
+    "hint": "Bridges exactly over the gaps, dominoes at the same height every 85 steps. A fuse from the piezo button to the tail of the rocket."
+  },
+  "steam-pusher": {
+    "name": "Steam pusher",
+    "goal": "Carry the ball on the belt to the basket.",
+    "intro": "The flame runs along the fuse to the boiler, steam spins the gears, the rack pushes the ball off the shelf, and below it the belt has to catch it, because there are spikes nearby!",
+    "hint": "A fuse from the candle on the little shelf down to the second candle, and from it to the wick under the boiler. Small gear near the engine, the second one above the teeth of the rack. Belts: engine to small gear, big gear to the rack gear, right small gear to the belt."
+  },
+  "rocket-dominoes": {
+    "name": "Rocket dominoes",
+    "goal": "Press the button under the ceiling and knock the crate into the basket.",
+    "intro": "Two goals, one chain! The ball wakes the first rocket, it knocks over the dominoes, the piezo button lights the second rocket, and its exhaust lights a very long fuse to the rope with the crate.",
+    "hint": "The first rocket goes with its nose up and to the right, in the ball's path. Bridges over the gaps, dominoes with equal steps. One fuse from the piezo button to the second rocket, the other from the candle to the rope with the crate."
+  },
+  "paddle-batter": {
+    "name": "Paddle wheel",
+    "goal": "Light the bulb and catch the ball in the basket.",
+    "intro": "The ball hangs on a rope above the paddle wheel. The flame will run along the fuse and burn through the rope, and the wheel must already be spinning to hit the ball all the way across the field into the basket! The bulb shines when current flows around the circuit.",
+    "hint": "Wires in a circle: battery, motor, bulb, battery. Small gear between the motor and the big one. Belts: motor to small gear, big gear to the wheel. A fuse from the candle to the rope."
+  },
+  "final-exam": {
+    "name": "Final exam",
+    "goal": "Launch the rocket to the button under the ceiling.",
+    "intro": "The final exam of the Gadget Lab! Spark, fire, steam, current, light, solar panel, motor, gears, belt, and a rocket. Build the longest chain the lab has ever seen!",
+    "hint": "A bridge to the piezo button, a fuse to the candle under the boiler. Belt: engine to generator. Panel under the bulb, wires to the motor. Belt: motor to the first gear, then two gears in a row to the third, and from it a belt to the conveyor."
+  },
+  "steam-fortress": {
+    "name": "Steam fortress",
+    "goal": "Launch the rocket to the button under the ceiling.",
+    "intro": "A whole fortress powered by steam! One boiler has to raise the bridge, open the gate and spin the conveyor. And at the end of the path the ball clicks the piezo button and lights the rocket.",
+    "hint": "Candle under the boiler, small gear between the big ones, a belt from the engine to it. From the left big one, a belt to the bridge, from the right one, two belts: to the gate and to the conveyor. A bridge under the end of the pole. A fuse from the piezo button to the tail of the rocket."
+  },
+  "bounce-rally": {
+    "name": "Bouncy relay",
+    "goal": "Throw the ball into the basket on the tower and launch the rocket to the button.",
+    "intro": "Two machines at once! The upper ball knocks over the dominoes and lights the rocket, and the lower one flies over the ramp and the spring straight into the basket on the tower.",
+    "hint": "A bridge over the gap between the shelves, dominoes with equal steps, a fuse from the piezo button to the rocket. Below: ramp in front of the fence, spring right behind it."
+  },
+  "iron-relay": {
+    "name": "Iron relay",
+    "goal": "Light three bulbs, press the button with the load and catch the ball in the basket.",
+    "intro": "Two machines work together! On the left, the electromagnet holds the iron ball until the bouncy ball clicks the switch. On the right, the motor spins the paddle wheel, and the flame burns through the rope, and the wheel hits the ball across the whole field.",
+    "hint": "Left circuit: battery, bulb, switch, upper bulb, magnet, battery. Bridges under the plank and under the left wheel of the hoist. Right circuit: battery, motor, bulb, battery, gear between the motor and the big one, two belts, a fuse from the candle to the rope."
+  },
+  "solar-mail": {
+    "name": "Solar mail",
+    "goal": "Lift the crate with the winch and light the bulb.",
+    "intro": "Light instead of wires! The ball turns on the lamp, the lamp wakes the solar panel, the panel spins the motor with the winch. And nearby a flame burns through the rope, and the balloon flies to the button under the ceiling.",
+    "hint": "A bridge over the gap behind the slide. A fuse from the candle to the rope with the balloon. Wires in a circle: battery, bulb, button under the ceiling, battery (two long ones). Solar panel under the lamp, two wires to the motor, a belt to the winch."
+  },
+  "lab-crown": {
+    "name": "Crown of the lab",
+    "goal": "Light both bulbs.",
+    "intro": "The longest chain in the whole history of the lab: spark, fire, steam, current, light, sun, motor, gears, and the belt will carry the heavy ball to the seesaw, which will drop it right onto the button!",
+    "hint": "A bridge to the piezo button, a fuse to the candle under the boiler. Belt: engine to generator. Panel under the bulb, two wires crossed to the motor. A gear next to the existing one, a belt from the motor to it, and from the existing one to the belt: then the belt will carry the ball to the left. Connect the second bulb to the button on the floor and the battery under the ceiling."
+  },
+  "four-energies": {
+    "name": "Four energies",
+    "goal": "Light the bulb and catch the heavy ball in the basket.",
+    "intro": "A big relay of energies: wind drives the ball, a spark wakes the fire, steam spins the generator, light feeds the solar panel, and the motor lifts the heavy ball high, high up, and it falls right into the basket!",
+    "hint": "A bridge under the edge of the shelf so the ball rolls to the piezo button. A fuse to the candle under the boiler. Belt: engine to generator. Panel under the bulb, two wires to the motor. A gear between the motor and the belt, two belts through it: the belt will carry the ball to the right."
+  },
+  "triple-gate": {
+    "name": "Triple gate",
+    "goal": "Both balls go into their baskets, and the bulb must shine.",
+    "intro": "Three goals at once! The left ball wanders in a zigzag and dives into a pipe, the heavy ball turns on the switch on its way to the basket, and the bulb is waiting for its wires. Everything must work in one run!",
+    "hint": "A little plank under the left edge of the slanted shelf, tilted to the right: the heavy ball will roll straight into the basket. Put the second pipe above the basket on the tower, with the opening facing down. Wires: switch, bulb, battery."
+  },
+  "sorting-factory": {
+    "name": "Sorting factory",
+    "goal": "Sort three balls: two go into baskets, and the heavy one must press the button.",
+    "intro": "Three different balls roll down onto one road. The tall heavy ball will hit the frame button above the track, the magnet ball will be tossed by a magnet, and the regular ball will just fall into the pit. The main thing is to place everything correctly!",
+    "hint": "A little plank in the break of the track, as a continuation of the slope. Put the blue magnet on the stand facing right: it will toss the blue magnet ball over the wall into the far basket. The red magnet is a trap: it pulls, not pushes!"
+  },
+  "big-lab": {
+    "name": "Grand lab",
+    "goal": "Throw the balls into all three baskets.",
+    "intro": "Everything you already know works here: magnet, dominoes, piezo button, candle, balloon, solar panel, gears and belts. Build one long chain, and the balls will land in all three baskets by themselves.",
+    "hint": "Start at the top: the plank has to lead the bouncy ball to the dominoes. The dominoes will fall onto the piezo button, the spark will light the fuse to the candle, and the candle will burn through the balloon's rope. The fan will push the balloon to the button, the bulbs will light up, and the solar panel will turn on the motor. Then the belts: the arrows will show which way each gear spins. And the magnet will help the magnet ball roll off the plank."
+  }
+}

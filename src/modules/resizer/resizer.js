@@ -1,4 +1,5 @@
 import {DESIGN_HEIGHT, DESIGN_WIDTH} from "../../constants/constants.js";
+import {UI} from "../../i18n/index.js";
 
 /**
  * Fixed landscape design (1920×1080) scaled to fit ("contain") and centred.
@@ -64,7 +65,7 @@ export class Resizer {
     static #createHint() {
         const hint = document.createElement('div');
         hint.id = 'rotate';
-        hint.innerHTML = '<div class="phone"></div><p>Поклади телефон набік</p>';
+        hint.innerHTML = `<div class="phone"></div><p>${UI.rotate}</p>`;
         document.body.appendChild(hint);
         return hint;
     }

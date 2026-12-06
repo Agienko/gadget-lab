@@ -170,3 +170,98 @@ export const EDITOR = {
     askSave: 'Зберегти рівень?',
     yes: 'Так', no: 'Ні'
 };
+
+/** Texts of the HTML page: the profile form and the profile bar (data-i18n / data-i18n-label in index.html). */
+export const PAGE = {
+    login: 'Пошта або нік',
+    email: 'Електронна пошта',
+    optional: '(необов’язково)',
+    password: 'Пароль',
+    showHint: 'Показати підказку до пароля',
+    hint: 'Підказка до пароля',
+    hintNote: 'Підказку видно на екрані входу.',
+    avatar: 'Аватар',
+    avatarRobot: 'Робот', avatarFox: 'Лисеня', avatarCat: 'Котик', avatarChick: 'Курча',
+    demo: 'Грати в демо (3 рівні)',
+    deleteProfile: 'Видалити профіль',
+    note: 'Профілі та прогрес зберігаються в цьому браузері.',
+    profile: 'Профіль',
+    openProfile: 'Відкрити профіль',
+    logout: 'Вийти',
+    logoutLabel: 'Вийти з профілю',
+    language: 'English',
+    languageShort: 'EN',
+    languageLabel: 'Switch to English',
+    close: 'Закрити'
+};
+
+/** Profile form texts set from main.js and errors from game/profiles.js. */
+export const PROFILE = {
+    headingEdit: 'Редагування профілю', headingCreate: 'Новий профіль', headingLogin: 'Вхід у профіль',
+    nick: 'Нік', login: 'Пошта або нік',
+    saveChanges: 'Зберегти зміни', create: 'Створити профіль', enter: 'Увійти',
+    cancel: 'Скасувати', backToLogin: 'Повернутися до входу',
+    hintNeedsLogin: 'Спочатку введи пошту або нік.',
+    hintNone: 'Для цього профілю підказка відсутня.',
+    hintFailed: 'Не вдалося прочитати підказку.',
+    demoName: 'Демо',
+    storageFailed: 'Не вдалося записати або прочитати дані профілю в браузері.',
+    confirmDelete: name => `Видалити профіль «${name}»? Прогрес і власні рівні цього профілю буде втрачено.`,
+    deleteFailed: 'Не вдалося видалити профіль.',
+    readFailed: 'Не вдалося прочитати профіль.',
+    startFailed: 'Не вдалося запустити гру. Спробуй перезавантажити сторінку.',
+    notFound: 'Профіль не знайдено.',
+    badEmail: 'Введи коректну адресу пошти.',
+    hintTooLong: 'Підказка може містити до 100 символів.',
+    hintIsPassword: 'Придумай підказку, яка відрізняється від пароля.',
+    emailTaken: 'Цю пошту вже використано.',
+    needLogin: 'Введи пошту або нік.',
+    passwordTooLong: 'Введи пароль довжиною до 128 символів.',
+    wrongLogin: 'Неправильний логін або пароль.',
+    nickTooLong: 'Введи нік довжиною до 24 символів.',
+    nickTaken: 'Цей нік уже зайнятий.'
+};
+
+/** Texts of the game screens. */
+export const UI = {
+    subtitle: 'Лабораторія винахідника',
+    play: 'Грати', myLevels: 'Мої рівні', rules: 'Правила', sound: 'Звук', music: 'Музика',
+    credit: 'Збирай механізми, запускай і дивись, що вийде!',
+    chooseLevel: 'Обери рівень', lab: 'Лабораторія',
+    customHelp: 'Створи свій рівень у редакторі, перевір його й збережи. Експорт дає JSON-файл, який можна додати в гру.',
+    untitled: 'Без назви', newLevel: 'Новий рівень',
+    deleteLevel: 'Видалити рівень?', deleteLevelMessage: name => `«${name}» буде видалено назавжди.`,
+    no: 'Ні', delete: 'Видалити',
+    letsGo: 'Поїхали!', test: 'Тест', myLevel: 'Мій рівень', level: n => `Рівень ${n}`,
+    hint: 'Підказка', hintDefault: 'Спробуй різні варіанти!', gotIt: 'Зрозуміло',
+    parts: 'Деталі', start: 'Старт', stop: 'Стоп',
+    nothingHere: 'Тут нічого немає — просто натисни «Старт»!',
+    toEditor: 'До редактора', next: 'Далі',
+    ratings: ['Добре!', 'Чудово!', 'Геніально!'],
+    testPassed: 'Рівень проходиться. Розв\'язок збережено разом із рівнем.',
+    demoDone: 'Ти пройшов усі рівні демо!', sectionDone: 'Ти пройшов усі рівні цього розділу!',
+    back: 'Назад', rulesTitle: 'Правила гри',
+    rotate: 'Поклади телефон набік',
+    swipeTitle: 'Потягни за стрілкою', swipeSub: 'і гра стане на весь екран'
+};
+
+/** Level check messages (src/levels/validate.js). */
+export const VALIDATE = {
+    links: {wire: 'Дріт', fuse: 'Шнур', belt: 'Ремінь', rope: 'Мотузка'},
+    link: 'З’єднання',
+    badPoints: (name, id) => `${name} ${id} має некоректні точки кріплення`,
+    tooFar: (name, id) => `${name} ${id} не дістає до точок кріплення`,
+    notLevel: 'Файл не схожий на рівень',
+    noId: 'Немає id',
+    noName: 'Немає назви',
+    noParts: 'Немає списку деталей',
+    unknownPart: type => `Невідома деталь: ${type}`,
+    outside: id => `Деталь ${id} за межами поля`,
+    noPartId: type => `Деталь без id: ${type}`,
+    duplicateId: id => `Повторюється id: ${id}`,
+    crowded: point => `На контакті ${point} більше одного дроту`,
+    solution: error => `Розв’язок — ${error}`,
+    unknownItem: type => `Невідома деталь в інвентарі: ${type}`,
+    badCount: type => `Кількість має бути більшою за 0: ${type}`,
+    noGoal: 'Немає цілі (кошик, лампа, лампочка або кнопка-ціль)'
+};

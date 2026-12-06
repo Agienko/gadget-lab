@@ -13,47 +13,49 @@
     <main id="profile-menu" aria-labelledby="profile-title">
       <form class="profile-card" id="profile-form" method="post" hidden>
         <h1 id="profile-title">Gadget Lab</h1>
-        <h2 id="profile-heading">Вхід у профіль</h2>
+        <h2 id="profile-heading" data-i18n="headingLogin">Вхід у профіль</h2>
         <fieldset disabled>
-          <label id="profile-login-label" for="profile-login">Пошта або нік</label>
+          <label id="profile-login-label" for="profile-login" data-i18n="login">Пошта або нік</label>
           <input id="profile-login" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required>
           <div id="profile-email-field" hidden>
-            <label for="profile-email">Електронна пошта <span>(необов’язково)</span></label>
+            <label for="profile-email" data-i18n="email">Електронна пошта <span data-i18n="optional">(необов’язково)</span></label>
             <input id="profile-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" disabled>
           </div>
           <div id="profile-password-field">
-            <label for="profile-password">Пароль</label>
+            <label for="profile-password" data-i18n="password">Пароль</label>
             <input id="profile-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
           </div>
-          <button id="profile-show-hint" type="button" class="profile-link">Показати підказку до пароля</button>
+          <button id="profile-show-hint" type="button" class="profile-link" data-i18n="showHint">Показати підказку до пароля</button>
           <p id="profile-hint-result" role="status"></p>
           <div id="profile-registration" hidden>
-            <label for="profile-hint">Підказка до пароля <span>(необов’язково)</span></label>
+            <label for="profile-hint" data-i18n="hint">Підказка до пароля <span data-i18n="optional">(необов’язково)</span></label>
             <input id="profile-hint" name="hint" maxlength="100" aria-describedby="profile-hint-note">
-            <p id="profile-hint-note">Підказку видно на екрані входу.</p>
+            <p id="profile-hint-note" data-i18n="hintNote">Підказку видно на екрані входу.</p>
             <fieldset class="profile-avatars">
-              <legend>Аватар</legend>
-              <label><input type="radio" name="avatar" value="0" aria-label="Робот" checked><span aria-hidden="true"></span></label>
-              <label><input type="radio" name="avatar" value="1" aria-label="Лисеня"><span aria-hidden="true"></span></label>
-              <label><input type="radio" name="avatar" value="2" aria-label="Котик"><span aria-hidden="true"></span></label>
-              <label><input type="radio" name="avatar" value="3" aria-label="Курча"><span aria-hidden="true"></span></label>
+              <legend data-i18n="avatar">Аватар</legend>
+              <label><input type="radio" name="avatar" value="0" aria-label="Робот" data-i18n-label="avatarRobot" checked><span aria-hidden="true"></span></label>
+              <label><input type="radio" name="avatar" value="1" aria-label="Лисеня" data-i18n-label="avatarFox"><span aria-hidden="true"></span></label>
+              <label><input type="radio" name="avatar" value="2" aria-label="Котик" data-i18n-label="avatarCat"><span aria-hidden="true"></span></label>
+              <label><input type="radio" name="avatar" value="3" aria-label="Курча" data-i18n-label="avatarChick"><span aria-hidden="true"></span></label>
             </fieldset>
           </div>
           <p id="profile-error" role="status"></p>
-          <button id="profile-submit" type="submit">Увійти</button>
-          <button id="profile-mode" type="button" class="profile-link">Створити профіль</button>
-          <button id="profile-demo" type="button" class="profile-link">Грати в демо (3 рівні)</button>
-          <button id="profile-delete" type="button" class="profile-link" hidden>Видалити профіль</button>
+          <button id="profile-submit" type="submit" data-i18n="enter">Увійти</button>
+          <button id="profile-mode" type="button" class="profile-link" data-i18n="create">Створити профіль</button>
+          <button id="profile-demo" type="button" class="profile-link" data-i18n="demo">Грати в демо (3 рівні)</button>
+          <button id="profile-delete" type="button" class="profile-link" data-i18n="deleteProfile" hidden>Видалити профіль</button>
         </fieldset>
-        <p class="profile-note">Профілі та прогрес зберігаються в цьому браузері.</p>
+        <p class="profile-note"><span data-i18n="note">Профілі та прогрес зберігаються в цьому браузері.</span>
+          <button type="button" class="profile-link profile-lang" data-lang-switch data-i18n="language" data-i18n-label="languageLabel" lang="en">English</button></p>
       </form>
     </main>
-    <aside id="profile-hud" aria-label="Профіль" hidden>
-      <button id="profile-edit" type="button" aria-label="Відкрити профіль">
+    <aside id="profile-hud" aria-label="Профіль" data-i18n-label="profile" hidden>
+      <button id="profile-edit" type="button" aria-label="Відкрити профіль" data-i18n-label="openProfile">
         <span class="profile-avatar" id="profile-avatar" aria-hidden="true"></span>
         <span id="profile-name"></span>
       </button>
-      <button id="profile-logout" type="button" aria-label="Вийти з профілю">Вийти</button>
+      <button id="profile-lang" type="button" data-lang-switch data-i18n="languageShort" data-i18n-label="languageLabel" lang="en">EN</button>
+      <button id="profile-logout" type="button" aria-label="Вийти з профілю" data-i18n="logout" data-i18n-label="logoutLabel">Вийти</button>
     </aside>
     <script type="module" src="/src/main.js"></script>
   </body>

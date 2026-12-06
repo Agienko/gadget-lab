@@ -3,7 +3,7 @@ import {gsap} from "gsap";
 import {BOARD_SCALE, BOARD_X, BOARD_Y, DESIGN_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_X, PANEL_Y} from "../constants/constants.js";
 import {Board} from "../game/board.js";
 import {progress} from "../game/progress.js";
-import {PART_NAMES, ATTACH_HINTS} from "../i18n/uk.js";
+import {PART_NAMES, ATTACH_HINTS, levelText, UI} from "../i18n/index.js";
 import {partIcon} from "../view/part-views.js";
 import {COLORS, text} from "../ui/theme.js";
 import {victorySparks, Dialog, panel, starShape, stepToast, toast, UIButton, destroyDeep} from "../ui/widgets.js";
@@ -44,9 +44,14 @@ export class PlayScene extends Container {
         window.addEventListener('keydown', this.onKey);
 
         if (level.intro && (test || !progress.introSeen(level.id))) {
-            setTimeout(() => this.#showText(level.name, level.intro, 'Поїхали!'), 350);
+            setTimeout(() => this.#showText(this.#text('name'), this.#text('intro'), UI.letsGo), 350);
             if (!test) progress.markIntroSeen(level.id);
         }
+    }
+
+    /** A level text in the current language (built-in levels only are translated). */
+    #text(key) {
+        return levelText(this.level, key, !this.custom && !this.test);
     }
 
     destroy(options) {
@@ -59,16 +64,16 @@ export class PlayScene extends Container {
         back.position.set(80, 72);
         this.addChild(back);
 
-        const label = this.test ? 'Тест' : (this.custom ? 'Мій рівень' : `Рівень ${this.index + 1}`);
-        const title = text(`${label}: ${this.level.name}`, {size: 44, color: COLORS.white, align: 'left'});
+        const label = this.test ? UI.test : (this.custom ? UI.myLevel : UI.level(this.index + 1));
+        const title = text(`${label}: ${this.#text('name')}`, {size: 44, color: COLORS.white, align: 'left'});
         title.position.set(160, 46);
         this.addChild(title);
-        const goal = text(this.level.goal ?? '', {size: 30, color: 0xe0e7ff, weight: '700', align: 'left'});
+        const goal = text(this.#text('goal') ?? '', {size: 30, color: 0xe0e7ff, weight: '700', align: 'left'});
         goal.position.set(162, 102);
         this.addChild(goal);
 
         const buttons = [
-            {icon: 'hint', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#showText('Підказка', this.level.hint || this.level.goal || 'Спробуй різні варіанти!', 'Зрозуміло')},
+            {icon: 'hint', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#showText(UI.hint, this.#text('hint') || this.#text('goal') || UI.hintDefault, UI.gotIt)},
             {icon: 'trash', color: COLORS.primary, dark: COLORS.primaryDark, onTap: () => this.#clear()},
             {icon: progress.settings.sound ? 'sound' : 'mute', color: COLORS.blue, dark: COLORS.blueDark, onTap: () => {
                 audio.toggle('sound');
@@ -87,13 +92,13 @@ export class PlayScene extends Container {
         const p = new Container();
         p.position.set(PANEL_X, PANEL_Y);
         p.addChild(panel(PANEL_WIDTH, PANEL_HEIGHT, {alpha: 0.95}));
-        const title = text('Деталі', {size: 36, color: COLORS.primaryDark});
+        const title = text(UI.parts, {size: 36, color: COLORS.primaryDark});
         title.position.set(PANEL_WIDTH / 2, 44);
         p.addChild(title);
         this.invList = p.addChild(new Container());
         this.invList.position.set(0, 90);
         this.runBtn = new UIButton({
-            label: 'Старт', icon: 'play', width: PANEL_WIDTH - 30, height: 120, size: 40,
+            label: UI.start, icon: 'play', width: PANEL_WIDTH - 30, height: 120, size: 40,
             color: COLORS.green, dark: COLORS.greenDark, sound: null,
             onTap: () => this.#toggleRun()
         });
@@ -107,7 +112,7 @@ export class PlayScene extends Container {
         this.invList.removeChildren().forEach(destroyDeep);
         const items = this.board.inventory;
         if (!items.length) {
-            const t = text('Тут нічого немає — просто натисни «Старт»!', {size: 26, color: COLORS.inkSoft, wrap: PANEL_WIDTH - 40, weight: '700'});
+            const t = text(UI.nothingHere, {size: 26, color: COLORS.inkSoft, wrap: PANEL_WIDTH - 40, weight: '700'});
             t.position.set(PANEL_WIDTH / 2, 80);
             this.invList.addChild(t);
         }
@@ -156,12 +161,12 @@ export class PlayScene extends Container {
         if (this.board.mode === 'build') {
             audio.play('start');
             this.board.start();
-            this.runBtn.set({label: 'Стоп', icon: 'stop', color: COLORS.red, dark: COLORS.redDark});
+            this.runBtn.set({label: UI.stop, icon: 'stop', color: COLORS.red, dark: COLORS.redDark});
             this.invList.alpha = 0.5;
         } else {
             audio.play('stop');
             this.board.stop();
-            this.runBtn.set({label: 'Старт', icon: 'play', color: COLORS.green, dark: COLORS.greenDark});
+            this.runBtn.set({label: UI.start, icon: 'play', color: COLORS.green, dark: COLORS.greenDark});
             this.invList.alpha = 1;
         }
     }
@@ -212,18 +217,18 @@ export class PlayScene extends Container {
             }
             const next = this.list[this.index + 1];
             const buttons = this.test
-                ? [{label: 'До редактора', icon: 'edit', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#exit()}]
+                ? [{label: UI.toEditor, icon: 'edit', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#exit()}]
                 : [
                     {icon: 'home', color: COLORS.primary, dark: COLORS.primaryDark, onTap: () => this.#exit()},
                     {icon: 'replay', color: COLORS.orange, dark: COLORS.orangeDark, onTap: () => this.#toggleRun()},
-                    ...(next ? [{label: 'Далі', icon: 'next', color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#next()}] : [])
+                    ...(next ? [{label: UI.next, icon: 'next', color: COLORS.green, dark: COLORS.greenDark, onTap: () => this.#next()}] : [])
                 ];
             this.addChild(new Dialog({
-                title: ['Добре!', 'Чудово!', 'Геніально!'][rating - 1],
+                title: UI.ratings[rating - 1],
                 extra: stars,
                 extraHeight: 130,
-                message: this.test ? 'Рівень проходиться. Розв\'язок збережено разом із рівнем.' : (next ? null : progress.demo
-                    ? 'Ти пройшов усі рівні демо!' : 'Ти пройшов усі рівні цього розділу!'),
+                message: this.test ? UI.testPassed : (next ? null : progress.demo
+                    ? UI.demoDone : UI.sectionDone),
                 buttons
             }));
         }, 700);

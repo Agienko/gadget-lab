@@ -1,4 +1,5 @@
 import "./fullscreen.css";
+import {PAGE, UI} from "../../i18n/index.js";
 
 /**
  * Pseudo fullscreen for iPhone (same approach as the Game Runner / 3d-slot-2).
@@ -37,9 +38,9 @@ const HINT = `
       <div class="fs-dots"><i></i><i></i><i></i><i></i></div>
       <div class="fs-hand"></div>
     </div>
-    <div class="fs-title">Потягни за стрілкою</div>
-    <div class="fs-sub">і гра стане на весь екран</div>
-    <button type="button" class="fs-close" aria-label="Закрити">✕</button>
+    <div class="fs-title">${UI.swipeTitle}</div>
+    <div class="fs-sub">${UI.swipeSub}</div>
+    <button type="button" class="fs-close" aria-label="${PAGE.close}">✕</button>
   </div>`;
 
 /** iPhone/iPod in regular Safari/Chrome (not in an iframe, not a home-screen app). */

@@ -13,6 +13,7 @@ import {make} from "../parts/shared/draw.js";
 import {drawGear} from "../parts/gear/gear.view.js";
 import beltView from "../parts/belt/belt.view.js";
 import {toothCount} from "../sim/drive.js";
+import {UI} from "../i18n/index.js";
 
 /**
  * Decorative gear trains in the corners. Each gear either is a driver (`spin`, rad/s)
@@ -69,7 +70,7 @@ export class MenuScene extends Container {
         this.addChild(title);
         const name = text('Gadget Lab', {size: 150, color: COLORS.white, stroke: COLORS.primaryDark});
         title.addChild(name);
-        const sub = text('Лабораторія винахідника', {size: 44, color: 0xe0e7ff, weight: '700'});
+        const sub = text(UI.subtitle, {size: 44, color: 0xe0e7ff, weight: '700'});
         sub.y = 110;
         title.addChild(sub);
         gsap.from(title.scale, {x: 0.7, y: 0.7, duration: 0.8, ease: 'elastic.out(1, 0.5)'});
@@ -77,7 +78,7 @@ export class MenuScene extends Container {
         gsap.from(logo.scale, {x: 0.6, y: 0.6, duration: 0.8, ease: 'elastic.out(1, 0.5)'});
 
         const play = new UIButton({
-            label: 'Грати', icon: 'play', width: 440, height: 120, size: 52,
+            label: UI.play, icon: 'play', width: 440, height: 120, size: 52,
             color: COLORS.green, dark: COLORS.greenDark,
             onTap: () => manager.go(LevelSelectScene, {tab: 'builtin'})
         });
@@ -87,7 +88,7 @@ export class MenuScene extends Container {
 
         if (!progress.demo) {
             const own = new UIButton({
-                label: 'Мої рівні', icon: 'edit', width: 440, height: 100, size: 40,
+                label: UI.myLevels, icon: 'edit', width: 440, height: 100, size: 40,
                 color: COLORS.orange, dark: COLORS.orangeDark,
                 onTap: () => manager.go(LevelSelectScene, {tab: 'custom'})
             });
@@ -96,14 +97,14 @@ export class MenuScene extends Container {
         }
 
         const rules = new UIButton({
-            label: 'Правила', width: 440, height: 88, size: 38,
+            label: UI.rules, width: 440, height: 88, size: 38,
             onTap: () => manager.go(RulesScene, {back: MenuScene})
         });
         rules.position.set(480, progress.demo ? 671 : 786);
         this.addChild(rules);
 
-        this.soundBtn = this.#toggle('sound', 'Звук', 290);
-        this.musicBtn = this.#toggle('music', 'Музика', 520);
+        this.soundBtn = this.#toggle('sound', UI.sound, 290);
+        this.musicBtn = this.#toggle('music', UI.music, 520);
 
         if (document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches) {
             const fs = new UIButton({
@@ -117,7 +118,7 @@ export class MenuScene extends Container {
             this.addChild(fs);
         }
 
-        const credit = text('Збирай механізми, запускай і дивись, що вийде!', {size: 28, color: 0xc7d2fe, weight: '600'});
+        const credit = text(UI.credit, {size: 28, color: 0xc7d2fe, weight: '600'});
         credit.position.set(480, DESIGN_HEIGHT - 60);
         this.addChild(credit);
     }
