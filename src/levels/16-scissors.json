@@ -7,6 +7,12 @@
   "hint": "Постав ножиці так, щоб їхні леза торкалися мотузки.",
   "theme": "workshop",
   "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 340,
+      "y": 50
+    },
     {"id": "rope", "type": "rope", "x": 420, "y": 190, "params": {"len": 240}},
     {"id": "crate", "type": "crate", "x": 420, "y": 340},
     {"id": "slide", "type": "plank", "x": 640, "y": 640, "angle": 25, "params": {"len": 600}},
