@@ -1,0 +1,236 @@
+{
+  "id": "triple-gate",
+  "name": "Потрійна брама",
+  "difficulty": 3,
+  "goal": "Обидва м'ячі — у свої кошики, а лампочка має світити.",
+  "intro": "Три цілі одразу! Лівий м'яч блукає зигзагом і пірнає в трубу, важка куля вмикає вимикач дорогою до кошика, а лампочка чекає на свої дроти. Усе має спрацювати за один запуск!",
+  "hint": "Дощечку — під лівий край похилої полиці, нахилом праворуч: важка куля скотиться просто в кошик. Другу трубу постав над кошиком на вежі, жерлом униз. Дроти: вимикач — лампочка — батарея.",
+  "theme": "workshop",
+  "parts": [
+    {
+      "id": "ball",
+      "type": "ball",
+      "x": 130,
+      "y": 125
+    },
+    {
+      "id": "plankA",
+      "type": "plank",
+      "x": 240,
+      "y": 210,
+      "angle": 20,
+      "params": {
+        "len": 320
+      }
+    },
+    {
+      "id": "shelf1",
+      "type": "wall",
+      "x": 560,
+      "y": 350,
+      "params": {
+        "w": 300,
+        "h": 20
+      }
+    },
+    {
+      "id": "plankB",
+      "type": "plank",
+      "x": 640,
+      "y": 480,
+      "angle": -15,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "pipeIn",
+      "type": "pipe",
+      "x": 420,
+      "y": 845
+    },
+    {
+      "id": "funL",
+      "type": "wall",
+      "x": 360,
+      "y": 700,
+      "params": {
+        "w": 20,
+        "h": 160
+      }
+    },
+    {
+      "id": "funR",
+      "type": "wall",
+      "x": 480,
+      "y": 700,
+      "params": {
+        "w": 20,
+        "h": 160
+      }
+    },
+    {
+      "id": "tower",
+      "type": "wall",
+      "x": 1480,
+      "y": 740,
+      "params": {
+        "w": 200,
+        "h": 320
+      }
+    },
+    {
+      "id": "basket1",
+      "type": "basket",
+      "x": 1480,
+      "y": 520,
+      "params": {
+        "accept": "ball"
+      }
+    },
+    {
+      "id": "heavy",
+      "type": "heavyBall",
+      "x": 1460,
+      "y": 120
+    },
+    {
+      "id": "plankC",
+      "type": "plank",
+      "x": 1380,
+      "y": 200,
+      "angle": -20,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "shelf2",
+      "type": "plank",
+      "x": 1080,
+      "y": 335,
+      "angle": -4,
+      "params": {
+        "len": 300
+      }
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": 1190,
+      "y": 300,
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "id": "basket2",
+      "type": "basket",
+      "x": 1030,
+      "y": 838,
+      "params": {
+        "accept": "metal"
+      }
+    },
+    {
+      "id": "pillar",
+      "type": "wall",
+      "x": 1150,
+      "y": 760,
+      "params": {
+        "w": 40,
+        "h": 280
+      }
+    },
+    {
+      "id": "bulb",
+      "type": "bulb",
+      "x": 1150,
+      "y": 577,
+      "params": {
+        "goal": true
+      }
+    },
+    {
+      "id": "bat",
+      "type": "battery",
+      "x": 1260,
+      "y": 875
+    },
+    {
+      "id": "w1",
+      "type": "wire",
+      "from": "bat",
+      "to": "sw",
+      "params": {
+        "max": 900
+      }
+    },
+    {
+      "id": "s1",
+      "type": "star",
+      "x": 715,
+      "y": 430
+    },
+    {
+      "id": "s2",
+      "type": "star",
+      "x": 990,
+      "y": 600
+    },
+    {
+      "id": "s3",
+      "type": "star",
+      "x": 420,
+      "y": 750
+    }
+  ],
+  "inventory": [
+    {
+      "type": "plank",
+      "params": {
+        "len": 160
+      },
+      "count": 2
+    },
+    {
+      "type": "pipe",
+      "count": 1
+    },
+    {
+      "type": "wire",
+      "count": 2
+    }
+  ],
+  "solution": [
+    {
+      "type": "plank",
+      "x": 880,
+      "y": 460,
+      "angle": 15,
+      "params": {
+        "len": 160
+      }
+    },
+    {
+      "id": "pipeOut",
+      "type": "pipe",
+      "x": 1480,
+      "y": 340,
+      "angle": 180
+    },
+    {
+      "type": "wire",
+      "from": "sw",
+      "fromPole": 1,
+      "to": "bulb"
+    },
+    {
+      "type": "wire",
+      "from": "bulb",
+      "fromPole": 1,
+      "to": "bat",
+      "toPole": 1
+    }
+  ]
+}

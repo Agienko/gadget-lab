@@ -1,0 +1,50 @@
+{
+  "id": "four-energies",
+  "name": "Чотири енергії",
+  "difficulty": 4,
+  "goal": "Засвіти лампочку і злови важку кулю в кошик.",
+  "intro": "Велика естафета енергій: вітер жене м'яч, іскра будить вогонь, пара крутить генератор, світло годує сонячну панель, а мотор підіймає важку кулю високо-високо — і вона падає просто в кошик!",
+  "hint": "Місток — під край полиці, щоб м'яч докотився до п'єзокнопки. Шнур — до свічки під котлом. Ремінь: двигун — генератор. Панель — під лампочкою, два дроти до мотора. Шестерню — між мотором і стрічкою, два ремені через неї: стрічка повезе кулю праворуч.",
+  "theme": "lab",
+  "parts": [
+    {"id": "fan", "type": "fan", "x": 40, "y": 188, "params": {"on": true}},
+    {"id": "shelf", "type": "wall", "x": 260, "y": 250, "params": {"w": 400, "h": 20}},
+    {"id": "ball", "type": "ball", "x": 150, "y": 208},
+    {"id": "ledge", "type": "wall", "x": 640, "y": 420, "params": {"w": 160, "h": 20}},
+    {"id": "stop", "type": "wall", "x": 710, "y": 380, "params": {"w": 20, "h": 60}},
+    {"id": "press", "type": "piezo", "x": 652, "y": 390, "params": {"side": 1}},
+    {"id": "wick", "type": "candle", "x": 270, "y": 850, "params": {"lit": false}},
+    {"id": "engine", "type": "steamEngine", "x": 300, "y": 810},
+    {"id": "gen", "type": "generator", "x": 620, "y": 845},
+    {"id": "pillar", "type": "wall", "x": 800, "y": 760, "params": {"w": 40, "h": 280}},
+    {"id": "bulb", "type": "bulb", "x": 800, "y": 577, "params": {"goal": true}},
+    {"id": "w1", "type": "wire", "from": "gen", "to": "bulb"},
+    {"id": "w2", "type": "wire", "from": "gen", "fromPole": 1, "to": "bulb", "toPole": 1},
+    {"id": "motor", "type": "motor", "x": 1250, "y": 844},
+    {"id": "conv", "type": "conveyor", "x": 1310, "y": 340, "params": {"driven": true}},
+    {"id": "ball2", "type": "heavyBall", "x": 1230, "y": 288},
+    {"id": "basket", "type": "basket", "x": 1500, "y": 838, "params": {"accept": "metal"}},
+    {"id": "s1", "type": "star", "x": 520, "y": 330},
+    {"id": "s2", "type": "star", "x": 1000, "y": 700},
+    {"id": "s3", "type": "star", "x": 1500, "y": 600}
+  ],
+  "inventory": [
+    {"type": "plank", "params": {"len": 160}, "count": 1},
+    {"type": "fuse", "params": {"max": 900}, "count": 1},
+    {"type": "belt", "params": {"max": 500}, "count": 3},
+    {"type": "solarPanel", "count": 1},
+    {"type": "wire", "count": 2},
+    {"type": "gear", "params": {"r": 40}, "count": 1}
+  ],
+  "solution": [
+    {"type": "plank", "x": 560, "y": 330, "angle": 20, "params": {"len": 160}},
+    {"type": "fuse", "from": "press", "to": "wick", "params": {"max": 900}},
+    {"type": "belt", "from": "engine", "to": "gen", "params": {"max": 500}},
+    {"id": "panel", "type": "solarPanel", "x": 1000, "y": 860, "angle": 0},
+    {"type": "wire", "from": "panel", "to": "motor"},
+    {"type": "wire", "from": "panel", "fromPole": 1, "to": "motor", "toPole": 1},
+    {"id": "g1", "type": "gear", "x": 1270, "y": 700, "params": {"r": 40}},
+    {"type": "belt", "from": "motor", "to": "g1", "params": {"max": 500}},
+    {"type": "belt", "from": "g1", "to": "conv", "params": {"max": 500}}
+  ]
+}
