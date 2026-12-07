@@ -199,6 +199,7 @@ export const PAGE = {
 export const PROFILE = {
     headingEdit: 'Редагування профілю', headingCreate: 'Новий профіль', headingLogin: 'Вхід у профіль',
     nick: 'Нік', login: 'Пошта або нік',
+    player: 'Гравець', choosePlayer: 'Вибери гравця',
     saveChanges: 'Зберегти зміни', create: 'Створити профіль', enter: 'Увійти',
     cancel: 'Скасувати', backToLogin: 'Повернутися до входу',
     hintNeedsLogin: 'Спочатку введи пошту або нік.',

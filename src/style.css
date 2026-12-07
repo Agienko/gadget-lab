@@ -141,6 +141,7 @@ canvas {
 }
 
 .profile-card input,
+.profile-card select,
 .profile-card button {
   min-height: 44px;
   border: 1px solid transparent;
@@ -149,7 +150,7 @@ canvas {
   font: inherit;
 }
 
-.profile-card input {
+.profile-card :is(input, select) {
   min-width: 0;
   margin-bottom: 8px;
   background: #161a3a;
@@ -159,7 +160,7 @@ canvas {
   user-select: text;
 }
 
-.profile-card :is(input, button):focus-visible {
+.profile-card :is(input, select, button):focus-visible {
   outline: 2px solid #facc62;
   outline-offset: 2px;
 }

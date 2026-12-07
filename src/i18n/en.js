@@ -201,6 +201,7 @@ export const PAGE = {
 export const PROFILE = {
     headingEdit: 'Edit profile', headingCreate: 'New profile', headingLogin: 'Sign in',
     nick: 'Nickname', login: 'Email or nickname',
+    player: 'Player', choosePlayer: 'Choose a player',
     saveChanges: 'Save changes', create: 'Create profile', enter: 'Sign in',
     cancel: 'Cancel', backToLogin: 'Back to sign in',
     hintNeedsLogin: 'Enter your email or nickname first.',

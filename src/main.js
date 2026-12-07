@@ -11,8 +11,8 @@ import {COLORS} from "./ui/theme.js";
 import {enableAutoFullscreen} from "./ui/fullscreen/fullscreen.js";
 import {progress} from "./game/progress.js";
 import {
-    deleteProfile, forgetProfile, getPasswordHint, getProfileDetails, getRememberedProfile,
-    openProfile, PROFILE_SESSION_KEY, rememberProfile, updateProfile
+    deleteProfile, forgetProfile, getPasswordHint, getProfileDetails, getProfileNames, getRememberedProfile,
+    openProfile, PROFILE_PREFIX, PROFILE_SESSION_KEY, rememberProfile, updateProfile
 } from "./game/profiles.js";
 import {STORAGE_KEY} from "./constants/constants.js";
 import {LOCALE, PAGE, PROFILE as P, setLocale} from "./i18n/index.js";
@@ -30,6 +30,7 @@ const profileAvatar = profileHud.querySelector('#profile-avatar');
 const form = document.querySelector('#profile-form');
 const fields = form.querySelector('fieldset');
 const login = form.elements.username;
+const player = form.elements.player;
 const password = form.elements.password;
 const passwordField = form.querySelector('#profile-password-field');
 const loginLabel = form.querySelector('#profile-login-label');
@@ -71,6 +72,25 @@ for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
     }, {capture: true, passive: true});
 }
 
+function updateLoginField() {
+    const names = profileMode === 'login' ? getProfileNames().sort((a, b) => a.localeCompare(b, LOCALE)) : [];
+    const usePlayerList = names.length > 0;
+    if (usePlayerList) {
+        const selected = player.value;
+        const placeholder = new Option(P.choosePlayer, '');
+        placeholder.disabled = true;
+        player.replaceChildren(placeholder, ...names.map(name => new Option(name, name)));
+        player.value = names.includes(selected) ? selected : '';
+    } else {
+        player.replaceChildren();
+        if (profileMode === 'login' && !player.hidden) login.value = '';
+    }
+    player.hidden = player.disabled = !usePlayerList;
+    login.hidden = login.disabled = usePlayerList;
+    loginLabel.htmlFor = usePlayerList ? player.id : login.id;
+    loginLabel.textContent = usePlayerList ? P.player : profileMode === 'login' ? P.login : P.nick;
+}
+
 function setMode(next) {
     profileMode = next;
     const create = next === 'register';
@@ -85,7 +105,7 @@ function setMode(next) {
     if (create || edit) form.elements.avatar.value = '0';
     login.maxLength = create || edit ? 24 : 254;
     login.readOnly = edit;
-    loginLabel.textContent = create || edit ? P.nick : P.login;
+    updateLoginField();
     emailField.hidden = !create && !edit;
     email.disabled = emailField.hidden;
     registrationFields.hidden = !create && !edit;
@@ -99,14 +119,20 @@ function setMode(next) {
 }
 
 login.addEventListener('input', () => { hintResult.textContent = ''; });
+player.addEventListener('change', () => {
+    password.value = '';
+    hintResult.textContent = '';
+    message.textContent = '';
+});
 showHint.addEventListener('click', () => {
-    if (!login.value.trim()) {
-        hintResult.textContent = P.hintNeedsLogin;
-        login.focus();
+    const field = player.hidden ? login : player;
+    if (!field.value.trim()) {
+        hintResult.textContent = player.hidden ? P.hintNeedsLogin : P.choosePlayer;
+        field.focus();
         return;
     }
     try {
-        hintResult.textContent = getPasswordHint(login.value) || P.hintNone;
+        hintResult.textContent = getPasswordHint(field.value) || P.hintNone;
     } catch {
         hintResult.textContent = P.hintFailed;
     }
@@ -118,7 +144,7 @@ mode.addEventListener('click', () => {
         return;
     }
     setMode(profileMode === 'login' ? 'register' : 'login');
-    login.focus();
+    (player.hidden ? login : player).focus();
 });
 
 demo.addEventListener('click', async () => {
@@ -146,10 +172,11 @@ form.addEventListener('submit', async event => {
             return;
         }
 
-        const profile = await openProfile(login.value, password.value, details);
-        login.value = login.value.trim();
+        const profile = await openProfile(player.hidden ? login.value : player.value, password.value, details);
+        login.value = '';
         rememberProfile(profile.namespace);
         setMode('login');
+        player.value = profile.name;
         await enterGame(profile);
     } catch (error) {
         message.textContent = error instanceof DOMException
@@ -179,6 +206,16 @@ window.addEventListener('storage', event => {
     if (event.storageArea !== localStorage) return;
     if (event.key === PROFILE_SESSION_KEY || event.key === null ||
         (activeProfile && event.key === activeProfile.namespace && event.newValue === null)) checkSession();
+    if (profileMode === 'login' && !profileMenu.hidden &&
+        (event.key === null || event.key?.startsWith(PROFILE_PREFIX))) {
+        const selected = player.value;
+        updateLoginField();
+        if (selected !== player.value || player.hidden) {
+            password.value = '';
+            hintResult.textContent = '';
+            message.textContent = '';
+        }
+    }
 });
 window.addEventListener('pageshow', event => {
     if (event.persisted) checkSession();
@@ -236,7 +273,7 @@ function leaveGame() {
     setMode('login');
     scenes.go(MenuScene, {preview: true});
     setProfileMenuVisible(true);
-    login.focus();
+    (player.hidden ? login : player).focus();
 }
 
 async function initGame() {
@@ -305,9 +342,10 @@ async function enterGame(profile) {
 }
 
 async function restoreProfile() {
+    updateLoginField();
     const profile = getRememberedProfile();
     if (profile) {
-        login.value = profile.name;
+        (player.hidden ? login : player).value = profile.name;
         await enterGame(profile);
     }
     form.hidden = false;

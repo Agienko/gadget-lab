@@ -1,7 +1,7 @@
 import {STORAGE_KEY} from "../constants/constants.js";
 import {PROFILE as P} from "../i18n/index.js";
 
-const PROFILE_PREFIX = `${STORAGE_KEY}:profile:`;
+export const PROFILE_PREFIX = `${STORAGE_KEY}:profile:`;
 const LEGACY_PROGRESS_IMPORTED_KEY = `${STORAGE_KEY}:legacy-progress-imported`;
 export const PROFILE_SESSION_KEY = `${STORAGE_KEY}:session`;
 const normalizeLogin = login => login.trim().normalize('NFC').toLowerCase();
@@ -50,6 +50,25 @@ function findProfile(login) {
 
 export function getPasswordHint(login) {
     return findProfile(login)?.profile.hint ?? '';
+}
+
+export function getProfileNames() {
+    const names = [];
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const namespace = localStorage.key(i);
+            if (!namespace?.startsWith(PROFILE_PREFIX)) continue;
+            try {
+                const {name, hash} = getStoredProfile(namespace);
+                if (typeof name === 'string' && name.trim() && typeof hash === 'string') names.push(name);
+            } catch {
+                continue;
+            }
+        }
+    } catch {
+        return [];
+    }
+    return names;
 }
 
 function getStoredProfile(namespace) {
