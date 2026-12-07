@@ -195,7 +195,7 @@ export const PAGE = {
     close: 'Закрити'
 };
 
-/** Profile form texts set from main.js and errors from game/profiles.js. */
+/** Texts for the profile menu and profile storage. */
 export const PROFILE = {
     headingEdit: 'Редагування профілю', headingCreate: 'Новий профіль', headingLogin: 'Вхід у профіль',
     nick: 'Нік', login: 'Пошта або нік',
