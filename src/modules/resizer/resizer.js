@@ -10,22 +10,28 @@ import {UI} from "../../i18n/index.js";
  * pointer coordinates follow the rotation without extra code.
  */
 export class Resizer {
-    static PORTRAIT_QUERY = '(orientation: portrait) and (pointer: coarse)';
-
     constructor(app) {
         this.app = app;
         this.width = DESIGN_WIDTH;
         this.height = DESIGN_HEIGHT;
         this.scale = 1;
         this.rotated = false;
-        this.portrait = matchMedia(Resizer.PORTRAIT_QUERY);
+        this.touch = matchMedia('(pointer: coarse)');
         this.hint = Resizer.#createHint();
 
-        const update = () => this.update();
-        (window.visualViewport ?? window).addEventListener('resize', update);
+        let resizeTimer;
+        const update = () => {
+            clearTimeout(resizeTimer);
+            // Mobile browsers report several intermediate viewport sizes during rotation.
+            if (this.touch.matches) resizeTimer = setTimeout(() => this.update(), 120);
+            else this.update();
+        };
+        window.visualViewport?.addEventListener('resize', update);
         window.addEventListener('resize', update);
-        window.addEventListener('orientationchange', () => setTimeout(update, 100));
-        this.portrait.addEventListener('change', update);
+        const orientation = screen.orientation;
+        if (orientation) orientation.addEventListener('change', update);
+        else window.addEventListener('orientationchange', update);
+        this.touch.addEventListener('change', update);
 
         this.update();
     }
@@ -33,7 +39,7 @@ export class Resizer {
     update() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const rotated = this.portrait.matches;
+        const rotated = this.touch.matches && w <= h;
         const stage = this.app.stage;
         this.app.renderer.resize(w, h);
 

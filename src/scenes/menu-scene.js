@@ -5,6 +5,7 @@ import {Simulation} from "../sim/simulation.js";
 import {PartView} from "../view/part-views.js";
 import {COLORS, text} from "../ui/theme.js";
 import {UIButton} from "../ui/widgets.js";
+import {enterFullscreen} from "../ui/fullscreen/fullscreen.js";
 import {audio} from "../audio/audio.js";
 import {progress} from "../game/progress.js";
 import {LevelSelectScene} from "./level-select-scene.js";
@@ -111,7 +112,7 @@ export class MenuScene extends Container {
                 icon: 'fullscreen', width: 96, height: 96, color: COLORS.primary, dark: COLORS.primaryDark,
                 onTap: () => {
                     if (document.fullscreenElement) document.exitFullscreen();
-                    else document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {}));
+                    else void enterFullscreen();
                 }
             });
             fs.position.set(DESIGN_WIDTH - 80, DESIGN_HEIGHT - 80);

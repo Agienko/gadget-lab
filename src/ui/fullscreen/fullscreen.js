@@ -6,10 +6,20 @@ const root = doc.documentElement;
 const supported = () => !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
 const current = () => doc.fullscreenElement || doc.webkitFullscreenElement || null;
 
-function enter() {
-    if (root.requestFullscreen) return root.requestFullscreen({navigationUI: 'hide'});
-    if (root.webkitRequestFullscreen) return root.webkitRequestFullscreen();
-    return Promise.resolve();
+let pending = false;
+
+export async function enterFullscreen() {
+    if (pending || current()) return;
+    pending = true;
+    try {
+        if (root.requestFullscreen) await root.requestFullscreen({navigationUI: 'hide'});
+        else await root.webkitRequestFullscreen?.();
+        await screen.orientation?.lock?.('landscape').catch(() => {});
+    } catch (e) {
+        console.warn('Fullscreen request failed', e);
+    } finally {
+        pending = false;
+    }
 }
 
 /**
@@ -27,13 +37,8 @@ export function enableAutoFullscreen(shouldEnterFullscreen) {
     const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     if (!touch) return;
 
-    let pending = false;
     const onTap = event => {
-        if (!shouldEnterFullscreen(event) || pending || current()) return;
-        pending = true;
-        Promise.resolve(enter())
-            .catch(e => console.warn('Fullscreen request failed', e))
-            .finally(() => (pending = false));
+        if (shouldEnterFullscreen(event)) void enterFullscreen();
     };
     // touchend and click are real user activations, so requestFullscreen is allowed from them.
     doc.addEventListener('touchend', onTap, {capture: true, passive: true});
