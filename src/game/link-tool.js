@@ -2,6 +2,7 @@ import {COLORS} from "../ui/theme.js";
 import {getPart} from "../sim/parts.js";
 import {linkPointAt, linkPoints} from "../sim/links.js";
 import {audio} from "../audio/audio.js";
+import {PART_VIEWS} from "../parts/views.js";
 
 /** How far a wire being stretched sags in the middle, for a given span. */
 export const previewSag = len => Math.min(80, 20 + len * 0.12);
@@ -102,6 +103,11 @@ export class LinkTool {
         if (!pointer) return;
         const target = linkPointAt(pick.type, this.board.specs, pointer, pick.from.id) ?? pointer;
         const ok = this.#fits(pick.from, target);
+        const preview = PART_VIEWS[pick.type]?.linkPreview;
+        if (preview) {
+            preview(g, pick.from, target, ok);
+            return;
+        }
         const style = {width: 8, color: ok ? COLORS.green : COLORS.red, alpha: 0.75, cap: 'round'};
         if (!sagOf) {
             g.moveTo(x, y).lineTo(target.x, target.y).stroke(style);
