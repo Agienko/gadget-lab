@@ -3,6 +3,7 @@ import {gsap} from "gsap";
 import {PixiPlugin} from "gsap/PixiPlugin";
 import * as PIXI from 'pixi.js';
 import {Application, Rectangle} from "pixi.js";
+import "./view/clean-paths.js";
 import {Resizer} from "./modules/resizer/resizer.js";
 import {SceneManager} from "./scenes/scene-manager.js";
 import {MenuScene} from "./scenes/menu-scene.js";

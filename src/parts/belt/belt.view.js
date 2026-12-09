@@ -7,15 +7,26 @@ import {COLORS} from "../../ui/theme.js";
 const RUBBER = 0x27272a, MARK = 0xfacc15, GAP = 28;
 
 /**
- * The rubber loop: straight, or crossed in an X between the pulleys (turns the other way).
- * One closed path with round joins and no caps: separate arcs and lines with round caps
- * left a long smear on some Android GPUs.
+ * Points of the rubber loop around two pulleys len apart, r from the middle line:
+ * straight, or crossed in an X (turns the other way). No point is repeated: a zero-length
+ * segment gives NaN vertices in Pixi's stroke, which some Android GPUs draw as long smears.
  */
+const loopPoints = (len, r, cross, at = (x, y) => [x, y]) => {
+    const half = Math.max(len, 1) / 2, n = 16, pts = [];
+    for (let i = 0; i <= n; i++) {
+        const a = cross ? Math.PI / 2 - Math.PI * i / n : -Math.PI / 2 + Math.PI * i / n;
+        pts.push(...at(half + Math.cos(a) * r, Math.sin(a) * r));
+    }
+    for (let i = 0; i <= n; i++) {
+        const a = Math.PI / 2 + Math.PI * i / n;
+        pts.push(...at(-half + Math.cos(a) * r, Math.sin(a) * r));
+    }
+    return pts;
+};
+
+/** The rubber loop: straight, or crossed in an X between the pulleys. */
 const drawLoop = (g, len, cross) => {
-    const l = -len / 2, r = len / 2, R = BELT_R;
-    if (cross) g.moveTo(l, -R).lineTo(r, R).arc(r, 0, R, Math.PI / 2, -Math.PI / 2, true).lineTo(l, R);
-    else g.moveTo(l, -R).lineTo(r, -R).arc(r, 0, R, -Math.PI / 2, Math.PI / 2).lineTo(l, R);
-    g.arc(l, 0, R, Math.PI / 2, Math.PI * 1.5).closePath().stroke({width: 7, color: RUBBER, join: 'round'});
+    g.poly(loopPoints(len, BELT_R, cross), true).stroke({width: 7, color: RUBBER, join: 'round'});
 };
 
 /** Yellow marks running along the two straight runs of the belt. */
@@ -46,19 +57,9 @@ export default {
         const cx = (from.x + to.x) / 2, cy = (from.y + to.y) / 2;
         // Points are turned by hand: arcs drawn under a Graphics transform came out bent.
         const at = (x, y) => [cx + x * cos - y * sin, cy + x * sin + y * cos];
-        const loop = r => {
-            const pts = [];
-            for (const [ox, a0] of [[len / 2, -Math.PI / 2], [-len / 2, Math.PI / 2]]) {
-                for (let i = 0; i <= 16; i++) {
-                    const a = a0 + Math.PI * i / 16;
-                    pts.push(...at(ox + Math.cos(a) * r, Math.sin(a) * r));
-                }
-            }
-            return pts;
-        };
         const color = ok ? COLORS.green : COLORS.red;
-        g.poly(loop(BELT_R + 7), true).stroke({width: 6, color, alpha: 0.45, join: 'round'});
-        g.poly(loop(BELT_R), true).stroke({width: 7, color: ok ? RUBBER : COLORS.red, alpha: 0.85, join: 'round'});
+        g.poly(loopPoints(len, BELT_R + 7, false, at), true).stroke({width: 6, color, alpha: 0.45, join: 'round'});
+        g.poly(loopPoints(len, BELT_R, false, at), true).stroke({width: 7, color: ok ? RUBBER : COLORS.red, alpha: 0.85, join: 'round'});
         for (const y of [-BELT_R, BELT_R]) {
             for (let d = GAP / 2; d < len; d += GAP) g.circle(...at(-len / 2 + d, y), 3);
         }
